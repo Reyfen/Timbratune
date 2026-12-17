@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from grid import inputs,folds,ROOT,BANDS
-from classical import masks,pack
+from classical import masks
 
 
 def balanced(preds,truth):

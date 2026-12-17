@@ -1,6 +1,5 @@
 """Separate changes to the source from changes after recording. No new weight labels."""
 from concurrent.futures import ProcessPoolExecutor
-from itertools import product
 import argparse
 import time
 import numpy as np

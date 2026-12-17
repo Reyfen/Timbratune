@@ -7,9 +7,8 @@ import time
 import zipfile
 
 import numpy as np
-from scipy import signal
 import soundfile as sf
-from grid import ROOT,PRIOR,save
+from grid import ROOT, save
 from audio46 import center,db,frames,interpolate,track,tract,correction,FS
 from confidence_noise import degrade,seed
 from acoustic import resample,DATA

@@ -1,5 +1,4 @@
 """Descriptive paired changes over all other grid settings, including method family."""
-import numpy as np
 import pandas as pd
 from grid import FACTORS,GRID,ROOT,TARGETS
 from assess import FAMILIES

@@ -1,9 +1,8 @@
 """Fit pair losses for training cases in which size or pitch fails to predict weight."""
 from itertools import combinations
 import numpy as np
-import pandas as pd
 from common import speech,kernel,weights
-from grid import ROOT,PRIOR,BANDS,inputs,save
+from grid import ROOT, PRIOR, inputs, save
 from assess import metrics
 
 CASES = ['pitch','size','both','either','matched','all']

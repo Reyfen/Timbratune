@@ -64,7 +64,7 @@ def speech_check(views):
     summary.insert(0,'method',list(methods))
     summary.to_csv(ROOT/'contactnet-weight.csv',index=False)
     save(ROOT/'contactnet-weight.npz',**methods)
-    print(summary.query("method.str.startswith(('044','all_sources','both_'))")[
+    print(summary[summary.method.str.startswith(("044","all_sources","both_"))][
           ['method','o_correct','s_correct','o_rare','s_rare','o_mae','s_mae',
            'o_light','s_light','o_false_light','s_false_light']].round(3).to_string(index=False))
 

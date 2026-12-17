@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression,Ridge
 from sklearn.metrics import roc_auc_score
 from common import speech,kernel,ridge
 from networks import fit,select,SINGLE,PAIRS
-from assess import metrics,weight_info
+from assess import metrics
 from grid import ROOT,OUT,inputs,save,BANDS
 from classical import masks,pack
 

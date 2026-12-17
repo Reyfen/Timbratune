@@ -6,7 +6,7 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
-from grid import ROOT,PRIOR,population,save
+from grid import ROOT, population, save
 from portable import predict
 from data45 import inputs as block,FOCUS
 from challenge45 import saved

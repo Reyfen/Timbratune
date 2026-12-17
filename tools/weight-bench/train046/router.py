@@ -1,8 +1,6 @@
 """Cross-fit a gate between ordinary speech and explicitly pitch/size-opposed experts."""
 from itertools import combinations
 import numpy as np
-import pandas as pd
-from scipy.special import expit
 from sklearn.linear_model import LogisticRegression,Ridge
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline

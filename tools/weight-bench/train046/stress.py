@@ -3,7 +3,7 @@ import argparse
 import numpy as np
 import pandas as pd
 from portable import predict
-from grid import ROOT,OUT,TARGETS,inputs,BANDS,save,definition
+from grid import ROOT, TARGETS, inputs, BANDS, save, definition
 from challenge import BASE,FACTORS,design,CASES
 from asymmetric import coefficients
 

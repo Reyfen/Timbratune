@@ -7,7 +7,6 @@ import time
 import zipfile
 
 import numpy as np
-import pandas as pd
 from scipy import signal
 import soundfile as sf
 from grid import ROOT,save

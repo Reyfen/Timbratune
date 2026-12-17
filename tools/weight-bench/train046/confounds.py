@@ -3,8 +3,8 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from grid import ROOT,PRIOR,OUT,BANDS,population,save
-from assess import metrics,weight_info
+from grid import ROOT, PRIOR, OUT, population
+from assess import metrics
 from common import speech,kernel,ridge,weights
 
 

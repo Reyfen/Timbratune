@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import torch
 from nets import fit,setup
-from grid import ROOT,TARGETS,inputs,folds,population,save,PRIOR
+from grid import ROOT, TARGETS, inputs, folds, population, save
 from assess import metrics
 
 OBJECTIVES = ['default','absolute','pairs','uncertainty','range','mic','rare','no_pair','rare_pairs']

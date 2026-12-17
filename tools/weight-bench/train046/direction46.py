@@ -8,7 +8,7 @@ from common import speech,kernel,weights
 from accuracy import design
 from train043.direction import supported
 from teachers import CHANGES,RUN
-from opposed import indicators,laplacian,predict
+from opposed import laplacian, predict
 
 OLD = OUT/'weight043'
 

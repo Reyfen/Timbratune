@@ -4,12 +4,11 @@ import numpy as np
 import pandas as pd
 import torch
 from torch.nn import functional as F
-from scipy.special import expit
 from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score
 from common import speech
 from grid import ROOT,OUT,BANDS,inputs,save
-from assess import metrics,weight_info
+from assess import metrics
 
 
 def votes():

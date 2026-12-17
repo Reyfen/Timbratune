@@ -3,8 +3,8 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 import time
 import numpy as np
+import pandas as pd
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
-from scipy.signal import lfilter
 import pyworld
 import soundfile as sf
 from source_features import track,tract,FS
@@ -291,7 +291,7 @@ def main():
     for k in GRID:
         ROOT.mkdir(exist_ok=True,parents=True)
         definition(k).to_csv(ROOT/(k+'-grid.csv'))
-    frozen = __import__('pandas').read_csv(PRIOR/'manifest.csv')
+    frozen = pd.read_csv(PRIOR/'manifest.csv')
     assert list(listing.key)==list(frozen.key)
     jobs = [(r.name,r.i,r.key,r.path) for r in listing.itertuples()]
     if args.limit:

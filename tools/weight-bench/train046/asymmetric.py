@@ -1,12 +1,11 @@
 """Cross the train and test treatments within a target, keeping feature meanings fixed."""
 from concurrent.futures import ProcessPoolExecutor
-from itertools import combinations
 import time
 import numpy as np
 import pandas as pd
-from grid import ROOT,TARGETS,GRID,inputs,folds,save,BANDS
+from grid import ROOT, TARGETS, inputs, folds, save, BANDS
 from classical import masks,ridge_fit,SPLITS
-from assess import metrics,weight_info
+from assess import metrics
 
 
 def coefficients(x,y,train):

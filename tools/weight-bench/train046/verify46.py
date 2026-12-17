@@ -2,10 +2,10 @@
 import unittest
 import numpy as np
 import pandas as pd
-from grid import ROOT,TARGETS,GRID,inputs,folds,population,PRIOR
+from grid import ROOT, TARGETS, GRID, inputs, folds, population
 from classical import masks,pack,classical
 from asymmetric import coefficients
-from assess import loss,metrics,weight_info,load_scores,nested
+from assess import metrics, load_scores, nested
 from objectives import partitions
 from nets import fit
 import torch

@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
-from grid import ROOT,TARGETS,GRID,inputs,folds,save,population
+from grid import ROOT, GRID, inputs, folds, save, population
 
 SPLITS = [(i,) for i in range(5)]+list(combinations(range(5),2))
 ALGORITHMS = ['rule','ridge','kernel','boost']
