@@ -82,6 +82,17 @@ def distributions():
     body += table('Original / simulated microphone',
                   ['Speech estimate','Right /130','Light /18','False light /112','Long /16','Conflict /11','Reversals','MAE'],rows)
     body += '<p class="note">Only two long readings were rated light. On the 11 unusual size and weight combinations, the earlier blend got one right on each path. A middle reading can hide a light voice.</p>'
+    experiment = READ('binary')
+    records = []
+    for key,label in [('prior','Earlier refit'),('boundary_2','Move the boundary'),
+                      ('detector_1','Light classifier'),('detector_2','Double the cost of a miss'),
+                      ('detector_3','Triple the cost of a miss')]:
+        r = experiment[experiment.method==key].sort_values('mic')
+        records.append([label,*[' / '.join(map(str,r[c])) for c in ['correct','light','false_light','long','opposite']]])
+    body += '<details><summary>Would a dedicated light detector help?</summary>'
+    body += table('Other speakers determined which classifier and cutoff to try. All results are original / simulated.',
+        ['Policy','Right /130','Light /18','False light /112','Long /16','Reversals'],records)
+    body += '<p>Finding one or two additional light voices cost several false light readings. Among the 25 selected networks with different train and test processing, only 4 / 6 light examples received even one correct vote.</p></details>'
     return section('speech','Does the range match the listeners?',
         '130 readings from different speakers. Each has four thickness ratings. The middle range contains 74 readings. '
         'Error is measured in points on the seven-step scale. Long means at least ten seconds.',body)
@@ -302,6 +313,18 @@ def search():
     body += table('Averages over configurations. Repeated fits use the same 130 readings.',
                   ['Factor','Setting','Comparisons','Right','Sim. right','MAE','Sim. MAE','Mic drift'],rows)+'</details>'
     body += '<p><a href="comparisons-8910.csv">All 8,910 comparisons</a> · <a href="preprocessing-214164.csv">All 214,164 train and test combinations</a></p>'
+    rows = []
+    for key in TARGETS:
+        trial = READ(key+'-crossnet').set_index('method')
+        for setting in ['matched','crossed']:
+            r = trial.loc[f'pooled_{setting}_25']
+            accuracy = f'{int(r.o_correct)} / {int(r.s_correct)}' if key=='weight' else '—'
+            rows.append([KEYS[key],setting,r.o_rho,r.s_rho,r.o_mae,r.s_mae,accuracy])
+    body += '<details><summary>What if the network sees different processing after training?</summary>'
+    body += table('Top 25 neural candidates selected on separate speakers in each fold.',
+                  ['Task','Processing','Rank','Sim. rank','MAE','Sim. MAE','Weight right /130'],rows)
+    body += '<p>Each of the five networks also evaluated every pair of training and test treatments within its target. The five tables contain 1,070,820 comparisons, including 4,950 matching cases already in the initial screen.</p>'
+    body += '<p>'+' · '.join(f'<a href="{key}-crossnet-screen.csv">{KEYS[key]} CSV</a>' for key in TARGETS)+'</p></details>'
     body += '<p class="small">The CSV tables are exploratory. Use target and configuration number together to identify a treatment. Each diagonal entry in the second table uses the same treatment for fitting and evaluation. Use the speaker-held-out tables above to compare selection procedures.</p>'
     return section('search','What did the search cover?',
         '8,910 comparisons across 990 input combinations and nine model families. A separate linear model tested 214,164 training and test combinations. The first table uses selection on other speakers. '

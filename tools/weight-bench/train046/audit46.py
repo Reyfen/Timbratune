@@ -75,6 +75,35 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(table('augment-choices')),2500)
         self.assertEqual(len(table('resynthesis')),25)
 
+    def test_crossnet(self):
+        from nets import NAMES
+        total = 0
+        for key in TARGETS:
+            path = ROOT/(key+'-crossnet-screen.csv')
+            measures = ['o_rho','s_rho','o_mae','s_mae']
+            cols = ['method','train_config','test_config']
+            data = pd.read_csv(path,usecols=cols+measures)
+            self.assertTrue(np.isfinite(data[measures]).all().all())
+            n = len(GRID[key])
+            self.assertEqual(len(data),5*n*n)
+            self.assertFalse(data.duplicated(cols).any())
+            self.assertEqual(set(data.method),set(NAMES))
+            for name in cols[1:]:
+                self.assertEqual(set(data[name]),set(range(n)))
+            diagonal = data[data.train_config==data.test_config].rename(columns={'test_config':'config'})
+            original = table(key+'-screen')
+            original = original[original.method.isin(NAMES)]
+            sort = ['method','config']
+            np.testing.assert_allclose(diagonal.sort_values(sort)[measures],original.sort_values(sort)[measures],
+                                       atol=.000002,rtol=.000002)
+            self.assertEqual(len(table(key+'-crossnet-choices')),5*2*6*25)
+            with np.load(ROOT/f'{key}-crossnet.npz') as replay,np.load(ROOT/f'{key}-nested.npz') as old:
+                self.assertEqual(len(replay.files),24)
+                for method in NAMES:
+                    np.testing.assert_allclose(replay[method+'_matched_1'],old[method],atol=.00005)
+            total += len(data)
+        self.assertEqual(total,1070820)
+
     def test_temporal(self):
         from temporal import ARCHS,WINDOWS
         ts = table('temporal')
@@ -169,6 +198,21 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(switches),12)
         self.assertTrue(switches.n.eq(324).all())
         self.assertTrue(switches.large.eq(76).all())
+
+    def test_light_detection(self):
+        trial = table('binary')
+        self.assertEqual(len(table('binary-auc')),48)
+        self.assertEqual(len(trial),18)
+        self.assertTrue((trial.opposite<=trial.false_light).all())
+        old = table('light')
+        self.assertEqual(len(old),100)
+        base = old.query("source=='refit_members' and method=='mean'")
+        for field in ['correct','light','false_light','long','rare']:
+            self.assertEqual(trial.query("method=='prior'")[field].tolist(),base[field].tolist())
+        for _,rows in old.groupby(['source','mic']):
+            votes = rows.set_index('method')
+            self.assertGreaterEqual(votes.loc['light_1','light'],votes.loc['light_5','light'])
+            self.assertGreaterEqual(votes.loc['light_5','light'],votes.loc['mean','light'])
 
     def test_vowels(self):
         for name in ['vowels','air-singers']:

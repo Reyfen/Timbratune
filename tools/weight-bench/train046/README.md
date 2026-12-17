@@ -107,6 +107,14 @@ The nine methods are a scale-adjusted fixed rule, ridge, approximate Gaussian ke
 * A separate ridge sweep evaluated **214,164 train/test treatment pairs**, including the matching diagonals. It does not repeat all nine methods. For weight, crossing the treatments gave 93 / 92 versus 91 / 92 with matching treatments. Both missed every light voice. Additional experiments include multi-view attention, different loss functions, auxiliary voice traits, explicit rater distributions and control signals.
 * The global leaderboards are exploratory. In 100 shuffled-label controls, selecting on the same held-out results inflated mean balanced accuracy to 36.0% versus 33.2% with nested selection. Compare the nested procedures. Results on small subgroups and repeated comparisons remain uncertain even with speaker holdouts.
 
+### Where do the light voices disappear?
+
+We also replay the trained networks with different input treatments at test time. The 288 weight treatments yield **414,720** train/test/model combinations, counting the matching inputs. Each refit checks its matching predictions against the original screen. Across all these exploratory rows the highest individual correct counts were 99 on original and 100 on simulated speech. No row matched both 0.4.4 results. The 25 neural candidates selected on separate speakers gave 90 / 93 with matching treatments and 92 / 91 with different ones.
+
+Both averages missed every light voice. Even before averaging, only 4 / 6 of the 18 light voices had at least one correct vote from the 25 selected networks with different treatments. Accepting just one light vote also gave 8 / 4 false light calls. Most misses begin before the averaging step.
+
+We tested 48 light-versus-rest models using six sets of features and ridge, support vector or logistic classification. We let the extra detector change only a middle result to light. Inner speaker folds selected models and thresholds. Giving missed light readings twice the cost of a false alarm raised light detections from 7 / 7 to 9 / 8 but raised false alarms from 3 / 2 to 7 / 6. Overall accuracy fell from 98 / 101 to 96 / 98. A higher miss cost did not resolve this tradeoff. Keep these detectors out of the tester.
+
 ### What changes the signal?
 
 The first screen appeared to favor flattening pitch. A control that ran the same WORLD analysis and synthesis while retaining pitch gave lower absolute error than flattening in 553 of 648 matched original-path comparisons. Mean errors across treatments were .557 before processing, .518 with pitch preserved through synthesis, .535 after flattening and .566 with fixed 160 Hz. Part of the apparent gain came from resynthesis itself. Strong smoothing can erase useful harmonic cues.

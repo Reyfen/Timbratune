@@ -25,6 +25,7 @@ STAGES = {
     'rooms': ['rooms','room_fit','room_train','unseen_rooms','branches46'],
     'angles': ['angles46','restore46'],
     'confidence': ['certainty46','consensus46'],
+    'light': ['light46','binary46'],
     'tester': ['frozen46','switch46'],
     'report': ['export46','dashboard','audit46 -v']
 }
