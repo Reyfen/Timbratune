@@ -24,8 +24,8 @@ def inputs():
     return {k:np.concatenate([v,np.stack([a[k] for a in extra])],axis=1) for k,v in data.items()},y,long
 
 
-def routing(data,include_measured=False,folder=DIR,paths_out=None,output=None):
-    # The channel label is only available to fit a separate detector on synthetic paths.
+def routing(data,include_measured=False,folder=DIR,paths_out=None,output=None,diagnose=False):
+    # Channel labels are only used to train the detector on training speakers.
     # Combine the experts within each fold before averaging across repetitions.
     z = np.concatenate([data['x'],data['reduced']],axis=2)
     methods = {}
@@ -46,13 +46,24 @@ def routing(data,include_measured=False,folder=DIR,paths_out=None,output=None):
             detector = make_pipeline(StandardScaler(),LogisticRegression(C=.025,max_iter=400,class_weight='balanced'))
             detector.fit(train.reshape(-1,z.shape[-1]),label)
             p[group==k] = detector.predict_proba(z[group==k].reshape(-1,z.shape[-1])).reshape(-1,z.shape[1],len(arms))
-        scores = []
+        scores,acoustic = [],[]
         for arm in arms:
             with np.load(folder/f'{arm}-{rep}.npz') as v:
                 scores.append(.5*(v['acoustic']+v['harmonics']))
+                acoustic.append(v['acoustic'])
         scores = np.stack(scores,2)
         for label,w in [('soft',p),('hard',np.eye(len(arms))[p.argmax(2)])]:
             methods.setdefault(label,np.zeros(z.shape[:2]))[:] += (w*scores).sum(2)*.1
+        if diagnose:
+            # Keep the same detector, speaker splits and routing. Change only
+            # how much the harmonic branch contributes in difficult conditions.
+            rows,cols = np.indices(p.shape[:2])
+            index = p.argmax(2)
+            a = np.stack(acoustic,2)[rows,cols,index]
+            b = scores[rows,cols,index]
+            for name,mix in [('acoustic_only',a),('half_harmonic',np.where(index==0,b,(a+b)*.5)),
+                             ('guarded',np.where(index==0,b,a))]:
+                methods.setdefault(name,np.zeros(z.shape[:2]))[:] += mix*.1
         probs.append(p)
     report = pd.DataFrame(np.mean(probs,(0,1)),columns=['generic',*arms[1:]])
     report.insert(0,'condition',paths_out or NAMES+EXTRA)

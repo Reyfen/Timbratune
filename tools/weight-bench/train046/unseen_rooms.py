@@ -51,9 +51,7 @@ def run():
                 print(i+1,round(time.monotonic()-start,1),flush=True)
 
 
-def check():
-    import torch
-    torch.set_num_threads(1)
+def assemble():
     data,y,long = inputs()
     extra = []
     for r in population('weight').itertuples():
@@ -61,6 +59,13 @@ def check():
             assert raw['key']==r.key and list(raw['conditions'])==TEST
             extra.append({k:raw[k] for k in data})
     x = {k:np.concatenate([v,np.stack([a[k] for a in extra])],axis=1) for k,v in data.items()}
+    return x,y,long
+
+
+def check():
+    import torch
+    torch.set_num_threads(1)
+    x,y,long = assemble()
     names = NAMES+EXTRA+TEST
     scores = compare(x,y,long,names,MODELS,DIR)
     scores['hard'] = routing(x,True,folder=DIR,paths_out=names,output='unseen-detector.csv')['hard']
