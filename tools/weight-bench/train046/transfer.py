@@ -27,7 +27,7 @@ def load():
                              spl=row.L_eqAS,voice=voice.split('.')[0],
                              **{k:raw[k].item() for k in ['match','channel','seconds','support',
                                                           'pitch','periodic','c35','c50']}))
-            values.append({k:raw[k] for k in ['contact','reduced','detail','noise','dsp','weight']})
+            values.append({k:raw[k] for k in ['contact','reduced','detail','noise','dsp','weight','envelope']})
     df = pd.DataFrame(rows)
     assert df.key.is_unique
     return df,{k:np.vstack([v[k] for v in values]) for k in values[0]}

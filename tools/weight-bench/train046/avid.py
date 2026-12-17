@@ -69,7 +69,7 @@ def extract(x,egg,key):
         u = resample(channel,44100)
         p = frames(u,track(u) if i else (hz,t))
         h = signal_features(channel)
-        result.append(dict(contact=contact(u,p)[0],weight=weight(u,p)[0],
+        result.append(dict(contact=contact(u,p)[0],weight=weight(u,p)[0],envelope=h['envelope'],
                            dsp=h['dsp'],detail=h['detail'],reduced=h['reduced'],noise=h['noise']))
     data.update({k:np.stack([r[k] for r in result]) for k in result[0]})
     return data
@@ -83,7 +83,26 @@ def worker(person):
                  and name.endswith('.wav')]
         assert len(clips)==16
         dest = DIR/'records'
-        if all((dest/(name.split('/')[-1]+'.npz')).exists() for name in clips):
+        complete = []
+        for name in clips:
+            path = dest/(name.split('/')[-1]+'.npz')
+            if not path.exists():
+                continue
+            with np.load(path) as old:
+                if 'envelope' in old.files:
+                    complete.append(name)
+                    continue
+                previous = {k:old[k] for k in old.files}
+            # Add the omitted spectral envelope to earlier local caches. Check
+            # that the corresponding reduced spectra match on both channels.
+            key = previous['key'].item()
+            x,sr = sf.read(io.BytesIO(archive.read(name)))
+            assert sr==44100 and x.ndim==1
+            pair = [signal_features(v) for v in [x,degrade(x,'medium',seed(key)%4,key,key)]]
+            np.testing.assert_allclose(previous['reduced'],np.stack([r['reduced'] for r in pair]),atol=1.e-5)
+            save(path,**previous,envelope=np.stack([r['envelope'] for r in pair]))
+            complete.append(name)
+        if len(complete)==len(clips):
             return person,len(clips),[]
         sources = []
         for rawname in rawnames:
