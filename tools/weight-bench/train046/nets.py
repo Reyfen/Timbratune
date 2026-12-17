@@ -65,7 +65,7 @@ def fit(x,y,train,target,kind,device,seed=46193,steps=40,seeds=SEEDS,extra=None,
         return score,v
     opt = torch.optim.AdamW(params,lr=dict(small=.008,large=.0015).get(kind,.0035),
                             weight_decay=.07 if kind=='large' else .03)
-    if objective=='pairs':
+    if objective in ('pairs','rare_pairs'):
         # Each pair stays inside its own training fold.
         pairs = np.stack([np.random.default_rng(seed+i).choice(
             np.flatnonzero(t),size=(2,512)) for i,t in enumerate(train)])
@@ -82,11 +82,11 @@ def fit(x,y,train,target,kind,device,seed=46193,steps=40,seeds=SEEDS,extra=None,
             loss += .3*((p-val).square()*torch.exp(-logvar)+logvar)
         if objective=='absolute':
             loss = abs(p-val)
-        if objective=='rare':
+        if objective in ('rare','rare_pairs'):
             loss = loss*(1+1.5*((yraw<3.4)|(yraw>=4.6)))
         diff = (p[:,::2]-p[:,1::2]).square()
         total = (mask*loss).sum()+penalty*(mask[:,::2]*diff).sum()
-        if objective=='pairs':
+        if objective in ('pairs','rare_pairs'):
             change = p.gather(1,ia)-p.gather(1,ib)
             target_gap = val.gather(1,ia)-val.gather(1,ib)
             total += .65*(F.softplus(-change*target_gap.sign())*abs(target_gap).clip(0,2)).mean(1).sum()
