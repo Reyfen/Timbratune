@@ -54,6 +54,10 @@ These packages are linked into the app. Their full license texts ship inside eac
 
 ## Not included
 
+- The private [vocal weight experiments](tools/weight-bench/train043/README.md) use a separate local copy of
+  [Microsoft WavLM Base Plus](https://huggingface.co/microsoft/wavlm-base-plus#license) through
+  [Hugging Face Transformers](https://github.com/huggingface/transformers/blob/v4.53.3/LICENSE) (Apache 2.0).
+  The application does not ship these packages, training recordings, or trained weights.
 - **FFmpeg** (LGPL 2.1 or later) is never shipped with Timbratune. It runs as a separate program, either one already on
   the PATH or one the user chooses to download, only to decode imports.
 - **Praat** (GPLv3) is never shipped with or linked into Timbratune, and no Praat source code is in it. The tests can
