@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "default_queue": "remote",
+  "queues": {"remote": [0, 1, 2], "local": [3, 4], "all": [0, 1, 2, 3, 4]},
+  "seeds": [142, 471],
+  "device": "auto",
+  "cpu_threads": 4,
+  "record_batch": 24,
+  "window_batch": 128,
+  "epochs": [28, 24, 42, 48, 32, 42],
+  "patience": 8,
+  "lr": [0.002, 0.0015, 0.001, 0.0007, 0.001, 0.001],
+  "decay": 0.015,
+  "thresholds": [0.30, 0.40, 0.60, 0.70],
+  "temperature": 0.028,
+  "penalty": 0.17,
+  "cost": [[0,1,4,9,16],[1,0,1,5,10],[4,1,0,1,4],[9,5,1,0,1],[16,10,4,1,0]]
+}

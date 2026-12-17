@@ -2,3 +2,10 @@ obj/
 # Derived per-file and per-section results stay with the local fixtures.
 confidence-files.csv
 confidence-pairs.csv
+# Private training kit, returned checkpoints and extracted copies.
+Timbratune-*-Training.zip
+RETURN-*.zip
+WeightLab/
+train042/results/
+train042/data/
+train042/runtime/

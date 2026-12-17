@@ -1,5 +1,7 @@
 # What makes Weight read low?
 
+[0.4.2 offline neural training kit and verification](WEIGHTLAB.md)
+
 [Listener accuracy and size of errors](ACCURACY.md) · [Confidence, microphones and the 61 alerts](CONFIDENCE.md)
 
 [Same-person tests of vowels, words, listener ratings and open quotient](VOWELS.md) · [Offline comparison](compare_attempts.py)

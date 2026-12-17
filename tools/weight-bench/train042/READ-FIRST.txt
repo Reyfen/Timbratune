@@ -1,0 +1,54 @@
+TIMBRATUNE    /    WEIGHT LAB 0.4.2
+Private, offline Windows x64 research build
+
+ON YOUR SECOND PC
+
+1. Extract the entire ZIP into a short writable folder such as C:\TT.
+   Open the extracted WeightLab folder. Avoid running inside the ZIP.
+   Allow 10 GB free including the ZIP, extracted files and results.
+2. Double-click START.cmd. This runs the second PC's 60% share and combines
+   it with the included 40%. The first lines show the detected GPU or CPU.
+   No internet, Python, CUDA toolkit, microphone or speaker is needed.
+   For GPU use, Windows must already have a compatible NVIDIA driver.
+3. When DONE appears, read results\RESULTS.txt for the five-fold comparison.
+   Bring results\RETURN-remote.zip back to the original PC. That file
+   contains the six remaining jobs, model weights and held-out predictions.
+   The original audio and the Python runtime are excluded from the return ZIP.
+
+TEST AND RECOVERY
+
+TEST.cmd verifies the entire bundle, trains all six networks for one small
+epoch each and checks reloaded predictions. Optional before START.
+Leave the training window open. The process requests that Windows stay
+awake while training. Closing the laptop lid can still suspend it.
+PAUSE.cmd requests a stop at the next epoch boundary. Run START.cmd
+again to continue. Completed fits are reused. After interruption the
+most recent complete epoch is restored. Check results\training.log.
+CPU-REMOTE.cmd runs the same queue on CPU if a GPU driver causes problems.
+Use only one launcher at a time in this folder, apart from PAUSE.cmd.
+
+OTHER LAUNCHERS
+
+TRAIN-LOCAL.cmd runs the complementary 40% from scratch, if necessary.
+TRAIN-ALL.cmd runs all folds on one PC. It can reuse finished jobs.
+MERGE.cmd re-creates the combined report. Put the matching RETURN-remote.zip
+beside START.cmd on the original PC. It will find the local jobs in results.
+The default START.cmd already merges on the second PC. No manual merge
+is required there. Keep RETURN-local.zip beside START.cmd.
+
+The default plan contains 5 test folds x 2 seeds x 6 stages. The second
+machine runs folds 0, 1, 2. That is 36 of the 60 model fits. The included
+local archive has folds 3 and 4. The split is by job count.
+Detailed CSVs, checkpoints and model selection histories are under
+results\<experiment id>\. Read MODELS.md for inputs and interpretation.
+The log records the selected epoch and model size. No uploads take place.
+
+Leave plan.json unchanged for the first run. A custom training plan must
+match on both machines. Changing training settings starts a new results
+folder. Use TRAIN-ALL for a standalone custom plan. Keep an original ZIP.
+Never substitute downloaded weights or result archives from other people.
+
+The five ranges approximate listener-rated thickness. They are experimental.
+This kit trains on precomputed features from whole recordings. It has no
+standalone microphone or WAV import. Features may contain voice information.
+Keep this package and its outputs private.
