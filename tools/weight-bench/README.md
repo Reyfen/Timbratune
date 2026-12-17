@@ -1,5 +1,7 @@
 # What makes Weight read low?
 
+[Listener accuracy and size of errors](ACCURACY.md) · [Confidence, microphones and the 61 alerts](CONFIDENCE.md)
+
 [Same-person tests of vowels, words, listener ratings and open quotient](VOWELS.md) · [Offline comparison](compare_attempts.py)
 
 [Virtual calibration and large voice changes](VIRTUAL.md) · [Open the silent virtual lab](virtual.html)

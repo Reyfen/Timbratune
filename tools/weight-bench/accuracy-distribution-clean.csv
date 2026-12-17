@@ -1,0 +1,3 @@
+level,method,band0,band1,band2,band3,band4,mean_file,median_file,zero,perfect,mean_pair
+clean,release,10,14,37,34,37,54.8864,60.0000,10,18,54.9383
+clean,matched,14,18,26,39,35,51.5909,60.0000,14,9,51.5432

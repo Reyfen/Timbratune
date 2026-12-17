@@ -1,0 +1,12 @@
+Scale from all source material for application to independent clips {'legacy': 0.03026, 'adaptive': 0.06187, 'residual': 2.72296}
+clean complete
+mild complete
+medium complete
+strong complete
+    case  count  usable_repeats  average  median  lowest  highest  reversal_rate  abs_delta_p50  abs_delta_p95  unanimous  band0  band1  band2  band3  band4
+   fixed    480            3360   57.262  57.143   0.000  100.000         42.738          0.231          0.688         48     36     54    202     84    104
+   other    480           10080   50.278  47.619   4.762   90.476         49.722          0.272          0.794          0     25    111    209    108     27
+    mild    480            3360   56.190  57.143   0.000  100.000         43.810          0.233          0.699         23     39     58    194     86    103
+  medium    480            3360   53.780  57.143   0.000  100.000         46.220          0.253          0.734         41     51     74    199     61     95
+  strong    480            3360   51.696  57.143   0.000  100.000         48.304          0.295          0.884         60    113     47    131     58    131
+mic_only    480            1440   62.500  66.667   0.000  100.000         37.500          0.190          0.621        156     54    108      0    162    156

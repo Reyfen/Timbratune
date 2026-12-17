@@ -1,0 +1,61 @@
+Same words with added noise release mild usable 480 agree 95.6 median / 95% change [1.07 3.43]
+Same words with added noise release medium usable 480 agree 91.2 median / 95% change [2.06 8.09]
+Same words with added noise release strong usable 480 agree 81.7 median / 95% change [ 3.37 14.7 ]
+Same words with added noise matched mild usable 480 agree 84.2 median / 95% change [1.37 7.44]
+Same words with added noise matched medium usable 480 agree 73.8 median / 95% change [2.52 9.19]
+Same words with added noise matched strong usable 480 agree 62.5 median / 95% change [ 2.74 10.24]
+ method condition subset  count  usable_repeats  average  median  lowest  highest  reversal_rate  abs_delta_p50  abs_delta_p95  unanimous
+release     fixed    all    480            3360    86.31  100.00     0.0    100.0          13.69           2.97           9.26        320
+release     other    all    480           10080    75.00   90.48     0.0    100.0          25.00           4.42          22.05        181
+release      mild    all    480            3360    86.28  100.00     0.0    100.0          13.72           3.00           9.52        329
+release    medium    all    480            3360    84.70  100.00     0.0    100.0          15.30           3.39          11.10        321
+release    strong    all    480            3360    78.04  100.00     0.0    100.0          21.96           3.93          15.12        276
+release  mic_only    all    480            1440    79.44  100.00     0.0    100.0          20.56           3.51          21.98        300
+matched     fixed    all    480            3360    65.12   71.43     0.0    100.0          34.88           3.36          11.75         72
+matched     other    all    480           10080    62.18   66.67     0.0    100.0          37.82           3.70          12.46          7
+matched      mild    all    480            3360    66.07   71.43     0.0    100.0          33.93           2.96          11.24         91
+matched    medium    all    480            3360    62.38   71.43     0.0    100.0          37.62           2.98          10.71         75
+matched    strong    all    480            3360    56.55   57.14     0.0    100.0          43.45           3.15          11.04         66
+matched  mic_only    all    480            1440    71.11   66.67     0.0    100.0          28.89           3.07          10.10        224
+ method condition   band  percent  count  usable_repeats  average  median  lowest  highest  reversal_rate  abs_delta_p50  abs_delta_p95  unanimous
+release     fixed  0-<20     2.92     14            98.0     6.12    0.00    0.00    14.29          93.88           6.16          12.77        0.0
+release     fixed 20-<40     3.75     18           126.0    28.57   28.57   28.57    28.57          71.43           3.51           9.63        0.0
+release     fixed 40-<60    11.25     54           378.0    50.79   57.14   42.86    57.14          49.21           3.44           9.52        0.0
+release     fixed 60-<80     3.75     18           126.0    71.43   71.43   71.43    71.43          28.57           3.59           9.70        0.0
+release     fixed 80-100    78.33    376          2632.0    97.87  100.00   85.71   100.00           2.13           2.79           8.93      320.0
+release     other  0-<20    10.42     50          1050.0    10.67   14.29    0.00    19.05          89.33          13.87          28.35        0.0
+release     other 20-<40     4.17     20           420.0    34.29   33.33   23.81    38.10          65.71           5.45          14.65        0.0
+release     other 40-<60    12.50     60          1260.0    53.57   52.38   42.86    57.14          46.43           5.41          25.74        0.0
+release     other 60-<80    16.46     79          1659.0    66.73   66.67   61.90    76.19          33.27           7.38          24.16        0.0
+release     other 80-100    56.46    271          5691.0    97.03  100.00   80.95   100.00           2.97           3.17          10.97      181.0
+matched     fixed  0-<20    10.62     51           357.0     9.52   14.29    0.00    14.29          90.48           5.15          12.99        0.0
+matched     fixed 20-<40     5.62     27           189.0    28.57   28.57   28.57    28.57          71.43           4.62          15.36        0.0
+matched     fixed 40-<60    22.71    109           763.0    48.75   42.86   42.86    57.14          51.25           4.12          13.93        0.0
+matched     fixed 60-<80    21.25    102           714.0    71.43   71.43   71.43    71.43          28.57           2.79           9.68        0.0
+matched     fixed 80-100    39.79    191          1337.0    91.10   85.71   85.71   100.00           8.90           2.79          10.25       72.0
+matched     other  0-<20     7.71     37           777.0    11.58   14.29    0.00    19.05          88.42           5.27          14.62        0.0
+matched     other 20-<40    14.37     69          1449.0    32.64   33.33   23.81    38.10          67.36           4.76          14.64        0.0
+matched     other 40-<60    22.71    109          2289.0    50.59   52.38   42.86    57.14          49.41           3.47          11.91        0.0
+matched     other 60-<80    19.79     95          1995.0    69.87   71.43   61.90    76.19          30.13           3.34          11.15        0.0
+matched     other 80-100    35.42    170          3570.0    88.32   85.71   80.95   100.00          11.68           3.28          11.13        7.0
+ level  method  same_words  available  correct  right_pct    low   high  wrong_pct  response_db  unfiltered_n  unfiltered_p95_db
+ clean release       False         74       53      71.62  60.81  81.08      28.38         1.40            37               4.36
+ clean release        True         74       56      75.68  63.51  86.49      24.32         1.67            37               4.36
+ clean matched       False         74       74     100.00 100.00 100.00       0.00         7.95            37               4.61
+ clean matched        True         74       74     100.00 100.00 100.00       0.00         7.89            37               4.61
+  mild release       False         74       47      63.51  55.41  71.62      36.49         1.18            37               4.83
+  mild release        True         74       59      79.73  68.92  89.19      20.27         1.10            37               4.83
+  mild matched       False         74       74     100.00 100.00 100.00       0.00         6.35            37               4.14
+  mild matched        True         74       74     100.00 100.00 100.00       0.00         7.42            37               4.14
+medium release       False         74       44      59.46  52.70  67.57      40.54         0.65            37               5.98
+medium release        True         74       60      81.08  70.27  90.54      18.92         0.80            37               5.98
+medium matched       False         74       70      94.59  89.19  98.65       5.41         2.88            37               3.40
+medium matched        True         74       74     100.00 100.00 100.00       0.00         5.25            37               3.40
+strong release       False         74       42      56.76  51.35  62.16      43.24         0.67            37               5.74
+strong release        True         74       50      67.57  55.41  78.38      32.43         0.33            37               5.74
+strong matched       False         71       61      85.92  77.94  92.96      14.08         0.89            36               2.71
+strong matched        True         70       70     100.00 100.00 100.00       0.00         1.12            36               2.71
+  semitones  pairs  comparisons  release_fixed  release_other  matched_fixed  matched_other
+    up to 3      4          128          72.99          69.87          59.37          55.80
+over 3 to 9      5          160          97.50          97.50          59.82          55.77
+     over 9      6          192          85.86          59.67          73.36          71.78
