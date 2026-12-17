@@ -18,10 +18,11 @@ STAGES = {
     'controls': ['challenge','stress','stress --mixed','invariance'],
     'songs': ['relative','song_transfer','uncertainty'],
     'teachers': ['teachers','direction46'],
-    'singers': ['vocalset','vowels46'],
+    'singers': ['vocalset','vowels46','air46'],
     'channels': ['channels','channel_fit','pitch_control','calibration','duration'],
     'contact': ['avid','transfer','pulses --corpus','pulses','contactnet','contact_transfer','contact_direction'],
     'rooms': ['rooms','room_fit','room_train','unseen_rooms','branches46'],
+    'angles': ['angles46'],
     'tester': ['frozen46'],
     'report': ['dashboard','audit46 -v']
 }
@@ -44,7 +45,7 @@ def status():
               'channels/[0-9]*.npz':130,'contour/*/neural-*.npz':432,
               'avid/records/*.npz':800,'pulses/ptdb/*.npz':940,'pulses/libri/*.npz':130,
               'contact-models/*.npz':72,'room-test/[0-9]*.npz':130,
-              'unseen-rooms/[0-9]*.npz':130,'file-estimator.npz':1}
+              'unseen-rooms/[0-9]*.npz':130,'angles/[0-9]*.npz':130,'file-estimator.npz':1}
     for pattern,n in checks.items():
         note = ' offered, alignment required' if pattern.startswith('avid/') else ''
         print(f'{len(list(ROOT.glob(pattern))):5} / {n:4}   {pattern}{note}')

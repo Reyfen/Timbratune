@@ -50,8 +50,15 @@ def download(DIR=DIR,NAME=NAME,SIZE=SIZE,MD5=MD5,BASE=BASE):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--vocalset',action='store_true')
-    if parser.parse_args().vocalset:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--vocalset',action='store_true')
+    group.add_argument('--microphones',action='store_true')
+    args = parser.parse_args()
+    if args.microphones:
+        download(ROOT,'Microphone_Impulse_Responses.zip',1485159533,
+                 'c66c4f46be850aa25022145431b93caa',
+                 'https://zenodo.org/records/4633508/files/Microphone_Impulse_Responses.zip')
+    elif args.vocalset:
         download(ROOT/'vocalset','VocalSet11.zip',2077243579,
                  '0c09396242f946e7111ad7d8fc649b81',
                  'https://zenodo.org/records/1203819/files/VocalSet11.zip')
