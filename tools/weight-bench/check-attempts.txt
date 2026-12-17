@@ -1,0 +1,3 @@
+Passed gain, missing input, silence, pause, clipping, route, swap and bench parity checks.
+Known spectral reversal, right direction 6 of 16
+Unlabelled fixture windows {'uncertain': 8, 'uncertain_after_adjustment': 3, 'insufficient_sound_overlap': 1, 'consistent_decrease': 1, 'need_more_speech': 1, 'recent_decrease': 1}

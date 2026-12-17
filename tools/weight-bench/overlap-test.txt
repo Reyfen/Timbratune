@@ -1,0 +1,23 @@
+Mismatch in development data, 95th percentile
+          full    mid
+kind
+broken   0.271  0.202
+jump     0.409  0.405
+phrases  0.182  0.178
+Absolute rescue cutoff, 5th percentile of different vowels in eight speakers 14.473499167813518
+broken 222 accepted {'full_phrases': 0.495, 'mid_phrases': 0.892, 'full_joint': 1.0, 'mid_joint': 1.0, 'rescue': 1.0}
+no added shelf 74 before 7 after {'full_phrases': 5, 'mid_phrases': 6, 'full_joint': 7, 'mid_joint': 7, 'rescue': 7}
+shifted 148 before 69 after {'full_phrases': 36, 'mid_phrases': 61, 'full_joint': 69, 'mid_joint': 69, 'rescue': 69}
+jump 972 accepted {'full_phrases': 0.583, 'mid_phrases': 0.68, 'full_joint': 0.957, 'mid_joint': 0.975, 'rescue': 0.974}
+no added shelf 324 before 23 after {'full_phrases': 11, 'mid_phrases': 14, 'full_joint': 22, 'mid_joint': 22, 'rescue': 22}
+shifted 648 before 316 after {'full_phrases': 202, 'mid_phrases': 228, 'full_joint': 306, 'mid_joint': 310, 'rescue': 309}
+other_vowel 1285 accepted {'full_phrases': 0.0, 'mid_phrases': 0.0, 'full_joint': 0.016, 'mid_joint': 0.015, 'rescue': 0.051}
+no added shelf 1285 before 581 after {'full_phrases': 0, 'mid_phrases': 0, 'full_joint': 3, 'mid_joint': 7, 'rescue': 23}
+phrases 660 accepted {'full_phrases': 0.95, 'mid_phrases': 0.955, 'full_joint': 1.0, 'mid_joint': 0.995, 'rescue': 0.995}
+no added shelf 220 before 2 after {'full_phrases': 2, 'mid_phrases': 2, 'full_joint': 2, 'mid_joint': 2, 'rescue': 2}
+shifted 440 before 232 after {'full_phrases': 221, 'mid_phrases': 220, 'full_joint': 232, 'mid_joint': 231, 'rescue': 231}
+same_vowel 600 accepted {'full_phrases': 0.003, 'mid_phrases': 0.008, 'full_joint': 0.133, 'mid_joint': 0.25, 'rescue': 0.64}
+no added shelf 600 before 107 after {'full_phrases': 0, 'mid_phrases': 1, 'full_joint': 9, 'mid_joint': 24, 'rescue': 48}
+Separate eight-speaker Japanese test
+other_vowel 664 before 307 accepted {'full_phrases': 0.0, 'mid_phrases': 0.0, 'full_joint': 0.018, 'mid_joint': 0.017, 'rescue': 0.05} alerts {'full_phrases': 0, 'mid_phrases': 0, 'full_joint': 2, 'mid_joint': 4, 'rescue': 11}
+same_vowel 323 before 56 accepted {'full_phrases': 0.003, 'mid_phrases': 0.003, 'full_joint': 0.127, 'mid_joint': 0.263, 'rescue': 0.709} alerts {'full_phrases': 0, 'mid_phrases': 0, 'full_joint': 6, 'mid_joint': 17, 'rescue': 30}

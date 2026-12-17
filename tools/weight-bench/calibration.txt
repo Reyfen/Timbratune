@@ -1,0 +1,21 @@
+Joint dB, four-device range, median / 90th percentile / maximum
+uncalibrated owner 6 [6.81 7.81 7.92]
+4 s owner to owner 30 [1.74 2.44 2.71]
+4 s other to owner 12 [3.57 5.23 5.64]
+4 s mismatched owner styles 720 [3.71 4.85 5.63]
+8 s owner to owner 30 [1.63 2.5  2.77]
+8 s other to owner 12 [3.65 5.04 5.46]
+8 s mismatched owner styles 720 [3.48 4.85 5.78]
+15 s owner to owner 30 [1.55 2.24 2.38]
+15 s other to owner 12 [3.15 4.68 5.1 ]
+15 s mismatched owner styles 720 [4.38 6.08 6.79]
+30 s owner to owner 30 [1.54 2.35 2.55]
+30 s other to owner 12 [3.32 4.27 4.78]
+30 s mismatched owner styles 720 [4.92 6.42 7.23]
+None s owner to owner 30 [1.62 2.5  2.71]
+None s other to owner 12 [3.26 4.31 4.88]
+None s mismatched owner styles 720 [5.24 6.47 7.7 ]
+VMD held out, mic absolute differences before/after other-singer offset
+     joint  corrected
+0.5   1.97       1.80
+0.9   4.48       4.33

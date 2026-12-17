@@ -1,0 +1,53 @@
+Fixed alert threshold 4 contrast dB. Fractions use measurable pairs.
+repeat previous 515 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.784        0.216    0.000     2.30
+    4            0.612        0.020    0.367     2.69
+    8            0.401        0.000    0.599     3.15
+   14            0.068        0.000    0.932     4.82
+repeat same 515 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.959        0.041    0.000     1.54
+    4            0.612        0.000    0.388     1.61
+    8            0.116        0.000    0.884     1.63
+   14            0.007        0.000    0.993     2.23
+repeat new input, skip 515 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.473        0.527    0.000     4.46
+    4            0.510        0.014    0.476     3.97
+    8            0.347        0.000    0.653     3.90
+   14            0.027        0.000    0.973     4.19
+repeat new input, matched sweep 515 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.959        0.041    0.000     1.76
+    4            0.605        0.007    0.388     1.76
+    8            0.129        0.000    0.871     1.70
+   14            0.000        0.000    1.000     2.52
+  imposed 8 over 12 2 of 147 within 4-12 126
+  imposed 14 over 12 63 of 147 within 4-12 84
+different previous 518 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.595        0.405    0.000     2.76
+    4            0.622        0.027    0.351     3.02
+    8            0.365        0.014    0.622     3.24
+   14            0.135        0.000    0.865     5.30
+different same 518 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.595        0.405    0.000     2.95
+    4            0.534        0.034    0.432     3.06
+    8            0.277        0.000    0.723     2.95
+   14            0.041        0.000    0.959     3.38
+different new input, skip 518 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.432        0.568    0.000     4.38
+    4            0.432        0.115    0.453     4.58
+    8            0.351        0.020    0.628     5.01
+   14            0.122        0.007    0.872     5.01
+different new input, matched sweep 518 of 518
+  amplitude     no feedback    wrong     right   median abs error
+    0            0.568        0.432    0.000     3.03
+    4            0.534        0.047    0.419     3.02
+    8            0.264        0.000    0.736     3.19
+   14            0.047        0.000    0.953     3.42
+  imposed 8 over 12 18 of 148 within 4-12 91
+  imposed 14 over 12 72 of 148 within 4-12 69

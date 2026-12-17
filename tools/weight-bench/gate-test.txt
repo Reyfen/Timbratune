@@ -1,0 +1,33 @@
+Support required for 10% alert on unfiltered development phrases
+kind
+broken      7.122
+jump        6.837
+mic        12.858
+phrases     0.000
+Name: support, dtype: float64
+Paired limits by pitch band {'far': 8.160693528948917, 'near': 5.548330148435799}
+Held out. Baseline, both required, guard only at its own threshold
+broken 74 148
+             alert  correct  wrong  silent
+original     0.270    0.696  0.014   0.291
+both         0.095    0.466  0.000   0.534
+second       0.189    0.520  0.000   0.480
+paired_vote  0.108    0.480  0.007   0.514
+jump 324 648
+             alert  correct  wrong  silent
+original     0.420    0.654  0.045   0.301
+both         0.071    0.488  0.000   0.512
+second       0.080    0.498  0.000   0.502
+paired_vote  0.099    0.437  0.003   0.560
+mic 74 148
+             alert  correct  wrong  silent
+original     0.527    0.628  0.034   0.338
+both         0.351    0.486  0.014   0.500
+second       0.486    0.500  0.020   0.480
+paired_vote  0.284    0.493  0.014   0.493
+phrases 220 440
+             alert  correct  wrong  silent
+original     0.086    0.750    0.0   0.250
+both         0.009    0.527    0.0   0.473
+second       0.036    0.470    0.0   0.530
+paired_vote  0.050    0.664    0.0   0.336

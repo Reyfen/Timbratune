@@ -1,0 +1,12 @@
+Six performances, 15 comparisons, four devices, eight four-second sections.
+Same index is approximately the same place in the passage. Reading speed varies.
+Available 480 of 480
+Alerts 61
+Across passage sections within a microphone
+Raw reversals 51 of 60 opposing alerts 0 of 17 with >=2 alerts out of 60
+Across devices for the same pair of sections
+Raw reversals 64 of 120 opposing alerts 0 of 13 with >=2 alerts out of 120
+Different sections of one performance. Unfiltered alerts 0 of 192
+high_large_heavy minus high_large_light median dB by mic [-0.35 -0.15 -1.54  1.61] positive 0 negative 1
+high_small_light_breathy minus high_small_light median dB by mic [1.93 2.09 2.   0.21] positive 0 negative 0
+low_small_heavy minus high_small_light median dB by mic [-1.35 -2.02 -4.09 -0.64] positive 0 negative 5

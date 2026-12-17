@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timbratune · Weight listening study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#143b36;font:17px/1.5 system-ui,sans-serif}
+main{width:min(94%,650px);margin:5vh auto;padding:clamp(16px,4vw,36px);background:white;border-radius:20px;box-shadow:0 12px 40px #0635280c}
+header,.row{display:flex;gap:12px;align-items:center}header{justify-content:space-between;font-size:14px}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15}p,small{color:#49645f}progress{width:100%;height:8px;accent-color:#07806b}
+button{font:inherit;font-weight:600;cursor:pointer;flex:1;padding:13px 8px;border:1px solid #b6d2c9;background:#edf6f1;color:inherit;border-radius:12px}
+button:disabled{opacity:.5;cursor:default}button:enabled:hover{border-color:#087664}
+.play{background:#154c44;color:white;padding:23px 10px;font-size:21px}.play.active{background:#087966}
+section{margin:23px 0}fieldset{border:0;padding:0;margin:20px 0}legend{font-weight:600;margin-bottom:9px}
+[aria-pressed=true]{color:white;background:#087966}#next{width:100%;background:#cffa89;margin-bottom:12px}
+table{width:100%;text-align:left}td,th{padding:8px;border-bottom:1px solid #ddd}button:focus-visible{outline:3px solid #e28450}
+</style>
+<main><header><b>TIMBRATUNE / LISTENING STUDY</b><span id="count"></span></header>
+<progress id="bar" max="18" value="0"></progress>
+<div id="quiz">
+<h1>Which voice sounds heavier?</h1>
+<p>Listen for the thickness or weight you want the app to track. Try to ignore pitch and volume. Choose “Unclear” if you hear no consistent difference.</p>
+<section class="row"><button id="a" class="play">▶ Play A</button><button id="b" class="play">▶ Play B</button></section>
+<div id="questions"></div>
+<button id="next" disabled>Next pair →</button>
+<small>Listen to both clips through the end. You can replay either clip. Some pairs repeat or contain processed audio. Your answers stay here until you save them. Reloading starts over.</small>
+</div><div id="results" aria-live="polite"></div></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const shuffled=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const order=shuffled(data.trials.map((t,i)=>({i,flip:Math.random()<.5})));
+for(const pos of [0,1]) {
+ const t=order.filter(x=>!x.repeat&&data.trials[x.i].kind==="natural")[pos];
+ const slot=Math.min(order.length,order.indexOf(t)+5+Math.floor(Math.random()*7));
+ order.splice(slot,0,{i:t.i,flip:!t.flip,repeat:true});
+}
+el("bar").max=order.length;
+const questions=["Heavier voice","Breathier voice"];
+if(data.cross) questions.push("Higher pitch","Larger sounding voice");
+const answers=[], player=new Audio();
+let index=0,heard,choices;
+const ready=()=>el("next").disabled=!(heard.every(Boolean)&&choices.every(x=>x!==null));
+function stop(){player.pause();for(const id of ["a","b"])el(id).classList.remove("active")}
+function show(){
+ heard=[false,false];choices=questions.map(()=>null);ready();
+ el("bar").value=index;
+ el("count").textContent=(index+1)+" / "+order.length;
+ el("next").textContent=index===order.length-1?"See results":"Next pair →";
+ const step=order[index], t=data.trials[step.i];
+ ["a","b"].forEach((id,j)=>{
+  el(id).onclick=()=>{
+   stop();el(id).classList.add("active");
+   player.src="data:audio/wav;base64,"+data.audio[t.keys[step.flip?1-j:j]];
+   player.onended=()=>{heard[j]=true;stop();ready()};
+   player.play().catch(()=>{stop();el("results").textContent="Playback failed. Try opening the downloaded file locally."});
+  };
+ });
+ const q=el("questions");q.replaceChildren();
+ questions.forEach((title,k)=>{
+  const panel=document.createElement("fieldset");
+  panel.innerHTML="<legend>"+title+"</legend>";
+  const row=document.createElement("div");row.className="row";
+  ["A","Unclear","B"].forEach((name,j)=>{
+   const btn=document.createElement("button");btn.textContent=name;btn.setAttribute("aria-pressed","false");
+   btn.onclick=()=>{choices[k]=1-j;for(const b of row.children)b.setAttribute("aria-pressed",String(b===btn));ready()};
+   row.append(btn);
+  });panel.append(row);q.append(panel);
+ });
+}
+el("next").onclick=()=>{
+ stop();const s=order[index];const sign=s.flip?-1:1;
+ const item={...s,weight:choices[0]*sign,breath:choices[1]*sign};
+ if(data.cross) Object.assign(item,{pitch:choices[2]*sign,size:choices[3]*sign});
+ answers.push(item);
+ if(++index<order.length)show();else finish();
+};
+function finish(){
+ el("quiz").hidden=true;el("bar").value=order.length;el("count").textContent="Complete";
+ if(data.cross){
+  el("results").innerHTML="<h1>Thank you</h1><p>Your choices are complete. Saving creates a local file with the answers and trial order. It contains no audio.</p><button id='save'>Save responses</button>";
+ }else{
+ const byKind=k=>answers.filter(a=>!a.repeat&&data.trials[a.i].kind===k);
+ const rows=["natural","matched"].map(k=>{
+  const clear=byKind(k).filter(a=>a.weight);
+  const hits=key=>clear.filter(a=>a.weight*data.trials[a.i][key]>0).length;
+  return "<tr><td>"+(k==="natural"?"Natural":"Pitch adjusted")+"</td><td>"+clear.length+"/6</td><td>"+hits("app")+"</td><td>"+hits("newScore")+"</td></tr>";
+ }).join("");
+ const same=answers.filter(a=>a.repeat&&answers.find(b=>b.i===a.i).weight===a.weight).length;
+ const controls=byKind("microphone").filter(a=>a.weight).length;
+ el("results").innerHTML="<h1>Your listening results</h1><p>Matches count only clear weight choices. These few comparisons are exploratory.</p><table><tr><th>Speech</th><th>Clear</th><th>0.3.2</th><th>Trial</th></tr>"+rows+"</table><p>You gave the same weight answer on "+same+" of 2 repeats. You heard a weight difference on "+controls+" of 3 microphone swaps. On the identical pair you chose "+(byKind("identical")[0].weight?"a side.":"unclear.")+"</p><p>Pitch adjustment uses resynthesis and may change timbre. The trial score predicts heavier when the contrast is lower.</p><button id='save'>Save responses</button>";
+ }
+ el("save").onclick=()=>{
+  const link=document.createElement("a");link.download=data.cross?"crossover-responses.json":"weight-responses.json";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({study:data.id,answers,trials:data.cross?undefined:data.trials},null,2)],{type:"application/json"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
+}
+show();
+</script></html>

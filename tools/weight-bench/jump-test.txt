@@ -1,0 +1,52 @@
+Test 972 of 999 speech comparisons
+Median observed pitch difference by imposed semitones
+st
+-16   -12.73
+ 0     -0.72
+ 16    14.44
+Name: observed, dtype: float64
+current = matched at ordinary-speech gate. Others use jump dev gates.
+available 324 648
+           gate  drift  response  alert  correct  wrong
+current   5.410  4.293     7.813  0.420    0.654  0.045
+matched  16.160  4.293     7.813  0.034    0.127  0.002
+plus      7.336  1.760     4.695  0.012    0.174  0.000
+aug       7.519  3.013     7.503  0.080    0.498  0.000
+neither
+available 36 72
+           gate  drift  response  alert  correct  wrong
+current   5.410  2.470     7.840  0.083    0.778    0.0
+matched  16.160  2.470     7.840  0.000    0.014    0.0
+plus      7.336  1.510     4.565  0.000    0.097    0.0
+aug       7.519  3.109     7.549  0.056    0.500    0.0
+opposed
+available 72 144
+           gate  drift  response  alert  correct  wrong
+current   5.410  6.785     7.508  0.597    0.604  0.076
+matched  16.160  6.785     7.508  0.042    0.188  0.000
+plus      7.336  1.863     4.707  0.028    0.201  0.000
+aug       7.519  2.188     7.775  0.083    0.542  0.000
+pitch
+available 72 144
+           gate  drift  response  alert  correct  wrong
+current   5.410  4.073     7.996  0.431    0.646  0.049
+matched  16.160  4.073     7.996  0.042    0.139  0.007
+plus      7.336  1.650     4.748  0.000    0.153  0.000
+aug       7.519  2.742     7.374  0.028    0.486  0.000
+size
+available 72 144
+           gate  drift  response  alert  correct  wrong
+current   5.410  3.110     7.833  0.292    0.694    0.0
+matched  16.160  3.110     7.833  0.000    0.062    0.0
+plus      7.336  1.557     4.644  0.000    0.139    0.0
+aug       7.519  2.879     7.413  0.083    0.472    0.0
+together
+available 72 144
+           gate  drift  response  alert  correct  wrong
+current   5.410  6.017     7.813  0.528    0.611  0.076
+matched  16.160  6.017     7.813  0.069    0.174  0.000
+plus      7.336  2.365     4.930  0.028    0.243  0.000
+aug       7.519  4.156     7.297  0.139    0.493  0.000
+Same utterance with other controls fixed. Median absolute movement from center
+st {'current': 3.84, 'matched': 3.84, 'plus': 1.56, 'aug': 2.04}
+scale {'current': 2.62, 'matched': 2.62, 'plus': 1.24, 'aug': 2.36}

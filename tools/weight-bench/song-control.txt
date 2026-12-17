@@ -1,0 +1,17 @@
+Leave-one-singer-out, mean rating gap of the other 21 singers for these songs
+Original differences 324 pairs 22 singers
+          agreement    low   high  macro
+song_id       0.559  0.511  0.607  0.558
+legacy        0.549  0.472  0.628  0.549
+less_h12      0.556  0.485  0.627  0.557
+matched       0.515  0.426  0.598  0.517
+lower         0.515  0.447  0.585  0.516
+MAE all pairs, no change 0.63 song only 0.641
+Within-person deviation beyond usual song difference 330 pairs 22 singers
+          agreement    low   high  macro
+legacy        0.539  0.445  0.639  0.539
+less_h12      0.555  0.482  0.624  0.555
+matched       0.542  0.448  0.636  0.542
+lower         0.564  0.488  0.636  0.564
+Standard deviation of gaps {'gap': 0.784, 'legacy': 2.285, 'less_h12': 2.008, 'matched': 2.232, 'lower': 2.565}
+After removing song means {'gap': 0.79, 'legacy': 1.931, 'less_h12': 2.035, 'matched': 2.033, 'lower': 1.403}

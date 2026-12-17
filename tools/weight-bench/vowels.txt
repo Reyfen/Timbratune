@@ -1,0 +1,40 @@
+Fitted linear weights [-0.153 -0.384 -0.222 -0.332 -0.092  0.154 -0.054  0.041  0.032  0.002
+  0.284  0.306  0.416]
+Hillenbrand usable nuclei 1664 139
+wide median within-person SD 11.26 vowel mean range 35.59 lowest / highest oa iy
+words median within-person SD 9.66 vowel mean range 31.82 lowest / highest er iy
+linear median within-person SD 7.76 vowel mean range 23.44 lowest / highest er iy
+shape median within-person SD 6.53 vowel mean range 20.77 lowest / highest er iy
+2 seconds usable 218 436 of 222,444
+           gate  drift  response  normalized  false  correct  wrong
+prior    13.422  6.760     7.943       0.851  0.138    0.282  0.005
+wide     13.806  7.233     7.839       0.923  0.110    0.275  0.002
+words    11.570  5.592     7.862       0.711  0.101    0.330  0.002
+linear    8.907  3.895     7.932       0.491  0.119    0.436  0.005
+shape     7.954  2.854     7.890       0.362  0.092    0.495  0.002
+matched   7.213  2.559     7.771       0.329  0.083    0.562  0.002
+linear mean absolute drift reduction over prior, speaker bootstrap [2.44 2.91 3.36]
+shape mean absolute drift reduction over prior, speaker bootstrap [3.4  3.95 4.48]
+matched mean absolute drift reduction over prior, speaker bootstrap [3.68 4.26 4.83]
+4 seconds usable 222 444 of 222,444
+          gate  drift  response  normalized  false  correct  wrong
+prior    9.929  4.648     7.485       0.621  0.140    0.365  0.005
+wide     9.592  4.635     7.653       0.606  0.198    0.403  0.005
+words    7.974  3.561     7.714       0.462  0.149    0.486  0.002
+linear   6.879  2.965     7.900       0.375  0.149    0.577  0.002
+shape    5.392  2.328     7.954       0.293  0.140    0.750  0.000
+matched  4.467  1.854     7.758       0.239  0.095    0.903  0.000
+linear mean absolute drift reduction over prior, speaker bootstrap [1.31 1.78 2.3 ]
+shape mean absolute drift reduction over prior, speaker bootstrap [2.09 2.66 3.22]
+matched mean absolute drift reduction over prior, speaker bootstrap [2.67 3.23 3.82]
+8 seconds usable 222 444 of 222,444
+          gate  drift  response  normalized  false  correct  wrong
+prior    6.531  3.846     7.436       0.517  0.216    0.568  0.002
+wide     7.704  4.089     7.935       0.515  0.185    0.523  0.000
+words    6.314  3.278     7.779       0.421  0.144    0.622  0.000
+linear   5.371  2.318     7.775       0.298  0.167    0.755  0.000
+shape    4.376  1.809     7.880       0.230  0.135    0.894  0.000
+matched  2.955  1.326     7.811       0.170  0.099    0.989  0.000
+linear mean absolute drift reduction over prior, speaker bootstrap [0.93 1.25 1.59]
+shape mean absolute drift reduction over prior, speaker bootstrap [1.65 2.04 2.43]
+matched mean absolute drift reduction over prior, speaker bootstrap [2.18 2.66 3.15]

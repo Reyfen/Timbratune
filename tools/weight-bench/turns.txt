@@ -1,0 +1,22 @@
+Clips scored 1526 of 1554
+Gate (short, full) 5.41 4.46
+no added filter 218
+trailing correct direction 0.0 wrong or stale 0.11 no alert 0.89
+latest correct direction 0.0 wrong or stale 0.087 no alert 0.913
+adaptive correct direction 0.0 wrong or stale 0.138 no alert 0.862
+guarded correct direction 0.0 wrong or stale 0.101 no alert 0.899
+consistent change 436
+trailing correct direction 0.894 wrong or stale 0.0 no alert 0.106
+latest correct direction 0.752 wrong or stale 0.0 no alert 0.248
+adaptive correct direction 0.913 wrong or stale 0.0 no alert 0.087
+guarded correct direction 0.894 wrong or stale 0.0 no alert 0.106
+reversal 436
+trailing correct direction 0.142 wrong or stale 0.17 no alert 0.688
+latest correct direction 0.752 wrong or stale 0.0 no alert 0.248
+adaptive correct direction 0.757 wrong or stale 0.005 no alert 0.239
+guarded correct direction 0.142 wrong or stale 0.005 no alert 0.853
+return to baseline 436
+trailing correct direction 0.0 wrong or stale 0.456 no alert 0.544
+latest correct direction 0.0 wrong or stale 0.087 no alert 0.913
+adaptive correct direction 0.0 wrong or stale 0.388 no alert 0.612
+guarded correct direction 0.0 wrong or stale 0.346 no alert 0.654

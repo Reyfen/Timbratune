@@ -1,0 +1,4 @@
+obj/
+# Derived per-file and per-section results stay with the local fixtures.
+confidence-files.csv
+confidence-pairs.csv

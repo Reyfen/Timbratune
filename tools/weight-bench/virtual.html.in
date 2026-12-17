@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timbratune · Virtual microphone lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#143b36;font:16px/1.53 system-ui,sans-serif}
+main{width:min(94%,940px);margin:4vh auto 12vh}header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{letter-spacing:.11em;font-weight:700;font-size:12px;padding:12px 0}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;margin:8px 0;line-height:1.15}
+h2{font-size:20px;margin-top:0}p,small,footer{color:#48635e}footer{font-size:14px}
+section{margin:20px 0;background:white;padding:clamp(16px,4vw,32px);border:1px solid #d5e0dc;border-radius:20px}
+button,select{font:inherit;background:white;color:inherit;border:1px solid #a6bfb8;border-radius:10px;padding:12px;cursor:pointer}
+button{font-weight:650}button.primary{background:#154c44;border-color:#154c44;color:white}
+button:hover,select:hover{border-color:#008575;box-shadow:0 0 0 2px #bdeae0}button:focus-visible,select:focus-visible{outline:3px solid #dd853b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}label{font-weight:620;font-size:15px;display:block}
+select{font-weight:400;display:block;width:100%;margin-top:5px;font-size:16px}
+aside{background:#e8f4ec;padding:16px 18px;border-radius:12px;margin:16px 0}#setup{max-width:680px;margin:5vh auto}
+.bar{margin:10px 0;display:flex;height:24px;border-radius:6px;overflow:hidden;background:#d9e3e1}
+.bar span{display:block}.down{background:#7552a6}.up{background:#087667}.invalid{background:repeating-linear-gradient(45deg,#d9e3e1,#d9e3e1 4px,#879b97 4px,#879b97 7px)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}.legend b{font-size:20px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.07em;color:#356e63}
+#headline{font-size:24px;font-weight:650;line-height:1.25}#headline,#feedback{margin:8px 0}
+#readings{border-top:1px solid #d5e0dc;margin-top:20px;padding-top:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.row>*{flex:1 1 auto}}
+</style>
+<main><header><span>TIMBRATUNE / RESEARCH</span><span>VIRTUAL TEST · NO AUDIO</span></header>
+<section id="setup">
+<div class="kicker">STEP 1 OF 1</div><h1>Check the microphone</h1>
+<p>In this simulation, a few short words with pauses are enough. No sustained note or pitch matching is required. You can skip the check and still compare attempts.</p>
+<aside><strong>Simulated setup</strong><p>We tested short fragments from eight recordings. All eight passed with six or fewer quarter-second fragments. Voice level is checked separately from the weight estimate.</p>
+When switching inputs, a second simulated test compares two mics using the same speaker and position.</aside>
+<div class="row"><button id="begin" class="primary">Use simulated calibration</button><button id="skip">Skip calibration</button></div>
+</section>
+<div id="lab" hidden>
+<h1>What changed between attempts?</h1>
+<p>Explore recorded test results for 37 voices. The simulated attempts include pitch wobble, a resonance shift and short pauses. No microphone or speakers are accessed.</p>
+<section><div class="grid">
+<label>Voice transformation<select id="direction"><option value="1">Higher pitch · smaller apparent size</option><option value="-1">Lower pitch · larger apparent size</option></select></label>
+<label>Speech sample<select id="text"><option value="repeat">Same underlying recording</option><option value="different">Different words</option></select></label>
+<label>Upper-frequency change added<select id="delta"><option value="-14">−14 dB · large cut</option><option value="-8">−8 dB</option><option value="-4">−4 dB</option><option selected value="0">0 dB · no added change</option><option value="4">+4 dB</option><option value="8">+8 dB</option><option value="14">+14 dB · large boost</option></select></label>
+<label>Recording setup<select id="mode"><option value="same">Same mic as first attempt</option><option value="skip">New mic · no calibration</option><option value="desktop">New mic · matched desktop playback</option><option value="phone">New mic · matched phone playback</option><option value="muted">New mic · speaker off</option><option value="mismatch">New mic · output changed</option></select></label>
+</div>
+<aside id="status"></aside>
+<div id="readings" aria-live="polite">
+<div class="kicker">ESTIMATED CHANGE · RESEARCH SCORE</div><p id="headline"></p>
+<div id="chart"></div><p id="feedback"></p>
+</div>
+<div class="row"><small>Values within ±4 dB are treated as uncertain.</small><button id="back">Back to setup</button></div>
+</section>
+<footer>These are precomputed experiments on transformed EARS speech. The imposed filter changes upper-frequency energy. It does not establish how heavy someone sounds. Apparent size was simulated by shifting the spectral envelope. Different words also carry natural variation. Detailed methods are in VIRTUAL.md.</footer>
+</div></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+function draw(){
+ const dir=el("direction").value, delta=Number(el("delta").value), src=el("text").value, route=el("mode").value;
+ const mode=["muted","mismatch"].includes(route)?"skip":route;
+ const group=src+"/"+dir+"/"+delta+"/";
+ const r=data[group+mode];
+ el("status").textContent=({
+  same:"The input is unchanged. The comparison uses the original scale.",
+  skip:"No microphone correction applied. A device change can look like a voice change.",
+  muted:"The simulated probe was inaudible. No correction applied.",
+  mismatch:"The playback route changed. The previous correction is unavailable.",
+  desktop:"Both inputs captured the same simulated desktop speaker at a fixed position.",
+  phone:"Both inputs captured the same simulated phone speaker at a fixed position."
+ })[route];
+ el("headline").textContent=(r.median>0?"+":"")+r.median+" dB median · "+r.p10+" to "+r.p90+" dB central 80%";
+ const bar=(title,v)=>{
+  const items=[["down",v.down,"Decrease"],["unclear",v.reported-v.up-v.down,"Unclear"],["up",v.up,"Increase"],["invalid",37-v.reported,"Missing"]];
+  return "<h3>"+title+"</h3><div class='bar'>"+items.map(([c,n])=>"<span class='"+c+"' style='width:"+n*100/37+"%'></span>").join("")+"</div><div class='legend'>"+items.map(([c,n,t])=>"<span><b>"+n+"</b> "+t+"</span>").join("")+"</div>";
+ };
+ el("chart").innerHTML=bar("Selected setup",r)+(mode==="same"?"":bar("Same mic for comparison",data[group+"same"]));
+ const right=delta>0?r.up:r.down;
+ el("feedback").textContent=(delta===0?(r.up+r.down)+" of 37 samples crossed the alert threshold without an added change.":right+" of 37 samples crossed the threshold in the intended direction. "+(delta>0?r.down:r.up)+" went the other way.")+(src==="different"?" A repeated phrase would make this comparison easier to interpret.":"");
+}
+function show(mode){el("setup").hidden=true;el("lab").hidden=false;el("mode").value=mode;draw()}
+el("begin").onclick=()=>show("desktop");
+el("skip").onclick=()=>show("skip");
+el("back").onclick=()=>{el("setup").hidden=false;el("lab").hidden=true};
+for(const id of ["direction","text","delta","mode"])el(id).onchange=draw;
+</script></html>

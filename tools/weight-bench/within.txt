@@ -1,0 +1,53 @@
+330 possibilities, pitch overlap minimum per pair [0.945, 0.989, 1.0]
+Non-tied responses 324 pairs 22 singers
+              agreement    low   high  macro
+legacy            0.549  0.472  0.628  0.549
+wide              0.509  0.422  0.598  0.512
+linear            0.500  0.410  0.594  0.503
+shape             0.509  0.423  0.596  0.511
+h12               0.546  0.480  0.612  0.548
+contact           0.460  0.376  0.548  0.460
+plain_fit         0.481  0.423  0.542  0.482
+match_fit         0.519  0.450  0.585  0.519
+with_h12          0.571  0.508  0.632  0.572
+with_contact      0.562  0.498  0.626  0.563
+new_songs         0.549  0.494  0.604  0.550
+Both opposite descriptors agree 214 pairs 22 singers
+              agreement    low   high  macro
+legacy            0.570  0.475  0.661  0.566
+wide              0.528  0.421  0.632  0.537
+linear            0.491  0.383  0.599  0.503
+shape             0.505  0.403  0.601  0.517
+h12               0.565  0.465  0.661  0.559
+contact           0.458  0.368  0.554  0.463
+plain_fit         0.481  0.393  0.565  0.462
+match_fit         0.542  0.443  0.634  0.523
+with_h12          0.603  0.515  0.681  0.579
+with_contact      0.593  0.502  0.678  0.570
+new_songs         0.565  0.464  0.653  0.537
+More than one semitone apart 214 pairs 22 singers
+              agreement    low   high  macro
+legacy            0.607  0.521  0.691  0.605
+wide              0.439  0.345  0.535  0.451
+linear            0.435  0.333  0.531  0.442
+shape             0.453  0.354  0.548  0.459
+h12               0.551  0.476  0.630  0.575
+contact           0.467  0.379  0.557  0.464
+plain_fit         0.519  0.441  0.597  0.509
+match_fit         0.528  0.443  0.615  0.527
+with_h12          0.607  0.527  0.689  0.611
+with_contact      0.603  0.524  0.681  0.608
+new_songs         0.598  0.519  0.682  0.610
+One rating point or more 75 pairs 15 singers
+              agreement    low   high  macro
+legacy            0.547  0.380  0.723  0.597
+wide              0.507  0.353  0.634  0.458
+linear            0.440  0.282  0.595  0.414
+shape             0.480  0.329  0.623  0.450
+h12               0.613  0.479  0.739  0.599
+contact           0.440  0.256  0.645  0.451
+plain_fit         0.453  0.365  0.557  0.490
+match_fit         0.520  0.377  0.667  0.519
+with_h12          0.587  0.476  0.716  0.600
+with_contact      0.587  0.476  0.716  0.600
+new_songs         0.627  0.530  0.732  0.629

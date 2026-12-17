@@ -1,0 +1,37 @@
+manual_040 130 running 040
+Thick-thin: individual vs mean of other 3, rank correlations [0.7, 0.52, 0.41, 0.56]
+Available counts {'legacy': 130, 'v040': 130, 'original': 129, 'alpha': 130, 'joint': 130, 'app_hz': 130}
+Matched pair order ['legacy', 'v040', 'original', 'alpha', 'joint']
+Common subset 129
+Human scale correlation with thinness (high means thinner)
+app_hz           0.675
+low-high         0.772
+dark-bright      0.281
+powerful-weak    0.170
+firm-relaxed     0.030
+legacy          -0.146
+v040            -0.051
+original        -0.103
+alpha           -0.052
+joint           -0.050
+dtype: float64
+legacy app_hz 0.102 [-0.078  0.282]
+legacy app_hz+low-high+dark-bright 0.036 [-0.15   0.223]
+v040 app_hz 0.131 [-0.042  0.316]
+v040 app_hz+low-high+dark-bright 0.063 [-0.127  0.255]
+original app_hz -0.067 [-0.24   0.113]
+original app_hz+low-high+dark-bright -0.148 [-0.32   0.042]
+alpha app_hz 0.059 [-0.122  0.244]
+alpha app_hz+low-high+dark-bright 0.015 [-0.182  0.213]
+joint app_hz -0.091 [-0.261  0.095]
+joint app_hz+low-high+dark-bright -0.133 [-0.302  0.06 ]
+Matched pitch pairs, unique speakers, fraction higher score = thinner 157 100 [0.618 0.65  0.369 0.592 0.395]
+CV pitch + [] RMSE, MAE [0.632 0.505]
+CV pitch + ['legacy'] RMSE, MAE [0.634 0.505]
+CV pitch + ['v040'] RMSE, MAE [0.629 0.502]
+CV pitch + ['joint'] RMSE, MAE [0.634 0.504]
+CV pitch + 10 RMSE, MAE [0.638 0.524]
+CV pitch + 13 RMSE, MAE [0.644 0.521]
+CV pitch + 3 RMSE, MAE [0.637 0.506]
+CV pitch + 6 RMSE, MAE [0.668 0.53 ]
+CV pitch + 9 RMSE, MAE [0.672 0.536]

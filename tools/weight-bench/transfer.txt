@@ -1,0 +1,38 @@
+New singer and microphone, one model per held-out combination
+ singer          device score   n   big  small    gap   mic  octave
+      1    behringer_b5 joint  86 0.721  0.505  6.240 1.172   9.825
+      1          iphone joint  86 0.698  0.484  6.052 2.293  11.221
+      1    motorola_one joint  86 0.709  0.473  7.021 2.074   8.882
+      1 stageline_ecm40 joint  86 0.733  0.473  4.669 1.394  10.031
+      2    behringer_b5 joint 127 0.976  0.824  9.216 0.986   3.653
+      2          iphone joint 127 0.984  0.878 11.454 2.734   4.472
+      2    motorola_one joint 127 0.969  0.794  7.771 1.655   3.401
+      2 stageline_ecm40 joint 127 0.969  0.794  9.817 1.170   3.897
+      3    behringer_b5 joint 114 0.965  0.783 12.006 0.733   3.373
+      3          iphone joint   5 0.600  0.681  6.087 1.668   4.102
+      3    motorola_one joint   5 0.800  0.638  6.202 1.780   3.449
+      3 stageline_ecm40 joint 114 0.974  0.795 11.825 0.765   3.485
+      4    behringer_b5 joint  73 0.986  0.756  9.371 1.230   4.839
+      4    motorola_one joint  73 0.945  0.622  5.781 2.052   4.803
+      4 stageline_ecm40 joint  73 1.000  0.811  8.916 1.757   4.842
+Macro averages (equal weight per held-out combination)
+            big  small     gap    mic  octave
+score
+alpha     0.878  0.774  10.116  2.334   5.912
+joint     0.869  0.687   8.162  1.564   5.618
+original  0.690  0.607   5.101  2.575   5.446
+Macro averages by singer
+                   big  small     gap    mic  octave
+singer score
+1      alpha     0.680  0.613   3.907  2.319  10.035
+       joint     0.715  0.484   5.995  1.733   9.990
+       original  0.439  0.352  -0.670  2.553   6.465
+2      alpha     0.978  0.859  13.549  2.093   3.936
+       joint     0.974  0.823   9.565  1.636   3.856
+       original  0.917  0.844   8.627  2.635   4.446
+3      alpha     0.882  0.809  10.205  2.324   4.063
+       joint     0.835  0.724   9.030  1.237   3.602
+       original  0.819  0.704  10.390  2.420   5.117
+4      alpha     1.000  0.830  13.698  2.690   5.517
+       joint     0.977  0.730   8.023  1.680   4.828
+       original  0.548  0.500   1.039  2.734   5.859

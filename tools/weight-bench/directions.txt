@@ -1,0 +1,22 @@
+Scores ['middle', 'joint', 'wide', 'shelf', 'stable', 'trees']
+Validation, speakers 49-70
+8 dB shelf response [6.3, 5.27, 7.18, 6.99, 4.2, 5.68]
+size 198 median abs / response [0.47, 0.34, 0.23, 0.27, 0.32, 0.18]
+semitones 198 median abs / response [0.29, 0.46, 0.2, 0.38, 0.41, 0.13]
+changed 176
+  right direction [0.966, 0.943, 1.0, 0.989, 0.989, 0.994]
+  wrong direction below -0.5 [0.006, 0.006, 0.0, 0.0, 0.0, 0.0]
+  over 1.5x [0.216, 0.182, 0.034, 0.102, 0.165, 0.142]
+unchanged 88
+  false moves beyond 0.5 [0.386, 0.341, 0.068, 0.17, 0.273, 0.136]
+Held out, speakers 71-107
+8 dB shelf response [6.13, 5.24, 7.06, 6.83, 4.17, 5.61]
+size 326 median abs / response [0.4, 0.47, 0.25, 0.31, 0.38, 0.18]
+semitones 323 median abs / response [0.33, 0.31, 0.21, 0.33, 0.31, 0.17]
+changed 290
+  right direction [0.959, 0.945, 0.983, 0.976, 0.969, 0.986]
+  wrong direction below -0.5 [0.007, 0.007, 0.0, 0.003, 0.003, 0.003]
+  over 1.5x [0.134, 0.183, 0.038, 0.086, 0.141, 0.093]
+unchanged 147
+  false moves beyond 0.5 [0.313, 0.381, 0.109, 0.218, 0.293, 0.218]
+S4 neutral minus full, order [0.548, 0.973, 0.913, 0.772, 0.909, 0.804]

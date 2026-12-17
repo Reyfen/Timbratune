@@ -1,0 +1,32 @@
+repeat sensitivity 0.839 empirical margin 4.42
+raw
+  imposed 4 over 0 of 147 opposite goal detected 57
+  imposed 8 over 2 of 147 opposite goal detected 128
+  imposed 14 over 63 of 147 opposite goal detected 147
+  unchanged, directional alerts 3 of 74
+rescaled
+  imposed 4 over 0 of 147 opposite goal detected 76
+  imposed 8 over 6 of 147 opposite goal detected 135
+  imposed 14 over 111 of 147 opposite goal detected 147
+  unchanged, directional alerts 6 of 74
+guarded
+  imposed 4 over 0 of 147 opposite goal detected 63
+  imposed 8 over 0 of 147 opposite goal detected 129
+  imposed 14 over 29 of 147 opposite goal detected 147
+  unchanged, directional alerts 3 of 74
+different sensitivity 0.825 empirical margin 10.23
+raw
+  imposed 4 over 2 of 148 opposite goal detected 62
+  imposed 8 over 18 of 148 opposite goal detected 109
+  imposed 14 over 72 of 148 opposite goal detected 141
+  unchanged, directional alerts 32 of 74
+rescaled
+  imposed 4 over 11 of 148 opposite goal detected 77
+  imposed 8 over 36 of 148 opposite goal detected 113
+  imposed 14 over 95 of 148 opposite goal detected 143
+  unchanged, directional alerts 35 of 74
+guarded
+  imposed 4 over 0 of 148 opposite goal detected 18
+  imposed 8 over 0 of 148 opposite goal detected 51
+  imposed 14 over 8 of 148 opposite goal detected 110
+  unchanged, directional alerts 1 of 74

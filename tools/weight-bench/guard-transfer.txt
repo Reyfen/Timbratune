@@ -1,0 +1,19 @@
+Full-song descriptors. Same thresholds applied out of domain as a stress test.
+plain emitted 324 from 22 people agree 167 0.515
+second emitted 324 from 22 people agree 155 0.478
+both emitted 2 from 2 people agree 1 0.5
+overlap emitted 2 from 2 people agree 1 0.5
+Same instruction. Expert metal proxy.
+plain emitted 399 from 4 people agree 243 0.609
+second emitted 399 from 4 people agree 244 0.612
+both emitted 74 from 4 people agree 60 0.811
+overlap emitted 25 from 4 people agree 20 0.8
+Paired nuisance checks. Last two seconds against four-second clean reference
+clean 8 alerts 0 clipping 0 latest median 0.0
+gain 8 alerts 0 clipping 0 latest median 0.0
+bass 8 alerts 0 clipping 0 latest median -2.46
+rolloff 8 alerts 0 clipping 0 latest median 1.14
+clip 8 alerts 0 clipping 8 latest median n/a
+tilt 8 alerts 6 clipping 0 latest median -8.63
+puff 8 alerts 0 clipping 0 latest median 0.0
+burst 8 alerts 0 clipping 0 latest median 0.0

@@ -1,0 +1,26 @@
+Within-speaker contact association and reference conditions
+speaker  Hz  span  retained   all  strict  145-185Hz   50%threshold
+ptdb_F07 195 0.06 1046 0.284 0.239 -0.041 0.224
+ptdb_F08 198 0.043 493 0.12 0.145 0.084 0.14
+ptdb_F09 214 0.062 852 0.019 -0.055 0.105 -0.105
+ptdb_F10 168 0.032 593 -0.081 -0.008 -0.108 -0.138
+ptdb_M07 140 0.117 506 0.575 0.555 0.473 0.553
+ptdb_M08 92 0.277 224 0.8 0.671 nan 0.736
+ptdb_M09 106 0.166 340 0.572 0.573 0.288 0.723
+ptdb_M10 106 0.185 341 0.626 0.575 0.554 0.461
+Open fraction, closure duration, vowel, pitch and mic grid 430 of 432
+Pitch within .96 st 430
+h12 correct ordering low vs high open fraction 142 1.0
+by Hz {95: 1.0, 150: 1.0, 210: 1.0, 270: 1.0, 340: 1.0, 420: 1.0}
+oq median range 8.2717
+vowel median range 10.9001
+mic median range 5.9112
+close median range 0.7278
+hz median range 26.9903
+pred correct ordering low vs high open fraction 142 0.62
+by Hz {95: 1.0, 150: 0.92, 210: 0.33, 270: 0.17, 340: 0.58, 420: 0.73}
+oq median range 0.0072
+vowel median range 0.0178
+mic median range 0.0089
+close median range 0.0058
+hz median range 0.0682

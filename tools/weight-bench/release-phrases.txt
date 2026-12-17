@@ -1,0 +1,17 @@
+032 raw, decreasing H1-A3 for increased treble. Counts 222 444
+Gate / drift / response / unchanged alerts / correct / wrong [3.459 1.374 1.789 0.113 0.277 0.038]
+040 raw, decreasing H1-A3 for increased treble. Counts 222 444
+Gate / drift / response / unchanged alerts / correct / wrong [2.862 1.628 2.758 0.266 0.475 0.02 ]
+all 324 pairs 22 singers
+      agreement    low   high  macro
+v032      0.549  0.472  0.628  0.549
+v040      0.556  0.472  0.632  0.555
+near in pitch 110 pairs 22 singers
+      agreement    low   high  macro
+v032      0.436  0.333  0.544  0.435
+v040      0.500  0.407  0.584  0.472
+further apart 214 pairs 22 singers
+      agreement    low   high  macro
+v032      0.607  0.521  0.691  0.605
+v040      0.584  0.488  0.675  0.582
+Different ordering 36 of 324
