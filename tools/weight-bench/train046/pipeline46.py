@@ -22,7 +22,7 @@ STAGES = {
     'channels': ['channels','channel_fit','pitch_control','calibration','duration'],
     'contact': ['avid','transfer','pulses --corpus','pulses','contactnet','contact_transfer','contact_direction'],
     'rooms': ['rooms','room_fit','room_train','unseen_rooms','branches46'],
-    'angles': ['angles46'],
+    'angles': ['angles46','restore46'],
     'confidence': ['certainty46','consensus46'],
     'tester': ['frozen46','switch46'],
     'report': ['export46','dashboard','audit46 -v']

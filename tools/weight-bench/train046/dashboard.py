@@ -151,6 +151,16 @@ def rooms():
     body += '<details><summary>Check microphone angle and distance</summary>'
     body += summary(sample,labels+[('guarded','Omit harmonics on difficult paths')])
     body += '<p>Two microphone and pickup-pattern combinations per reader. Three distances from 0.5 to 5 metres and three angles from 0° to 90°. The simulated recordings match overall speech energy. This test isolates frequency response and does not model a phone held at the lips.</p></details>'
+    correction = READ('restore-summary')
+    rows = []
+    for path,title in [('reserved','Ten rooms'),('angles','Angles'),('original','Original'),('medium','Simulated')]:
+        for name,label in [('prior','Earlier refit'),('hard','Four experts'),('dry_0.1_source','Harmonic correction')]:
+            r = correction[(correction.path==path)&(correction.model==name)].iloc[0]
+            rows.append([title,label,r.correct,r.light,r.false_light,r.long,r.mae])
+    body += '<details><summary>Can we correct the signal before judging weight?</summary>'
+    body += table('An exploratory correction learned from pairs of original and altered recordings.',
+        ['Test','Method','Correct','Light','False light','Long right','MAE'],rows)
+    body += '<p>Reducing microphone effects on the harmonics helps in rooms, but doubles false light readings in the angle test. The tests informed this experiment, so it needs confirmation on new data.</p></details>'
     return section('rooms','Does a room change the advice?',
         'Each recording was filtered with ten measured responses held out of training. These 1,300 trials share 130 readers and the original listener labels. The detector chooses among general, narrow-band and two room models using the audio alone.',body)
 

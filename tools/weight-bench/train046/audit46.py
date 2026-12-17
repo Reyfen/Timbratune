@@ -146,6 +146,13 @@ class Audit(unittest.TestCase):
                 self.assertEqual(raw[name].shape,(130,33))
                 self.assertTrue(np.isfinite(raw[name]).all())
                 np.testing.assert_allclose(raw[name][:,:15],prior[name][:,:15],atol=.00005)
+        with np.load(ROOT/'restore-scores.npz') as raw:
+            self.assertEqual(len(raw.files),21)
+            for name in raw.files:
+                self.assertEqual(raw[name].shape,(130,43))
+                self.assertTrue(np.isfinite(raw[name]).all())
+            np.testing.assert_allclose(raw['unchanged'],raw['prior'],atol=.00005)
+        self.assertEqual(len(table('restore-summary')),126)
 
     def test_export(self):
         from frozen46 import FILE,ARMS,infer
