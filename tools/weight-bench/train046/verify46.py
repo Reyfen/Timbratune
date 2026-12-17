@@ -72,6 +72,20 @@ class Verify(unittest.TestCase):
         for k in baseline:
             np.testing.assert_allclose(altered[k],baseline[k],atol=2.e-6,err_msg=k)
 
+    def test_network_replay(self):
+        from crossnet46 import Replay
+        from nets import crossfit
+        group = folds('weight').repeat(2)
+        views = torch.tensor(self.x[:,:,[129,77]].reshape(len(group),2,-1),dtype=torch.float32)
+        for kind in ['ordinal','residual','large']:
+            cache = Replay(views,group,kind)
+            p,_ = crossfit(self.z,self.y,group,'weight',kind,'cpu',inference=cache,steps=2)
+            np.testing.assert_allclose(cache.p[:,:,0],p,atol=.0002,equal_nan=True)
+            # Compare the other treatment against the original inference API.
+            raw,extra = fit(self.z,self.y,masks(group),'weight',kind,'cpu',steps=2,
+                            extra=views[:,1].numpy().astype(float))
+            np.testing.assert_allclose(cache.p[:,:,1],pack(extra.mean(1),group),atol=.0002,equal_nan=True)
+
     def test_selection_mutation(self):
         scores = load_scores('weight')
         g = folds('weight')

@@ -29,7 +29,7 @@ def prepare(x,y,train,target):
 
 
 def fit(x,y,train,target,kind,device,seed=46193,steps=40,seeds=SEEDS,extra=None,
-        checkpoint=None,objective='default',penalty=.35):
+        checkpoint=None,objective='default',penalty=.35,inference=None):
     assert (train[:,::2]==train[:,1::2]).all()
     torch.manual_seed(seed)
     spec = prepare(x,y,train,target)
@@ -100,6 +100,8 @@ def fit(x,y,train,target,kind,device,seed=46193,steps=40,seeds=SEEDS,extra=None,
             assert np.isfinite(out).all()
             return out
         result = estimate(z,base)
+        if inference is not None:
+            inference(train,spec,params,seeds)
         if checkpoint is not None:
             save(checkpoint,**spec,kind=kind,**{f'p{i}':p.detach().cpu().numpy()
                                                 for i,p in enumerate(params)})

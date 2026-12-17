@@ -12,6 +12,7 @@ ROOT = BENCH/'obj/weight046'
 STAGES = {
     'signals': ['audio46'],
     'screen': ['classical','nets','assess','portable','factors','asymmetric','null46','verify46 -v'],
+    'crossnet': ['crossnet46'],
     'objectives': ['objectives'],
     'timing': ['temporal'],
     'speech': ['fusion','listeners','confounds','opposed','router','agreement','augment','resynthesis','ranges','sets46'],
@@ -41,7 +42,7 @@ def environment():
 
 def status():
     checks = {'inputs/*/*.npz':1882,'classic/*/*.npz':990,'nets/*/*.npz':990,
-              '*-shortlist.csv':5,'objectives/*/*.npz':625,'temporal/*.npz':180,
+              'crossnet/*/*.npz':990,'*-shortlist.csv':5,'objectives/*/*.npz':625,'temporal/*.npz':180,
               'mixed/*.npz':37,'vvd/measure/*.npz':84,'vocalset/inputs/*.npz':400,
               'channels/[0-9]*.npz':130,'contour/*/neural-*.npz':432,
               'avid/records/*.npz':800,'pulses/ptdb/*.npz':940,'pulses/libri/*.npz':130,
