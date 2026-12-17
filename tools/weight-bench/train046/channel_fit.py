@@ -34,13 +34,13 @@ def get_inputs():
     return data,y,long
 
 
-def compare(data,y,long):
-    index = np.arange(len(y)*len(NAMES)).reshape(len(y),-1)
+def compare(data,y,long,names=NAMES,arms=ARMS,folder=DIR):
+    index = np.arange(len(y)*len(names)).reshape(len(y),-1)
     z = data['x'].reshape(index.size,-1)
     h = data['reduced'].reshape(index.size,-1)
     scores = {'032':data['v032'],'040':data['v040']}
     t0 = time.monotonic()
-    for arm,cols in ARMS.items():
+    for arm,cols in arms.items():
         size = len(cols)
         ids = index[:,cols].ravel()
         scores[arm+'_harmonics'] = np.zeros(index.shape)
@@ -49,7 +49,7 @@ def compare(data,y,long):
             with np.load(ROOT/f'fusion/{rep}.npz') as old:
                 group = old['group'][::2]
                 reference = old['044'][0].reshape(len(y),2)
-            dest = DIR/f'{arm}-{rep}.npz'
+            dest = folder/f'{arm}-{rep}.npz'
             if dest.exists():
                 with np.load(dest) as cache:
                     values = {k:cache[k] for k in ['harmonics','acoustic']}
@@ -60,8 +60,8 @@ def compare(data,y,long):
                 for k in range(5):
                     train = ids[training[k]]
                     test = index[group==k].ravel()
-                    assert not np.intersect1d(train//len(NAMES),test//len(NAMES)).size
-                    subjects = train//len(NAMES)
+                    assert not np.intersect1d(train//len(names),test//len(names)).size
+                    subjects = train//len(names)
                     assert np.array_equal(subjects[::2],subjects[1::2])
                     # Pack complete pairs contiguously, including repeated original recordings.
                     a = z[np.r_[train,test]]
@@ -70,8 +70,8 @@ def compare(data,y,long):
                     gram = sum(kernel(x,tr) for x in [a[:,:22],a[:,22:182],a[:,182:]])/3
                     w = weights(y[subjects],long[subjects])
                     value = ridge(gram,tr,te,y[subjects],w,1.5*size/2)
-                    values['acoustic'][group==k] = 1+6*value.reshape(-1,len(NAMES))
-                    values['harmonics'][group==k] = 1+6*pred[k,test].reshape(-1,len(NAMES))
+                    values['acoustic'][group==k] = 1+6*value.reshape(-1,len(names))
+                    values['harmonics'][group==k] = 1+6*pred[k,test].reshape(-1,len(names))
                 save(dest,**values)
             if arm=='prior':
                 np.testing.assert_allclose(reference,.5*(values['acoustic']+values['harmonics'])[:,:2],atol=.00005)
@@ -79,12 +79,13 @@ def compare(data,y,long):
                 scores[arm+'_'+name] += p*.1
             print(arm,rep,round(time.monotonic()-t0,1),flush=True)
         scores[arm] = .5*(scores[arm+'_acoustic']+scores[arm+'_harmonics'])
-    scores['aug_harmonics_only'] = .5*(scores['prior_acoustic']+scores['aug_harmonics'])
-    scores['aug_kernel_only'] = .5*(scores['aug_acoustic']+scores['prior_harmonics'])
+    if 'aug' in arms:
+        scores['aug_harmonics_only'] = .5*(scores['prior_acoustic']+scores['aug_harmonics'])
+        scores['aug_kernel_only'] = .5*(scores['aug_acoustic']+scores['prior_harmonics'])
     return scores
 
 
-def evaluate(scores,truth):
+def evaluate(scores,truth,names=NAMES,output="channels.csv"):
     long,rare = weight_info()
     zone = np.digitize(truth,BANDS)
     result = []
@@ -96,7 +97,7 @@ def evaluate(scores,truth):
         else:
             assert np.isfinite(z).all()
         hit = pred==zone[:,None]
-        for j,name in enumerate(NAMES):
+        for j,name in enumerate(names):
             p = pred[:,j]
             change = p!=pred[:,0]
             right = hit[:,j]
@@ -109,7 +110,7 @@ def evaluate(scores,truth):
                                mae=np.nan if raw else abs(z[:,j]-truth).mean(),
                                shift=np.nan if raw else np.median(abs(z[:,0]-z[:,j]))))
     report = pd.DataFrame(result)
-    report.to_csv(ROOT/'channels.csv',index=False)
+    report.to_csv(ROOT/output,index=False)
     print(report.query("model in ['032','prior','aug']").round(3).to_string(index=False),flush=True)
 
 
