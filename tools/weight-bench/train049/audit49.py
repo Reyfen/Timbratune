@@ -81,6 +81,7 @@ def tests():
         e = abs(p[:,:2]-y[:,None])
         d = abs(p[:,3:]-p[:,2:3])
         scores.append(dict(id=key,**rated(p[:,:2],y),light=e[y<3.4].mean(),heavy=e[y>=4.6].mean(),
+                           medium=e[abs(y-4)<.6].mean(),
                            pitch=d[:,:2].mean(),tract=d[:,3:].mean()))
     table = pd.DataFrame(scores)
     table.to_csv(DIR/'shortcuts.csv',index=False)
