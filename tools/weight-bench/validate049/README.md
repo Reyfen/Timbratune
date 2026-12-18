@@ -1,6 +1,6 @@
 # External validation of TimbraTune 0.4.9
 
-[Local report](../obj/validation049/index.html) · [0.3.2 scatterplots](../obj/validation049/legacy032.html) · [Blind study](../obj/validation049/listen.html) · [Plan](PLAN.md) · [Model hashes](frozen.json)
+[94 disagreements](DISAGREEMENTS.md) · [Local report](../obj/validation049/index.html) · [0.3.2 scatterplots](../obj/validation049/legacy032.html) · [Blind study](../obj/validation049/listen.html) · [Plan](PLAN.md) · [Model hashes](frozen.json)
 
 ## Decision
 
