@@ -44,7 +44,7 @@ def svg(figures):
 
 
 def run():
-    import fitz
+    import pymupdf as fitz
     v,s = load()
     raw = s['0.3.2'][KEEP]
     d = read(DIR/'combined.npz')

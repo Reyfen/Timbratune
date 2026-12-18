@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening study · Vocal weight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163242;background:#edf3f2;font:17px/1.5 system-ui,sans-serif}
+main{width:min(720px,94%);margin:4vh auto 12vh}h1{font-size:clamp(28px,5vw,39px);line-height:1.13}
+section{padding:clamp(16px,4vw,36px);background:white;border-radius:20px;box-shadow:0 12px 40px #172e3510}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,footer,details{font-size:14px;color:#496675}progress,audio,input{width:100%;accent-color:#076a62}
+progress{height:8px}audio{display:block;margin:20px 0}a{color:#166460}
+button{color:#075953;background:#edf5f2;border:none;border-radius:9px;padding:13px;font:inherit;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}#next{background:#09695e;color:white;min-width:145px}
+input{margin:18px 0;cursor:pointer}output{color:#065f58;font-size:23px;font-weight:650}
+#guide{font-size:16px}#msg{min-height:1.6em;font-size:15px;color:#506874}
+footer{padding-top:18px}details{margin-top:20px}summary{cursor:pointer}
+</style>
+<main><header><strong>Listening study</strong><small id="count"></small></header><progress id="progress" max="52" value="0"></progress>
+<h1>How light or heavy does this voice sound?</h1>
+<section>
+<div id="active">
+<p id="guide">Listen to the whole recording. Judge the sense of weight in the voice. A light voice can be low or loud, and a heavy voice can be high or quiet. Try to judge weight separately from pitch, vocal size, breathiness and volume.</p>
+<audio id="sound" controls preload="metadata"></audio>
+<div class="row"><small>Perceived weight</small><output id="choice" for="slider">Choose a rating</output></div>
+<input id="slider" type="range" min="1" max="7" step="0.1" value="4" disabled aria-label="Perceived weight">
+<div class="row"><span>1 · Very light</span><span>4 · Middle</span><span>7 · Very heavy</span></div>
+<div class="row" style="margin-top:20px"><button id="middle" disabled>Choose 4</button><button id="skip">Cannot judge</button><button id="next" disabled>Next</button></div>
+<p id="msg" aria-live="polite">Play the clip to begin.</p></div>
+<div id="done" hidden><h2>Thank you</h2><p>Save your responses using the button below. Nothing is sent automatically.</p></div>
+<div class="row"><button id="save">Save responses</button><button id="fresh">New listener</button></div>
+</section>
+<footer id="storage">Responses stay on this device. Take breaks whenever you need. Use one session per person. Save only the latest file when submitting results.</footer>
+<details><summary>About the recordings</summary>
+<p>This local listening test uses English read speech. No recording or network access is required. The order is randomized, with a few repeated clips. You may skip any clip.</p>
+<p>Audio from <a href="https://doi.org/10.7488/ds/2645">CSTR VCTK 0.92</a> by Yamagishi, Veaux and MacDonald, University of Edinburgh, and <a href="https://www.openslr.org/141/">LibriTTS-R</a> by Koizumi and colleagues. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Files use anonymous identifiers. LibriTTS-R audio was re-encoded as FLAC.</p>
+</details></main>
+<script>
+'use strict';
+const audio = /* AUDIO */{}, panel='STUDY_TOKEN', slot='timbre-'+panel;
+const $=id=>document.getElementById(id);
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function begin(){
+  const order=shuffle(Object.keys(audio));
+  const repeats=shuffle(order.slice(0,20)).slice(0,4);
+  repeats.forEach((v,i)=>order.splice(27+i*7,0,v));
+  return {panel,session:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),order,answers:[]};
+}
+let state;
+try{state=JSON.parse(localStorage.getItem(slot));}catch{}
+if(!state||state.panel!==panel||!Array.isArray(state.order)||!Array.isArray(state.answers))state=begin();
+const sound=$('sound'), slider=$('slider');
+let listened=false, value=null;
+function persist(){
+  try{localStorage.setItem(slot,JSON.stringify(state));}
+  catch{$('storage').textContent='This browser cannot save progress automatically. Save your responses before closing the page.';}
+}
+function draw(){
+  const n=state.answers.length,count=state.order.length;
+  sound.pause();
+  persist();
+  $('count').textContent=n+' of '+count+' completed';
+  $('progress').value=n;
+  $('save').disabled=!n;
+  $('active').hidden=n===count;
+  $('done').hidden=n!==count;
+  if(n===count){sound.removeAttribute('src');return;}
+  sound.src='data:audio/flac;base64,'+audio[state.order[n]];
+  listened=false;value=null;
+  $('choice').textContent='Choose a rating';
+  slider.value='4';
+  slider.disabled=$('middle').disabled=$('next').disabled=true;
+  $('msg').textContent='Play the clip to begin.';
+}
+sound.onended=()=>{
+  if(sound.played.length!==1||sound.played.start(0)>.15||sound.played.end(0)<sound.duration-.15){
+    $('msg').textContent='Listen from start to finish or choose Cannot judge.';
+    return;
+  }
+  listened=true;slider.disabled=$('middle').disabled=false;
+  $('msg').textContent='Select a rating or play the clip again.';
+};
+sound.onerror=()=>{if(sound.hasAttribute('src'))$('msg').textContent='Playback failed. Try opening the file in another browser.';};
+function choose(){
+  if(!listened)return;
+  value=Number(slider.value);
+  $('choice').textContent=value.toFixed(1);
+  $('next').disabled=false;
+}
+slider.oninput=choose;
+$('middle').onclick=()=>{slider.value='4';choose();};
+function answer(v){
+  if(state.answers.length>=state.order.length)return;
+  state.answers.push({key:state.order[state.answers.length],value:v});
+  draw();
+}
+$('next').onclick=()=>{if(listened&&value!==null)answer(value);};
+$('skip').onclick=()=>answer(null);
+$('fresh').onclick=()=>{if(confirm('Start a new listener? Save this session first if you need it.')){state=begin();draw();}};
+$('save').onclick=()=>{
+  const {panel,session,answers}=state;
+  const file=new Blob([JSON.stringify({panel,session,answers})],{type:'application/json'});
+  const el=document.createElement('a');
+  el.href=URL.createObjectURL(file);
+  el.download='ratings-'+session+'.json';
+  el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000);
+};
+draw();
+</script></html>
