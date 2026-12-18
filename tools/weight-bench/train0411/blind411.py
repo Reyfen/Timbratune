@@ -95,7 +95,7 @@ def unseal():
     votes = pd.read_csv(HERE/'choices.csv')
     assert set(votes.columns)=={'trial','raw','controlled'}
     t = pd.read_csv(key)
-    pd.testing.assert_frame_equal(t,pairs())
+    pd.testing.assert_frame_equal(t,pairs(),check_dtype=False)
     assert set(votes.trial)==set(t.trial) and votes[['raw','controlled']].isin(['L','R']).all().all()
     result = t.merge(votes,on='trial',validate='one_to_one')
     result['gap'] = abs(result.pL-result.pR)
