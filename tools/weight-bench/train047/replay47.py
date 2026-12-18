@@ -1,5 +1,6 @@
 """Replay the private full-data checkpoints on stored features or a complete audio file."""
 from argparse import ArgumentParser
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
@@ -56,6 +57,12 @@ class Replay:
         return self.model(name)[a,b,side]
 
     def predict(self,key):
+        if key.startswith('cross/'):
+            from cross47 import combine
+            pairs = json.loads((OUT/'cross.json').read_text(encoding='utf-8'))[key]
+            g = expit((4-self.get('density',1,1))/.35)
+            return np.mean([combine(self.get(n,i,i),self.get(k,j,j),g,key.split('/')[1])
+                            for n,i,k,j in pairs],axis=0)
         group,name,ratios,*side = key.split('/')
         a,b = map(int,ratios.split('-'))
         if group in ['feature','specialist']:
@@ -72,15 +79,16 @@ def verify():
     with np.load(FOLDS) as f:
         np.testing.assert_array_equal(engine.route,f['routes'][-1,REPLAY])
     err = 0.
-    with np.load(OUT/'predictions.npz') as f:
-        count = 0
-        for key,p in zip(f['names'],f['replay']):
-            if key.startswith(('nested/','earlier/')):
-                continue
-            delta = abs(engine.predict(key)-p).max()
-            err = max(err,delta)
-            assert delta<.00005,(key,delta)
-            count += 1
+    count = 0
+    for file in ['predictions.npz','cross.npz']:
+        with np.load(OUT/file) as f:
+            for key,p in zip(f['names'],f['replay']):
+                if key.startswith(('nested/','earlier/')):
+                    continue
+                delta = abs(engine.predict(key)-p).max()
+                err = max(err,delta)
+                assert delta<.00005,(key,delta)
+                count += 1
     print('Verified',count,'fixed specifications on',len(REPLAY),'paths, max absolute gap',err)
 
 
