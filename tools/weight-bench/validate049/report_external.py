@@ -3,7 +3,7 @@ from html import escape
 import numpy as np
 import pandas as pd
 from external049 import MODELS,examples,votes
-from freeze import DEST,verify
+from freeze import DEST,KEYS,verify
 
 LABEL = dict(zip(MODELS,['0.4.8 mean','Duration only','0.4.9 phase','0.4.9 adjusted','Pitch only']))
 COLORS = ['#486879','#a99170','#3466bf','#04756f','#979aa5']
@@ -137,7 +137,12 @@ def dream_section():
                          ('Audiobooks · within ½ semitone',extra('tight')),
                          ('Audiobooks · no speaker reused',extra('disjoint')),
                          ('Audiobooks · brighter but lower by >2 semitones',extra('opposed'))])
-    body += """<p>The final three checks are exploratory. The disjoint check greedily pairs the nearest
+    body += """<p><b>The duration rule accounts for almost all the gain at similar pitches.</b>
+    Across 25,124 comparisons, phase got one fewer right than duration alone and adjusted got 13 more.
+    In the 7,250 bright, similar-pitch comparisons, duration alone beat both new blends.
+    When the brighter reader had a lower pitch by more than two semitones, phase improved
+    from 29.4% for the mean to 33.4%, still only about one in three.</p>
+    <p>The final three checks are exploratory. The disjoint check greedily pairs the nearest
     pitches within two semitones, using each reader at most once. The opposing-pitch subset is defined
     against the pitch baseline, which necessarily scores zero on it.</p>
     <p>We checked how informative these labels are on 40 earlier, eligible LibriTTS-VI readers who also
@@ -156,13 +161,25 @@ def dream_section():
 
 def controls():
     legacy = csv('legacy-order')
-    a = """<p>The original 0.3.2 raw order can be tested on these same pairs. No conversion to
-    listener points is needed. The last column counts an invalid endpoint as a missed comparison.
+    a = """<h3>Which judgments survived a real microphone change?</h3>
+    <p>These are the same 307 Thin pairs on both microphones. A flip means the algorithm changed
+    which voice it called lighter. It can repeat an incorrect answer.</p>"""
+    m = csv('paired-microphones')
+    a += table(['Estimator','Mic 1 correct','Mic 2 correct','Flips','Both correct','Both wrong'],
+               [[LABEL.get(r.model,'0.3.2'),r.first,r.second,r.flipped,r.both_correct,r.both_wrong]
+                for r in m.itertuples()])
+    a += """<p>On mic 1, the release got 94 right that the adjusted blend missed, while the adjusted blend
+    got 57 right that the release missed. The release advantage disappeared on mic 2. A change of input
+    reversed 92 release judgments, compared with 34 for each new blend. The new blends still got 163
+    comparisons wrong on both microphones.</p>
+    <details><summary>More 0.3.2 comparisons on fresh audio</summary>
+    <p>We used the original 0.3.2 raw order. No conversion to listener points is needed.
+    The last column counts an invalid endpoint as a missed comparison.
     The second column of rates counts only comparisons with two in-range scores.</p>"""
     a += table(['Corpus','Judgment','Pairs','In range','Raw order','In-range only','Invalid = miss'],
                [[r.corpus,r.comparison,r.n,r.valid,pct(r.all_raw),pct(r.valid_only),pct(r.including_invalid)]
                 for r in legacy.itertuples()])
-    a += """<h3>How much did the correction change?</h3>
+    a += """</details><h3>How much did the correction change?</h3>
     <p>The duration rule gives the even pair of a neural model and a kernel estimator more influence on long
     readings. Each phase correction is limited to 0.30 points before the duration blend attenuates it.
     This makes duration alone an essential control.</p>"""
@@ -250,7 +267,7 @@ def page():
     html += '<section id="bright"><h2>What did the brightness panel hear?</h2>'+dream_section()+'</section>'
     html += '<section id="controls"><h2>Other comparisons</h2>'+controls()+'</section>'+extra
     names = ['vctk-order','thin-pitch','shared-labels','vctk-brightness','libri-brightness',
-             'vctk-rank','libri-rank','brightness-checks','legacy-order','bridge','vctk-transfer']
+             'vctk-rank','libri-rank','brightness-checks','legacy-order','paired-microphones','bridge','vctk-transfer']
     html += '<section><h2>Local tables</h2><nav>'+''.join(
         f'<a href="{name}.csv">{name}</a>' for name in names)+'</nav></section></main></html>'
     (DEST/'index.html').write_text(html,encoding='utf-8')

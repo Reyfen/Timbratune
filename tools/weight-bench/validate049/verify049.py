@@ -50,6 +50,9 @@ def check_primary(x):
     assert table('thin-pitch').query('subset=="opposed"').iloc[0].adjusted==14
     assert len(set(x.index)&set(table('readers').speaker_id.astype(str)))==0
     assert table('shared-labels').query('label=="Bright"').iloc[0].opposite==206
+    paired = table('paired-microphones').set_index('model')
+    assert paired.flipped.to_list()==[48,34,34,34,92]
+    assert (paired.both_correct+paired.both_wrong+paired.flipped==307).all()
     for source in ['vctk','libri']:
         m = table(source+'-brightness').query('sample=="long" and subset=="near"')
         assert len(m)==5 and (m.hits<=m.pairs).all() and (m.lo_mean<=m.hi_mean).all()
