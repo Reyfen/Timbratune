@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why light voices land in the middle · TimbraTune</title>
+<style>@css@
+button,select{font:inherit;font-size:14px;border:1px solid #bdcecf;background:white;padding:8px 13px;border-radius:6px;margin:6px 6px 6px 0;color:#113c4e;cursor:pointer;max-width:100%}
+button[aria-pressed=true],button:hover{background:#08665d;border-color:#08665d;color:white}header nav{line-height:2}
+article{padding:clamp(12px,2.4vw,25px)}h2{margin-top:42px}h4{margin-bottom:3px}img{display:block;width:100%;height:auto}
+summary{cursor:pointer;font-weight:650;color:#00675e}details{margin-top:12px}
+td,th{padding:6px 9px}td{min-width:65px}tbody tr:nth-child(odd) td{background:#eef4f3}
+tbody tr:hover td{background:#f9e9d8}svg{display:block;width:100%;font:15px system-ui;fill:#375066}
+.twocol{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:6px 0;font-weight:600;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-weight:650}.legend span:last-child{color:#3851a0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi div{padding:14px;background:#fff;border:1px solid #d5dfdf;border-radius:9px}
+.kpi strong{display:block;font-size:clamp(24px,4vw,36px);color:#00675e;letter-spacing:-.03em}
+@media(max-width:640px){.kpi{grid-template-columns:1fr}.kpi strong{display:inline;margin-right:8px}.twocol{font-size:12px}th,td{font-size:12px}tbody th{max-width:140px;white-space:normal}}
+</style></head>
+<body><header><div><div class="label">TIMBRATUNE &nbsp; / &nbsp; 02 &nbsp; LIGHT VOICE STUDY &nbsp; / &nbsp; 0.4.6</div>
+<h1>Why light voices land in the middle</h1>
+<p>When pitch and vocal weight point in different directions, the model often follows pitch. The error starts before we choose the range boundaries.</p>
+<nav><a href="six-matrices.html">Six matrices ↗</a><a href="#pictures">Spectrograms</a><a href="#atlas">48 recordings</a><a href="#pairs">Pitch conflicts</a><a href="#trials">Signal tests</a><a href="#bounds">New boundaries</a><a href="#papers">Research</a></nav></div></header>
+<main>
+<div class="kpi"><div><strong>7 / 18</strong>light voices found on originals</div><div><strong>11 / 18</strong>light voices called medium</div><div><strong>0 / 5</strong>overly light voices called overly light</div></div>
+<p>The strict light row has 13 recordings. Five stayed light and eight went to medium. Of the five overly light recordings, two went to light and three to medium. For the acoustic comparison we group both light ranges together. The simulated microphone gives the same totals, with two readers changing places across the light boundary.</p>
+<p>The reference is the mean of four listener ratings of thickness, reversed to run from 1 to 7, with higher scores meaning heavier. Each of the 130 readers appears once. Only 16 recordings reach 10 seconds, including just two light ones. One of those two was missed.</p>
+<p class="notice"><b>Practice implication.</b> A medium reading on a lower-pitched attempt can mean the system lost track of weight. Automatically telling that person to go lighter risks pushing them too far. Keep pitch, resonance and weight separate in feedback.</p>
+
+<h2 id="pictures">What the audio shows</h2>
+<article><a href="triplet.png"><img src="triplet.png" alt="Matched spectrograms of detected light, missed light and adjacent medium voices. Original, fixed pitch and inverse-filtered views."></a>
+<p>Follow the bright parallel lines at the bottom of each panel. Their spacing shows pitch. Their relative brightness shows how energy is distributed across harmonics. In the center panel, more energy reaches the higher frequencies around the matched instant. The high-to-low energy ratio was −16.7 dB there, versus −33.0 and −33.1 dB in the flanking panels.</p>
+<p>Yet the first two speakers had very similar corrected first-to-second harmonic contrast at that instant, 9.60 and 9.31 dB. The nearby medium example had 6.55 dB. A single frame can look convincing in either direction. The comparison below uses each whole recording.</p>
+<details><summary>How the three examples were chosen</summary><p>We searched for one shared center frame in the two matching runs. We required two stable light ratings of 3.00, a nearby medium without a majority of light votes, and room around each frame. We minimized the sum of the two match distances. We used no harmonic measurement in this selection. The examples illustrate overlap. The score for the first is only 0.007 below the boundary.</p>
+<p>Each panel spans half a second and 0–4 kHz. At 16 kHz, we used a 40 ms Hann window and 1,024-point Fourier transform. WORLD resynthesis sets voiced frames to 160 Hz in the second row. The third row attenuates the estimated vocal tract envelope with linear predictive coding (LPC). The remaining signal still contains microphone response, noise and imperfect formant cancellation.</p></details></article>
+
+<article><h3>Where the groups overlap</h3>
+<p>“Near light” includes all 29 readers averaging 3.50 or 3.75. Its last column below keeps only the 25 the model also called medium. Both channels keep the original group memberships for a paired comparison.</p>
+@readings@
+<p class="note">Each row gives a median across readers except the counts. Contact is a prediction from a separate model trained on electroglottography. There are no direct fold-contact measurements in these recordings. The energy ratio compares 2–5 kHz with 0.1–2 kHz.</p>
+<p>The missed and detected groups had the same median listener rating of 3.00. The missed group was 28.5 Hz lower in pitch and 2.78 dB lower in corrected harmonic contrast. Descriptive 95% resampling intervals for those differences were −58.4 to −0.5 Hz and −3.68 to −0.61 dB. The missed group differed from near-light medium by only +0.75 dB, with an interval of −0.06 to +2.77 dB.</p>
+<p>Eight of eleven misses already appeared in <b>both</b> branches. The ordinary 0.4.4 CPU refit and 0.4.6 returned the same scores for all 18 original light voices. The archived 0.4.4 detected one more. That recording moved from 3.384 to 3.401 in the refit, just 0.001 beyond the boundary. The room detector cannot explain the other misses.</p></article>
+
+<article><h3>Harmonics across the whole recording</h3>
+<p class="legend"><span class="teal">━━ Found light</span><span class="rust">┅┅ Missed light</span><span>···· Near light</span></p>
+@lines@
+<p class="note">Hover over a point for the median and middle 50% of readers. For each reader we took medians across stable voiced frames before comparing groups. Each harmonic is shown relative to the first. Frequencies use 62.5 Hz bands. <a href="profiles.csv">Underlying spectra</a></p>
+<h4>What remains after matching pitch and approximate vowel</h4>
+<p>We paired frames with similar pitch, first three resonance peaks and relative level. Compared with detected light, the missed voices had <b>2.81 dB less</b> adjusted H1 − H2, lower for 9 of the 10 missed readers we could match. Compared with near-light medium, the difference was <b>+0.06 dB</b>. High-frequency energy differed by +0.23 dB and spectral tilt by +0.01 dB per octave. Restricting the comparison to correctly classified nearby medium gave +0.07 dB for the harmonic contrast.</p>
+<details><summary>Limits and matching method</summary><p>We kept stable voiced frames with autocorrelation above 0.62, level within 22 dB of the reader’s 95th percentile, less than 7 dB change across the two halves and less than 1.5 semitones of pitch movement around the center. This reduces exposure to silence, bursts and unstable onsets. It does not label individual plosives.</p>
+<p>Unique matches within each comparison were within 1.5 semitones, 120 / 250 / 350 Hz at the first three estimated resonance peaks and 4 dB relative level. A minimum-cost assignment gave 346 pairs against detected light and 680 against near light. We computed the median difference within each missed speaker and then the median across those speakers. The near comparison includes 11 missed and 28 near speakers. Matched frames can contain different vowels or words. Repeated frames are dependent, and a small median difference cannot establish equivalence.</p></details>
+<p class="note"><a href="matched.csv">Matched differences</a> · <a href="contrasts.csv">Speaker intervals</a> · <a href="groups.csv">All group medians</a></p></article>
+
+<h2 id="atlas">Inspect individual recordings</h2>
+<article><p>Choose any light voice, adjacent medium voice or false light on the original channel. Use the same reader to compare microphone and pitch changes. Click the plots to enlarge.</p>
+@gallery@
+<p class="note">Each panel spans almost the full clip from 20 ms after the start to 20 ms before the end. Frequency runs from 0 to 4 kHz, bottom to top. Yellow marks the strongest bin and navy is 60 dB or more below it. Each panel has its own reference level. Scores refer to the full recordings.</p></article>
+
+<h2 id="pairs">When pitch points the wrong way</h2>
+<article><p>For each light reader paired with each nearby medium reader, how often does the measurement put the light one first? This tests ordering independently of any threshold on the model’s output.</p>
+@comparisons@
+<p class="note">¹ Distinct speakers on each side. The first row contains 18 × 29 = 522 comparisons. Filtered rows reuse readers and can overlap. “Lower” and “higher” require more than one semitone. Original pitch and resonance groupings stay fixed for the simulated channel. The size estimate uses resonance frequencies. It is an imperfect proxy for perceived size.</p>
+<p>Across 47 readers at this end of the scale, the rank correlation between pitch and model score was −0.70, versus −0.04 between pitch and listener rating. For the size proxy the correlations were +0.68 and +0.14. Restricting the listener range can weaken correlations. The interventions below test the model’s sensitivity separately.</p>
+<p>In the lower-pitched pairs the adjusted harmonic contrast beat the model by 40.3 percentage points on originals. Resampling readers on both sides gave a descriptive 95% interval of +15.4 to +63.2 points. Across all pairs its advantage was 13.2 points, with an interval of −1.9 to +29.9. The subgroup is exploratory. A high ordering score alone cannot tell us where to draw a safe boundary.</p>
+<details><summary>Learning from the spectrum and checking other speakers</summary>
+<p>Small ridge classifiers trained only on the light and adjacent medium groups held out both readers in each comparison. Whole-frequency spectra ordered 58.0% / 61.9% of pairs correctly, raw harmonic profiles 73.8% / 74.7%, corrected profiles 76.4% / 66.5% and pitch plus size 50.0% / 51.9%. Each pair is original / simulated. The main model held out each speaker individually and was trained on all ranges. These are different tasks.</p>
+<p>On the <a href="https://berkeley-speech-group.github.io/VersatileVoiceDataset/">Berkeley teacher examples</a>, relative H1 followed 9 / 12 intended weight increases on original audio and 12 / 12 after simulation. Corrected contrast followed 10 and 11. Pitch alone followed 10 and 10. Only three teachers and two phrases were available, and pitch also changed. These clips test direction within a person. They provide no independent absolute ranges.</p></details>
+<p class="note"><a href="against-pitch.csv">All paired comparisons</a> · <a href="light-near-ranks.csv">Pair holdouts</a> · <a href="teachers-cues.csv">Teacher trials</a> · <a href="cue-associations.csv">Correlations</a></p></article>
+
+<h2 id="trials">What actually moves the output?</h2>
+<article><p>We changed one synthesis control at a time for all 130 recordings, for 1,170 additional versions. A positive change means heavier. Gain and unmodified resynthesis use the original as baseline. Every other change uses the unmodified resynthesis.</p>
+@sensitivity@
+<p>Pitch had a larger effect than the ±6 dB change around the first harmonic. Lowering pitch by three semitones increased the harmonic branch of the general model by a median 0.336 and its acoustic branch by 0.201. Even a model fed simplified harmonics retains pitch information. Fixing pitch to 160 Hz removed every light call from the full model. The near-zero median hides large changes in both directions.</p>
+<p>The volume control changed little. Frequency-dependent coloration is different. Warping the smooth envelope affects both resonances and the underlying spectral slope. Pitch resynthesis changes how harmonics sample that envelope. These manipulations can change perception, and the altered files have no listener ratings. <a href="interventions.csv">All interventions and branch responses</a></p></article>
+
+<h2 id="papers">What research can explain</h2>
+<article><h3>Why the first two harmonics are tricky</h3>
+<p>Over a stable voiced frame, the measured amplitude at each harmonic is approximately the glottal source times the vocal tract response times the recording response, plus noise. In dB, the contrast between H1 and H2 thus contains three differences, each evaluated at the pitch frequency and twice that frequency.</p>
+<p>For example, at 180 Hz, H2 lies at 360 Hz. At 220 Hz, H2 lies at 440 Hz. If the vowel has a first resonance near 440 Hz, H2 can grow simply because it approaches that resonance. Higher pitch also leaves fewer harmonics to infer the resonance curve. LPC estimates this curve imperfectly. The adjusted contrast uses six pitch cycles and limits each estimated correction to ±18 dB. Gain cancels in a ratio, but bass boost from a close directional microphone need not cancel.</p>
+<p><a href="https://www.phonetics.ucla.edu/voiceproject/Publications/Kreiman%20Shue%20et%20al%202012%20JASA.pdf#page=5">Kreiman et al.</a> found correlations from 0.20 to 0.85 across six speakers between open quotient and corrected H1 − H2. The timing of glottal opening versus closing and pitch also matter. Open quotient measures the fraction of a cycle with an open glottis. Electrical contact measures a different physical event. These audio estimates cannot identify a precise open quotient.</p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/36182308/">Chai and Garellek</a> studied H1 relative to total signal level for linguistic phonation. We tested a related peak-to-RMS cue. Its usefulness here still depends on the voice and recording spectrum.</p>
+<h3>How close has other work come?</h3>
+<p><a href="https://www.isca-archive.org/interspeech_2025/netzorg25_interspeech.pdf#page=3">Netzorg et al., Table 1</a> tested 25 configurations from one trained voice teacher. Electroglottographic contact ranked intended weight correctly in 93.3% of vowel comparisons and 84.0% of sentence comparisons. Audio inverse filtering reached 67.5%. Spectral slope ranked weight at 79.3% and resonance at 79.1%, illustrating the overlap. These are within-person rankings. Five absolute ranges across new speakers and microphones remain unverified.</p>
+<h3>How reliable are the labels?</h3>
+<p><a href="https://github.com/sony/LibriTTS-VI/blob/main/annotation_guidelines_en.md">Sony’s instructions, section 7</a> ask listeners to include resonance richness in thickness. TimbraTune aims to separate size and source weight. On these 520 votes, interval Krippendorff’s α was 0.413. For individual votes grouped into light versus the rest it was 0.156. Both measures estimate how much agreement exceeds chance.</p>
+<p>Of 44 votes on the 11 misses, 29 leaned light, 14 were neutral and one leaned heavy. Dropping one vote could move four across the boundary. Seven remained light whichever vote we removed. Nine model scores were inside the spread of the votes and two exceeded every listener. None of the 18 light recordings had four light votes. Listener uncertainty can explain some ambiguity, and the stable misses still matter. <a href="listener-review.csv">Vote audit</a></p></article>
+
+<h2 id="bounds">Do different boundaries fix it?</h2>
+<article><h3>First, derive five groups from listener ratings alone</h3>
+<p>The earlier benchmark used 30%, 40%, 60% and 70% of the reversed rating span. Those choices become 2.8, 3.4, 4.6 and 5.2. The listeners supplied seven-point ratings. They never defined the five coaching ranges.</p>
+<p>We partitioned the training readers’ mean votes into five contiguous groups that minimized squared distance to each group mean, retaining at least three readers per group. No algorithm scores entered this step. Median boundaries across 50 fits were <b>3.375, 3.875, 4.625 and 5.500</b>. They describe how these readers cluster. They do not establish where a person sounds “overly light.”</p>
+<p>Applying the learned boundaries to both ratings and scores changed the reference category of <b>46 / 130</b> people. The lowest two groups grew from 18 to 47 readers. Five-way agreement fell from 83 to 64 on originals and 87 to 73 on simulated recordings. This changes the question being measured.</p>
+<h3>Next, keep the target fixed and change the predictor</h3>
+<p>Each training partition learned its own rule using internal predictions from other held-out readers. The test reader and both of their audio paths stayed outside every fit used to score them. We averaged ten held-out predictions and the corresponding learned edges per reader. Both channels share each learned rule.</p>
+@decisions@
+<p class="note">“Light” combines both light ranges. “False” counts other readers called light. “Extreme light” counts exact overly light hits. Reversals cross from heavy to light or vice versa. A long clip is at least ten seconds. These follow-up experiments leave the six original matrices unchanged.</p>
+<p><b>Moving thresholds.</b> Fitting the light boundary alone gave a median 3.380. Charging twice as much for a missed light voice moved it to 3.455. Fitting all four to maximize exact matches gave median edges of 2.965, 3.325, 4.682 and 4.958. The original-audio change of −2 correct had a descriptive 95% interval from −10 to +6. Equal weight for each range improved extreme recall at the cost of many false light calls.</p>
+<p><b>Adding source cues.</b> We tested 12 ridge corrections, including a version that emphasizes lighter readings and fades out by 4.6. Adding adjusted H1 − H2 prevented two false calls per channel. It recovered no extra light voices. Average absolute error on the 18 light voices worsened slightly, from 0.564 to 0.572 on originals and 0.558 to 0.573 on simulated audio.</p>
+<p><b>Separate light detector.</b> Logistic regression on score, adjusted contrast and relative H1 estimated the chance of a light reference. It could switch light and medium decisions. On originals the mean squared probability error fell from 0.098 for the score alone to 0.084. Only five recordings reached 50% and none reached 75%. A one-third operating point found two extra light voices at the cost of three extra false alarms. These estimates do not support high-certainty practice advice.</p>
+<details><summary>More versions, confidence and uncertainty</summary>
+<p>The fitting comparison uses the 0.4.4 CPU refit because the archived scores lack matching inner predictions. Its five-range totals moved from 84 / 87 to 83 / 88 when fitting four edges. For 0.3.2, the apparent gain from 35 / 36 to 67 / 64 comes with only 1 / 0 light voices found. Fitting the most common range can hide a serious failure. The original release has only three native bands in this comparison.</p>
+<p>Each repeated split uses the same 130 people. Resampling intervals condition on the existing predictions and omit model selection uncertainty. The voice studies and corrections share this benchmark. Independent long speech is still needed. CSV files with a repetition column use −1 for the averaged predictions.</p></details>
+<p class="note"><a href="boundaries.csv">Fitted edges</a> · <a href="redefined-labels.csv">Changed labels</a> · <a href="decisions.csv">Fixed labels</a> · <a href="corrections.csv">Score corrections</a> · <a href="light-detector.csv">Detector rules</a> · <a href="light-bins.csv">Probability groups</a></p>
+</article>
+<p class="notice"><b>Decision.</b> Keep the working boundaries for comparisons. The next validation needs long attempts from the same speakers who change weight while pitch and size move in opposing directions. Obtain independent weight and resonance ratings, include overly light attempts and reserve speakers and microphones that never enter tuning.</p>
+<p><a href="six-matrices.html">Return to the six matrices</a> · <a href="../report.html">Full 0.4.6 benchmark</a></p>
+</main>
+<script>
+function show(button,i){
+ const box=button.parentElement;
+ Array.from(box.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ Array.from(box.children).slice(2).forEach((panel,j)=>panel.hidden=j!==i);
+}
+function pick(step){
+ const sel=document.getElementById('reader');
+ sel.selectedIndex=(sel.selectedIndex+step+sel.length)%sel.length;
+ document.querySelectorAll('.sheet').forEach((panel,i)=>panel.hidden=i!==sel.selectedIndex);
+}
+pick(0);
+</script>
+</body></html>

@@ -2,10 +2,10 @@
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import cdist
-from scipy.stats import spearmanr,rankdata
+from scipy.stats import spearmanr
 from scipy.optimize import linear_sum_assignment
 from grid import ROOT,PRIOR,OUT,population
-from matrix46 import load,DEST,categories
+from matrix46 import load,DEST
 from light_audio46 import read,FIELDS
 from confidence_noise import seed,PROFILES
 

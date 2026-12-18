@@ -1,5 +1,4 @@
 """Frozen five-way diagnostic. Run before the acoustic study or any cut-point fitting."""
-from pathlib import Path
 import numpy as np
 import pandas as pd
 from grid import ROOT, OUT, population
@@ -114,7 +113,8 @@ def run():
     html += """<section id="rules"><h2>How the categories were assigned</h2>
 <p>Higher means heavier on the reversed 1–7 scale. The provisional lower bounds are 2.8 for light, 3.4 for medium, 4.6 for heavy and 5.2 for overly heavy. Values under 2.8 are overly light. Equality goes to the heavier range.</p>
 <p>0.3.2 uses a different scale. Its three original ranges meet at 10 and 12.5. We extended this spacing linearly to 8.75 and 13.75 solely for this comparison. Scores outside [0, 20) remain invalid. Version 0.4.4 uses the archived benchmark, and 0.4.6 uses the four-expert model. Both use predictions for speakers held out of training.</p>
-<p>Rows are normalized independently and rounded to one decimal place. The three-range comparison merges each outer range with its neighbor. A score of light for an overly light voice is therefore a five-range error and a three-range hit.</p></section></main></html>"""
+<p>Rows are normalized independently and rounded to one decimal place. The three-range comparison merges each outer range with its neighbor. A score of light for an overly light voice is therefore a five-range error and a three-range hit.</p>
+<p><a href="index.html">Explore the light voice study and boundary experiments</a></p></section></main></html>"""
     (DEST/'six-matrices.html').write_text(html,encoding='utf-8')
     print(stats.to_string(index=False))
     for (path,model),block in df.groupby(['path','model'],sort=False):

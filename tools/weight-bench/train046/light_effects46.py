@@ -3,8 +3,7 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 from scipy.stats import spearmanr
-from scipy.spatial.distance import cdist
-from matrix46 import load,DEST,OUT,ROOT
+from matrix46 import load,DEST
 from light_audio46 import read,measure,FS,FIELDS
 from light_cases46 import SOURCES
 from teachers_fetch import DIR

@@ -1,6 +1,5 @@
 """Plot measured spectrograms and common-pitch controls from local public-corpus waveforms."""
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 import numpy as np
 import pandas as pd
 from PIL import Image,ImageDraw,ImageFont

@@ -27,7 +27,11 @@ STAGES = {
     'confidence': ['certainty46','consensus46'],
     'light': ['light46','binary46'],
     'tester': ['frozen46','switch46'],
-    'report': ['export46','dashboard','audit46 -v']
+    'report': ['export46','dashboard','audit46 -v'],
+    # Optional follow-up. Freeze the original tables before inspecting audio or fitting cuts.
+    'light-study': ['matrix46','light_audio46','light_cases46','light_plots46','light_effects46',
+                    'light_intervene46','light_bounds46','light_cues46','light_detector46',
+                    'light_report46','light_test46 -v']
 }
 
 

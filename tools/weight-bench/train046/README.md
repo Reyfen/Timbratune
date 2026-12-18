@@ -4,6 +4,8 @@
 
 [Local interactive report after running the bench](../obj/weight046/report.html) · [File tester](CHECK46.cmd) · [Previous study](../train045/README.md)
 
+[Light voice investigation](LIGHT.md) · [Six 5 × 5 matrices](../obj/weight046/light-study/six-matrices.html) · [Spectrograms and boundary tests](../obj/weight046/light-study/index.html)
+
 ## Reading the results
 
 Each pair of numbers below gives **original / simulated microphone**. The first path preserves source acoustics. The second adds coloration, reflections and 20 dB signal-to-noise ratio. Every version is compared against the same votes. These tests ask whether an estimate of the original voice survives the channel. Measuring how listeners hear the degraded audio itself would require new votes.
