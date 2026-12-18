@@ -30,4 +30,7 @@ def run(workers=4):
 
 
 if __name__=='__main__':
-    run()
+    from argparse import ArgumentParser
+    parser = ArgumentParser()
+    parser.add_argument('--workers',type=int,default=4)
+    run(parser.parse_args().workers)

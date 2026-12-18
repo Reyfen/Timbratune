@@ -58,12 +58,12 @@ def audio(job):
     return libri(info)
 
 
-def extract(waves,dest):
+def extract(waves,dest,whole=False):
     import tempfile
     dest.mkdir(parents=True,exist_ok=True)
     records = []
     for group,x in enumerate(waves):
-        spans = sorted(set(k for row in intervals(len(x)).values() for k in row))
+        spans = [(0,len(x))] if whole else sorted(set(k for row in intervals(len(x)).values() for k in row))
         records.extend((group,len(x),a,b) for a,b in spans)
     meta = np.array(records)
     result = []
