@@ -107,9 +107,23 @@ The nine methods are a scale-adjusted fixed rule, ridge, approximate Gaussian ke
 * A separate ridge sweep evaluated **214,164 train/test treatment pairs**, including the matching diagonals. It does not repeat all nine methods. For weight, crossing the treatments gave 93 / 92 versus 91 / 92 with matching treatments. Both missed every light voice. Additional experiments include multi-view attention, different loss functions, auxiliary voice traits, explicit rater distributions and control signals.
 * The global leaderboards are exploratory. In 100 shuffled-label controls, selecting on the same held-out results inflated mean balanced accuracy to 36.0% versus 33.2% with nested selection. Compare the nested procedures. Results on small subgroups and repeated comparisons remain uncertain even with speaker holdouts.
 
+### Replaying different processing at test time
+
+The five neural architectures each evaluated every training and test treatment pair within a target. This yielded **1,070,820 comparisons**, of which 4,950 repeat the original neural combinations. Each network uses the same fitted parameters for its different test inputs. Counting a given target, family, training treatment and test treatment only once, the original screen and both extensions cover **1,287,954 distinct combinations**. This count excludes additional objectives and stress tests. Different treatment pairs share fitted weights, so it would be misleading to call these individual training runs.
+
+| Target | Neural comparisons | Same processing, rank correlation | Different processing, rank correlation |
+|---|---:|---:|---:|
+| [Weight](../obj/weight046/weight-crossnet-screen.csv) | 414,720 | .655 / .638 | .652 / .651 |
+| [Size](../obj/weight046/size-crossnet-screen.csv) | 233,280 | .895 / .839 | .891 / .835 |
+| [Listener impression](../obj/weight046/impression-crossnet-screen.csv) | 58,320 | .879 / .866 | .879 / .867 |
+| [Breathiness](../obj/weight046/breath-crossnet-screen.csv) | 131,220 | .727 / .721 | .730 / .703 |
+| [Contact](../obj/weight046/contact-crossnet-screen.csv) | 233,280 | .407 / .362 | .349 / .307 |
+
+These are averages of predictions from 25 models selected in the inner speaker folds. The rank correlations describe ordering and are separate from range accuracy. The diagonal checks reproduced all earlier selected single-network predictions. Switching processing at evaluation gave no consistent gain. Sequence modeling helped contact more, with a transformer reaching .488 / .399 and a CNN .478 / .407.
+
 ### Where do the light voices disappear?
 
-We also replay the trained networks with different input treatments at test time. The 288 weight treatments yield **414,720** train/test/model combinations, counting the matching inputs. Each refit checks its matching predictions against the original screen. Across all these exploratory rows the highest individual correct counts were 99 on original and 100 on simulated speech. No row matched both 0.4.4 results. The 25 neural candidates selected on separate speakers gave 90 / 93 with matching treatments and 92 / 91 with different ones.
+Across the 414,720 exploratory weight rows the highest individual correct counts were 99 on original and 100 on simulated speech. No row matched both 0.4.4 results. The 25 neural candidates selected on separate speakers gave 90 / 93 with matching treatments and 92 / 91 with different ones.
 
 Both averages missed every light voice. Even before averaging, only 4 / 6 of the 18 light voices had at least one correct vote from the 25 selected networks with different treatments. Accepting just one light vote also gave 8 / 4 false light calls. Most misses begin before the averaging step.
 

@@ -19,6 +19,7 @@ class Page(HTMLParser):
         self.ids = []
         self.tabs = []
         self.targets = []
+        self.links = []
         self.content = []
         self.active = []
 
@@ -30,6 +31,8 @@ class Page(HTMLParser):
             self.tabs.append(values['id'])
         if tag=='label':
             self.targets.append(values['for'])
+        if tag=='a':
+            self.links.append(values['href'])
         if tag in ['script','iframe','video','audio','embed'] or 'src' in values:
             self.active.append(tag)
 
@@ -296,6 +299,11 @@ class Audit(unittest.TestCase):
         self.assertEqual(page.tabs,page.targets)
         self.assertGreaterEqual(len(page.tabs),8)
         self.assertFalse(page.active)
+        for href in page.links:
+            if href.startswith('#'):
+                self.assertIn(href[1:],page.ids)
+            else:
+                self.assertTrue((ROOT/href).is_file(),href)
         self.assertNotIn('nan',' '.join(page.content).lower().split())
 
 

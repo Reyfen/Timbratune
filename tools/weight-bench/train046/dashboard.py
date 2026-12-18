@@ -1,5 +1,6 @@
 """Generate a standalone local report from aggregate outputs only, without dependencies at viewing time."""
 from html import escape
+from numbers import Integral
 from pathlib import Path
 import pandas as pd
 from grid import ROOT,TARGETS
@@ -13,6 +14,8 @@ KEYS = {'weight':'Thickness','size':'Size proxy','impression':'Gender impression
 def fmt(x):
     if pd.isna(x):
         return '—'
+    if isinstance(x,Integral):
+        return f'{x:,}'
     if isinstance(x,float):
         return f'{x:.3f}'
     return escape(str(x))
@@ -323,7 +326,7 @@ def search():
     body += '<details><summary>What if the network sees different processing after training?</summary>'
     body += table('Top 25 neural candidates selected on separate speakers in each fold.',
                   ['Task','Processing','Rank','Sim. rank','MAE','Sim. MAE','Weight right /130'],rows)
-    body += '<p>Each of the five networks also evaluated every pair of training and test treatments within its target. The five tables contain 1,070,820 comparisons, including 4,950 matching cases already in the initial screen.</p>'
+    body += '<p>Each of the five networks also evaluated every pair of training and test treatments within its target. The five tables contain 1,070,820 comparisons, including 4,950 matching cases already in the initial screen. Counting each task, model family and pair of input treatments once gives 1,287,954 distinct comparisons across the three searches. Many reuse the same fitted network.</p>'
     body += '<p>'+' · '.join(f'<a href="{key}-crossnet-screen.csv">{KEYS[key]} CSV</a>' for key in TARGETS)+'</p></details>'
     body += '<p class="small">The CSV tables are exploratory. Use target and configuration number together to identify a treatment. Each diagonal entry in the second table uses the same treatment for fitting and evaluation. Use the speaker-held-out tables above to compare selection procedures.</p>'
     return section('search','What did the search cover?',
