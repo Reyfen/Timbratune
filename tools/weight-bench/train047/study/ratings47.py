@@ -4,9 +4,8 @@ Unordered votes within a file. No rater is identified. No ratings are changed.
 from itertools import combinations
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr,rankdata
 from cohorts47 import read,S,group,GROUPS,EXTRA
-from matrix46 import load,ROOT,OUT
+from matrix46 import load
 
 def votes(a):
     v,_ = load()
