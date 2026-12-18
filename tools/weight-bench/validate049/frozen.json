@@ -1,0 +1,43 @@
+{
+  "commit": "87b8dde",
+  "order": [
+    "mean",
+    "duration",
+    "phase",
+    "adjusted"
+  ],
+  "sha256": {
+    "obj/weight047/panel/folds.npz": "1af08124d3240a8e0e3d0ed0ede1b29c9b0fd675e15eb9a79ae46ec22e20611c",
+    "obj/weight047/panel/cross.json": "eb4790a0bf067d2f33b5514068082a80f97a4d42ab74fd6f79681c5b73fddeb2",
+    "obj/camp.onnx": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+    "obj/vi.tsv": "54fb2aeead1032329ef15abe0a70feec577e4cdbbcddd30d0a8f47c8f4301e59",
+    "obj/weight049/lead-fit.npz": "7fbec73c8fb63283c1ee5b14237d8ea4c4fbfa35ad8a189072905389968b8e1d",
+    "obj/weight049/adjusted-fit.npz": "93e08f371c37ef582ec03b656961b331322c0640b6d53971864146ad07e71295",
+    "obj/weight047/panel/models/k-a-density.npz": "46e23029141ec0f3e04ff8859d878f1b95d9bf088b4f09446a917df0e2917e70",
+    "obj/weight047/panel/models/k-a-density-reg0.3.npz": "3f12954e3c66bd4beae2efa0193d257b3cf2f54cd444fe00da994316f57b800c",
+    "obj/weight047/panel/models/n-aq-density.npz": "cc6545bfdfc4b98f725c687d424ac09537a066c454befe201b9cee9a94d2b58e",
+    "obj/weight047/panel/models/n-h-density.npz": "0e92a7d0779b9444806ff88fadf0f419d0a0d7144c470e3b2d66350a18c5d04d",
+    "obj/weight047/panel/models/n-sh-density-size16-steps30.npz": "169e7c2f63df790dce2c73e51a4b6908cf8cfdcc7d679db0e4c14d83d4dc9ccc",
+    "obj/032/probe/bin/Release/net10.0/Reyfen.Timbratune.Core.Tests.dll": "fa10246a6a1e6e8c3f5895ccee5e5a7e7876e827d8ef14c708fbdc7252af0855",
+    "obj/040/probe/bin/Release/net10.0/Reyfen.Timbratune.Core.Tests.dll": "1c5b8f8de2e94ca847ee700295e071d5387faa7883fd49b17ebad76d8c62a48f",
+    "train049/replay49.py": "93eb929a95f60abfad7b6be82fad3b215999ed48cfdd35c06bb8db1a60e20a37",
+    "train049/combined49.py": "d8226610a11e4323508b1c73ba517f6804dd4bfa58e3c0499afd6958f6d87c83",
+    "train049/frames49.py": "e3947c6750c57b6ea95fcf64d12f917a535014c426fcad9ccf6aae41a65c49b0",
+    "train049/phase49.py": "80ee77b1546b41af1c80d03c7a670900222a2bad27a09a2e51f2d4ec194723b3",
+    "train049/pulse49.py": "09fd2492cb8f020d86a2af9ed4df2e8f2f51828bb4777756c9647b5ee476aa57",
+    "train049/time49.py": "8b1c3e8446c67cb252e64cea1821317b6f2598896eee0cf7339f4a7ef8b1f67c",
+    "train048/stack48.py": "8c9a149f6e21d2a187ffabc9fd51ade279649ae7ceb5c3ad9cc740f2b34ce317",
+    "train047/replay47.py": "3b886257b8027d936cc2911d3113261f33f233a2468628e2e80f2a544fc570f2",
+    "train047/source47.py": "53014a233e973337ef6f7b07594e96220642b3a8a6c0f9d385276b4b332cdf37",
+    "train047/panel47.py": "aee519f77e240d261933ee61130fbb255faeb0092a44d1e32b780d13fca3020d",
+    "train047/cross47.py": "7fc523d6c32968fe455b83309fb3e85950de6a3e633210b1028701ea7c394c94",
+    "train047/kernel47.py": "888a380900d24abdd42a6c588cec426e8dbffdeffb4c9947552fc0b99182de60",
+    "train047/sweep47.py": "fcef5f9f0b9ed274b3eb13b8bfbcaf25a10216c03ba5afda203fd39064dded3f",
+    "train047/data47.py": "682f6708022b84541edbc279c85a7d8de67a07721858d238ebc489a887c5b4df",
+    "train047/results47.py": "9f56a68bd7f1ea3356a8dc7ee67ecb8b1ecce05222bfc232f9d1c528392a6504",
+    "train047/evaluate47.py": "c19cad2cbdfed8c46cbeecd5b76af9b72e9fc3c73da8384da108ee4dfdb3311c",
+    "train046/audio46.py": "a1b522b700d93d537dfb2622641bc3aeb7f98350cb97e4380803069a51663d10",
+    "train046/channels.py": "17e1f6c824fb12efdabce4dccea3d31cb15b34ba1d578ab6965ee3b02607b9e3",
+    "acoustic.py": "79ae2796c6197556f4418ead537b85fc560bfd157b86547bcca1d2356ef7cadc"
+  }
+}
