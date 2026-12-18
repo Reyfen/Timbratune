@@ -14,11 +14,11 @@ def smooth(u):
     return v*v*(3-2*v)
 
 
-def bounded(p,delta,cap,high):
+def bounded(p,delta,cap,high,floor=3.4):
     # No upward adjustment when the input score is already in the light range.
     # Fade into the full correction instead of jumping at the reporting boundary.
     step = cap*np.tanh(delta/cap)
-    step -= np.maximum(step,0)*(1-smooth((p-3.4)/.65))
+    step -= np.maximum(step,0)*(1-smooth((p-floor)/.65))
     if high:
         step -= np.minimum(step,0)*smooth((p-4.1)/.8)
     return (p+step).clip(1,7)
@@ -54,14 +54,14 @@ def infer(d):
     return {k:all_p[k] for k in ['adjusted','unguarded',FIRST,selected(),GUARD]}
 
 
-def matched(h,data,p,delta,cap,high):
+def matched(h,data,p,delta,cap,high,floor=3.4):
     # Each endpoint's estimate and protection use only their common unseen models.
     i,j = h['i'],h['j']
     use = data['blocks'][:,i]==data['blocks'][:,j]
     def mean(z,k):
         return (z[:,k,:2]*use[...,None]).sum(0)/use.sum(0).clip(1)[:,None]
     def endpoint(k):
-        return bounded(mean(p,k),mean(delta,k),cap,high)
+        return bounded(mean(p,k),mean(delta,k),cap,high,floor)
     gap = endpoint(i)-endpoint(j)
     m = h['eligible']
     both = (gap>0).all(1)

@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from relative50 import ROOT,cache,relative,data,teach_metrics
 from protect50 import FIRST,GUARD,infer
+from change50 import more
 
 
 def paired(name):
@@ -17,7 +18,8 @@ def paired(name):
     controls = infer(d)
     return {'adjusted':pred['adjusted'], 'pitch':controls[FIRST], 'guard':controls[GUARD],
             'learned':pred[learner], 'relative':pred[choice],
-            'together':pred[choice]+.5*(controls[GUARD]-pred['adjusted'])}
+            'together':pred[choice]+.5*(controls[GUARD]-pred['adjusted']),
+            **more(d,pred[choice],controls['unguarded'],'loo' if name=='teacher' else -1)}
 
 
 def order(p,actual,step):

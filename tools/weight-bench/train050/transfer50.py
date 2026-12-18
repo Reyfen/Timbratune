@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from freeze import verify,DEST
-from panel47 import objective
+from drift50 import dev_correction,fit_external,external
 from protect50 import ROOT,cache,read,selected,infer,trials,GUARD,FIRST
 from time49 import DIR
 from assess48 import actual,controls,teacher
@@ -31,13 +31,16 @@ def controls50():
     verify()
     allsets = {name:data(name) for name in ['ears','psola','teacher','tt','dsfd','vctk','libri']}
     preds = {name:infer(d) for name,d in allsets.items()}
+    params = fit_external()
     for name,p in preds.items():
+        p.update(external(allsets[name],params,name=='vctk'))
         np.savez(ROOT/(name+'-scores.npz'),**p)
         z = p['adjusted']
         assert np.all(p[GUARD][z<3.4]<=z[z<3.4]+1.e-10)
     keys = list(preds['ears'])
     dev = read('dev')
     v = trials()
+    v.update(dev_correction())
     rows,ci = [],[]
     cases = pd.read_csv(ROOT/'dsfd.csv')
     t,f,ids = sample()
