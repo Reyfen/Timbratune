@@ -4,12 +4,12 @@ import sys
 import numpy as np
 from source_features import track
 from channels import resample
-from examples50 import score
+from examples410 import score
 from freeze import verify
-from drift50 import BOTH,external,from_disk
+from drift410 import BOTH,external,from_disk
 from replay49 import signal
-from protect50 import ROOT,GUARD,infer
-from relative50 import relative
+from protect410 import ROOT,GUARD,infer
+from relative410 import relative
 
 
 def compare(first,second):

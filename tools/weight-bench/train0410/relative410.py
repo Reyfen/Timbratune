@@ -2,8 +2,8 @@
 import numpy as np
 import pandas as pd
 from scipy.linalg import solve
-from transfer50 import data
-from nuisance50 import ROOT,cache,development,read
+from transfer410 import data
+from nuisance410 import ROOT,cache,development,read
 
 # The only intended weight changes in the seven-step exercise are steps 3 and 6.
 WEIGHT = [2,5]

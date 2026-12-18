@@ -3,7 +3,7 @@ from concurrent.futures import ProcessPoolExecutor,as_completed
 from time import monotonic
 import sys
 import numpy as np
-from examples50 import OUT,score
+from examples410 import OUT,score
 from freeze import verify
 from train043.controls import jobs,source
 

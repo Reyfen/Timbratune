@@ -1,9 +1,9 @@
 """Independent same-person checks. Keep directions, size of changes and negative controls separate."""
 import numpy as np
 import pandas as pd
-from relative50 import ROOT,cache,relative,data,teach_metrics
-from protect50 import FIRST,GUARD,infer
-from change50 import more
+from relative410 import ROOT,cache,relative,data,teach_metrics
+from protect410 import FIRST,GUARD,infer
+from change410 import more
 
 
 def paired(name):

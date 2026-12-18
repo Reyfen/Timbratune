@@ -1,4 +1,4 @@
-# 0.5.0 bench plan
+# 0.4.10 bench plan
 
 Two offline questions follow the [0.4.9 disagreements](../validate049/DISAGREEMENTS.md). Keep the pitch-adjusted 0.4.9 estimate as the reference. Keep original labels, five exclusions, 125 speakers, 10 rounds of five speaker-held-out folds, optional skip, and the 3× directional evaluation. All new data stay local.
 

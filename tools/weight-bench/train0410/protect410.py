@@ -1,8 +1,8 @@
 """Follow-up to the screen. Limit correction size and preserve light scores on every reading."""
 import numpy as np
 import pandas as pd
-from nuisance50 import ROOT,cache,read,protect,apply,saved
-from screen50 import common,metrics
+from nuisance410 import ROOT,cache,read,protect,apply,saved
+from screen410 import common,metrics
 
 FIRST = 'phase-1-error_light'
 GUARD = 'phase-0.25-anchor_0.4_0'  # Additional development choice. See the long-file check.

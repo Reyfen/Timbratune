@@ -1,7 +1,7 @@
 """Remove an estimated pitch response from a difference only. No change to absolute scores."""
 from functools import lru_cache
 import numpy as np
-from relative50 import ROOT,data,design,learn,mix,predict,development
+from relative410 import ROOT,data,design,learn,mix,predict,development
 
 
 @lru_cache(maxsize=4)

@@ -2,8 +2,8 @@
 from html import escape
 import numpy as np
 import pandas as pd
-from protect50 import ROOT,cache,read,GUARD,FIRST
-from drift50 import HALF,CENTER,BOTH
+from protect410 import ROOT,cache,read,GUARD,FIRST
+from drift410 import HALF,CENTER,BOTH
 
 NAMES = {'adjusted':'0.4.9 adjusted','unguarded':'No protection',FIRST:'Soft protection',
          GUARD:'Light protected',HALF:'Protected + mic ×½','mic-1':'Protected + mic ×1',
@@ -119,7 +119,7 @@ def render():
                    for r in rows.itertuples()])
     out = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weight under pitch changes · TimbraTune</title><style>{STYLE}</style>
-<body><header><p class="eyebrow">TIMBRATUNE &nbsp; / &nbsp; 0.5.0 RESEARCH &nbsp; / &nbsp; OFFLINE</p>
+<body><header><p class="eyebrow">TIMBRATUNE &nbsp; / &nbsp; 0.4.10 RESEARCH &nbsp; / &nbsp; OFFLINE</p>
 <h1>When pitch changes, does weight follow?</h1>
 <p class="lead">We reduced the movement caused by pitch edits while preserving scores already on the light side. The harder problem remains telling when a person actually changed weight.</p>
 <nav><a href="#score">Absolute weight</a><a href="#channels">Microphones</a><a href="#change">Same speaker</a>

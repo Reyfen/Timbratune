@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from panel47 import objective
-from nuisance50 import ROOT,cache,read,protect,GUARDS
+from nuisance410 import ROOT,cache,read,protect,GUARDS
 
 
 def variants():

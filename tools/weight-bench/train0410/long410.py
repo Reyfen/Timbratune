@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 from freeze import OUT,verify
-from examples50 import OUT as ROOT,score
+from examples410 import OUT as ROOT,score
 from confidence_noise import degrade
 
 DIR = OUT/'weight046/avid'

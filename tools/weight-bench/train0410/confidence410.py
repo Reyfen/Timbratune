@@ -1,7 +1,7 @@
 """Disagreement and margin diagnostics, with same-coverage references. No probability claims."""
 import numpy as np
 import pandas as pd
-from match50 import paired,ROOT
+from match410 import paired,ROOT
 
 
 def records():

@@ -5,7 +5,7 @@ from urllib.request import urlopen
 from concurrent.futures import ThreadPoolExecutor
 
 URL = 'https://berkeley-speech-group.github.io/DisentangledSourceFilterDataset/'
-DEST = Path(__file__).resolve().parents[1]/'obj/weight050/dsfd'
+DEST = Path(__file__).resolve().parents[1]/'obj/weight0410/dsfd'
 
 
 def get(path):

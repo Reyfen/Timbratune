@@ -2,8 +2,8 @@
 import numpy as np
 import pandas as pd
 from freeze import verify,DEST
-from drift50 import dev_correction,fit_external,external
-from protect50 import ROOT,cache,read,selected,infer,trials,GUARD,FIRST
+from drift410 import dev_correction,fit_external,external
+from protect410 import ROOT,cache,read,selected,infer,trials,GUARD,FIRST
 from time49 import DIR
 from assess48 import actual,controls,teacher
 from disagree049 import sample,paths,diff
@@ -27,7 +27,7 @@ def data(name):
     return d
 
 
-def controls50():
+def controls410():
     verify()
     allsets = {name:data(name) for name in ['ears','psola','teacher','tt','dsfd','vctk','libri']}
     preds = {name:infer(d) for name,d in allsets.items()}
@@ -107,4 +107,4 @@ def controls50():
 
 
 if __name__=='__main__':
-    controls50()
+    controls410()

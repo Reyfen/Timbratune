@@ -2,8 +2,8 @@
 import numpy as np
 import pandas as pd
 from disagree049 import sample,paths,diff,DEST
-from relative50 import ROOT,cache,read,teach_metrics
-from match50 import paired
+from relative410 import ROOT,cache,read,teach_metrics
+from match410 import paired
 
 
 def direction():
@@ -81,7 +81,7 @@ def scale():
 
 def deliberate():
     # Report the actual pitch changes, which can differ even at a nominally fixed pitch.
-    from transfer50 import data
+    from transfer410 import data
     sets = {k:paired(k) for k in ['teacher','tt','dsfd']}
     sets['teacher']['st'] = data('teacher')['x'][:,0]*12
     sets['tt']['st'] = data('tt')['x'][:,0]*12

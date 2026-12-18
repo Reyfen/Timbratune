@@ -1,6 +1,6 @@
-# TimbraTune 0.5.0 experiments on vocal weight
+# TimbraTune 0.4.10 experiments on vocal weight
 
-[Local interactive report](../obj/weight050/index.html) · [Initial plan](PLAN.md) · [Previous 94 disagreements](../validate049/DISAGREEMENTS.md)
+[Local interactive report](../obj/weight0410/index.html) · [Initial plan](PLAN.md) · [Previous 94 disagreements](../validate049/DISAGREEMENTS.md)
 
 Keep 0.4.9 adjusted as the comparison. The new absolute and relative methods are research candidates. No change to app behavior, listener votes, five exclusions, recording workflow or calibration defaults. No audio or trained weights are distributed here.
 
@@ -58,15 +58,15 @@ The tracker compresses the mean teacher step from .391 to .230. Matching the ave
 
 ## Local reproduction
 
-From `tools/weight-bench`, prepare the [0.4.9 replays](../validate049/DISAGREEMENTS.md), private matched captures, teacher and AVID archives, earlier research Python environment, frozen models and probes. The ignored output folder is `obj/weight050`. The fetch stage retrieves only the 12 public WAVs. The optional package below is for offline test resynthesis. All other stages run locally with the prepared data.
+From `tools/weight-bench`, prepare the [0.4.9 replays](../validate049/DISAGREEMENTS.md), private matched captures, teacher and AVID archives, earlier research Python environment, frozen models and probes. The ignored output folder is `obj/weight0410`. The fetch stage retrieves only the 12 public WAVs. The optional package below is for offline test resynthesis. All other stages run locally with the prepared data.
 
 ```powershell
-python -B train050/run50.py fetch
-python -m pip install --target obj/weight050/packages --disable-pip-version-check --no-deps --only-binary=:all: praat-parselmouth==0.4.7
-python -B train050/run50.py all
-python -B train050/run50.py check
-python -B train050/run50.py report
-python -B train050/run50.py compare first.wav second.wav
+python -B train0410/run410.py fetch
+python -m pip install --target obj/weight0410/packages --disable-pip-version-check --no-deps --only-binary=:all: praat-parselmouth==0.4.7
+python -B train0410/run410.py all
+python -B train0410/run410.py check
+python -B train0410/run410.py report
+python -B train0410/run410.py compare first.wav second.wav
 ```
 
 The check stage replays the transfer and tracking experiments, including teacher fits, on prepared data. Report regenerates the interactive plots and runs checks. Compare scores two full recordings without playback or personal calibration. Use the same person, words, position and mic. Positive differences indicate heavier. The tracking scale is uncalibrated. The tool reports short recordings as previews.

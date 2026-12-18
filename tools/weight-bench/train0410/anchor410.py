@@ -7,7 +7,7 @@ from combined49 import model,adjusted,mix
 from freeze import verify,OUT
 from panel47 import KEEP,plan
 
-ROOT = OUT/'weight050'
+ROOT = OUT/'weight0410'
 
 
 def development():

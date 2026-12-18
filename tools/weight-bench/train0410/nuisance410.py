@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.special import expit
 from scipy.linalg import solve
-from anchor50 import ROOT,development,cache
+from anchor410 import ROOT,development,cache
 from hybrid049 import read
 from freeze import verify
 

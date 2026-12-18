@@ -11,7 +11,7 @@ from pulse49 import features
 from time49 import predict
 from replay49 import evaluate
 from confidence_noise import degrade
-from fetch50 import DEST
+from fetch410 import DEST
 from freeze import verify
 
 OUT = DEST.parent

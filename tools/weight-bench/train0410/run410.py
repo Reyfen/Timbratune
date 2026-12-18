@@ -1,4 +1,4 @@
-"""Tools for the local 0.5.0 study. No audio capture or playback."""
+"""Tools for the local 0.4.10 study. No audio capture or playback."""
 from argparse import ArgumentParser
 import os
 from pathlib import Path
@@ -10,8 +10,8 @@ BENCH = HERE.parent
 sys.path.insert(0,str(BENCH/'train046'))
 from pipeline46 import environment
 
-RUN = ['examples50','anchor50','nuisance50','screen50','protect50','pitch50','long50']
-CHECK = ['transfer50','relative50','change50','match50','audit50','stress50','confidence50','report50','verify50']
+RUN = ['examples410','anchor410','nuisance410','screen410','protect410','pitch410','long410']
+CHECK = ['transfer410','relative410','change410','match410','audit410','stress410','confidence410','report410','verify410']
 
 
 def main():
@@ -24,9 +24,9 @@ def main():
     if args.files and args.stage!='compare':
         parser.error('Only compare accepts audio files')
     env = environment()
-    extra = ['train050','validate049','train049','train048','train047/study','train047']
+    extra = ['train0410','validate049','train049','train048','train047/study','train047']
     env['PYTHONPATH'] = os.pathsep.join([*[str(BENCH/k) for k in extra],env['PYTHONPATH']])
-    stages = {'fetch':['fetch50'],'all':RUN+CHECK,'check':CHECK,'report':CHECK[-2:],'compare':['compare50']}
+    stages = {'fetch':['fetch410'],'all':RUN+CHECK,'check':CHECK,'report':CHECK[-2:],'compare':['compare410']}
     for name in stages[args.stage]:
         print('Running',name,flush=True)
         subprocess.run([sys.executable,'-B',str(HERE/(name+'.py')),*[str(p.resolve()) for p in args.files]],

@@ -3,18 +3,18 @@ from concurrent.futures import ProcessPoolExecutor,as_completed
 import numpy as np
 import pandas as pd
 import soundfile as sf
-from pitch50 import manipulate
-from examples50 import score
-from fetch50 import DEST
+from pitch410 import manipulate
+from examples410 import score
+from fetch410 import DEST
 from frames49 import tt
 from teachers_fetch import DIR
 from teachers import STEPS
 from acoustic import resample
 from source_features import track
-from relative50 import ROOT,cache,learn,predict,mix,design,development,data
-from protect50 import infer,GUARD
+from relative410 import ROOT,cache,learn,predict,mix,design,development,data
+from protect410 import infer,GUARD
 from freeze import verify
-from change50 import more
+from change410 import more
 
 CACHE = ROOT/'stress'
 
