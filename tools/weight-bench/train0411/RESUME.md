@@ -1,3 +1,5 @@
+> **Update, 18 December 2026**  Work resumed after the restart. The replay, new tracking comparisons and interactive review are complete. See [results and current commands](README.md). The original checkpoint is preserved below.
+
 # Paused 18 December 2026 · TimbraTune 0.4.11
 
 The owner asked to stop for a PC restart. No experiment or background job is running. Resume only on request. The branch is codex/vocal-weight-research. All generated data stay on this PC in tools/weight-bench/obj/weight0411. Keep that folder and its older siblings. All current results survived to disk. No app, label, exclusion or calibration changes. No playback. Leave unrelated workspace files alone.
