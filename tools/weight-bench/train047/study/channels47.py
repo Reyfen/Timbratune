@@ -46,6 +46,7 @@ def main():
                 record[key+'_abs'] = np.median(abs(z[:,i]-z[:,ref]))
             changes.append(record)
         detail['model_'+tag] = p[:,i]
+        detail['valid_'+tag] = ok[:,i]
         for k in ['lp16','h1r']:
             detail[k+'_'+tag] = j[:,i,FIELDS.index(k)]
     for name,m in [('rooms',scores[:,15:]),('angles',angles),('close',scores[:,4:5]),

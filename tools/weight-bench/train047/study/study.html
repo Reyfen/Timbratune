@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why 0.4.6 misses light voices · TimbraTune</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8faf9;color:#152e3d;font:17px/1.53 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#122c3e;color:#fff}header>div,main{max-width:1180px;margin:auto;padding:32px clamp(14px,4vw,48px)}
+header p{font-size:19px;color:#d4ede9}header a{color:#d8fff7}nav{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-size:15px}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.15;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,54px);margin:16px 0}
+h2{font-size:clamp(27px,3vw,34px);margin:9px 0 20px}h3{font-size:22px;margin:22px 0 10px}
+p,li{max-width:89ch}p{margin:11px 0}li{margin:9px 0}ul,ol{padding-left:22px}
+a{color:#006962;text-underline-offset:3px}a:hover{color:#a9461e}.k{font-size:13px;font-weight:700;color:#006962;letter-spacing:.13em;text-transform:uppercase}header .k{color:#92dcd0}
+section{padding:30px 0 39px;border-bottom:1px solid #cbd9dc;scroll-margin-top:12px}section:first-child{padding-top:0}
+figure,article,details{margin:20px 0;background:white;border:1px solid #d5e0e1;border-radius:10px;padding:clamp(10px,2vw,22px)}
+figure img,article img{width:100%;display:block}figure img{max-height:1050px;object-fit:contain}
+figcaption,.small{font-size:15px;color:#455f70;margin-top:12px}summary{cursor:pointer;color:#00645b;font-weight:650}
+.note{padding:13px 20px;border-left:4px solid #007467;background:#e6f4f0;margin-top:19px;max-width:94ch}
+.scroll{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;font-size:15px;white-space:nowrap;width:100%;background:#fff}
+td,th{padding:10px 11px;text-align:right;border-bottom:1px solid #d7e1e3}th:first-child{text-align:left;position:sticky;left:0;background:white}
+thead th,thead th:first-child{background:#e5eeef;font-weight:620}a.code{display:inline-block;font-variant-numeric:tabular-nums;margin:0 2px}
+.chart{margin:10px auto 0;max-width:915px}.chart svg{width:100%;display:block;font:15px "Segoe UI",system-ui,sans-serif;fill:#27404e}
+.chart a:hover circle,.chart a:focus circle{stroke:#132b38;stroke-width:3}.keys{display:flex;gap:6px 21px;flex-wrap:wrap;font-size:15px}
+#mic:checked ~ .chart .original,#orig:checked ~ .chart .sim{display:none}
+input{accent-color:#03695e}label{padding-right:16px}select{font:inherit;max-width:100%;padding:8px;border:1px solid #6c8490;border-radius:5px;background:white;color:#163444}
+.reader h3{margin-top:0}.index p{max-width:none;line-height:1.85}.reader{scroll-margin-top:70px}#inspect{scroll-margin-top:15px}
+footer{padding:25px 0;font-size:14px;color:#566c77}details[open] summary{margin-bottom:20px}
+@media(max-width:620px){body{font-size:16px}.chart{min-width:500px}.chartbox{overflow:auto}td,th{padding:8px;font-size:14px}th:first-child{max-width:155px;white-space:normal}}
+@media print{body{background:white}header{background:white}header *,header p,header .k{color:#123}nav,select{display:none}figure,.scroll,article{break-inside:avoid}a{text-decoration:none}th,td{font-size:11px;padding:5px}}
+</style></head>
+<body><header><div><div class="k">TimbraTune &nbsp; / &nbsp; Weight research &nbsp; / &nbsp; Frozen 0.4.6</div>
+<h1>Why light voices land in the middle</h1>
+<p>Some missed voices have a strong first harmonic even at low pitch. Others share much of their spectrum with medium voices. The distinction matters when deciding which feedback to trust.</p>
+<nav><a href="#groups">Five groups</a><a href="#voices">Individual voices</a><a href="#matches">Matched spectra</a><a href="#center">Center bias</a><a href="#pitch">Pitch &amp; size</a><a href="#contact">Contact &amp; breath</a><a href="#atlas">All 48 recordings</a><a href="#decision">Discussion</a></nav>
+</div></header>
+<main>
+<section id="groups"><div class="k">01 &nbsp; What the spectra show</div>
+<h2>A light rating can come from different spectra</h2>
+<p>On all 18 original recordings rated on the light side, 0.4.6 gave a heavier estimate than the four-vote mean. Seven still fell on the light side of 3.4. The average difference was <b>+0.564</b> on a 1–7 scale. The opposite tendency appears on 32 of 38 heavy-side recordings. The <a href="#center">independent vote check</a> changes how much of this we should attribute to the model.</p>
+<p>The study uses <a href="https://github.com/sony/LibriTTS-VI">LibriTTS-VI</a>, one recording per speaker with four professional ratings. <a href="https://github.com/sony/LibriTTS-VI/blob/main/annotation_guidelines_en.md">The original thickness instructions</a> include resonance. TimbraTune wants users to change size and weight separately. A difference between these goals can look like a labeling mistake.</p>
+<div class="note"><b>My recommendation is to keep every vote.</b> Use the disagreements to choose blind listening comparisons. No labels, training weights, models or app behavior changed during this study.</div>
+<h3>How to read the spectra</h3>
+<p>H1 is the lowest harmonic, at the pitch frequency. H2 sits at twice that frequency. A larger <b>H1−H2 gap</b> means the first is stronger relative to the second. The corrected gap estimates how much is left after reducing vocal-tract resonance. It is still sensitive to pitch, vowel and microphone response.</p>
+<figure><a href="five.png"><img alt="Five matched spectrograms at similar pitch, showing original, low frequency and inverse-filtered views" src="five.png"></a>
+<figcaption>Read across the white marks in the middle row. R005, the missed voice, has two prominent lower bands. In R052 the bottom band dominates. R035 and R119 look similar at the center despite different votes. Only the center frames were selected to be comparable. The surrounding 600 ms show why one frame can mislead. Open any figure for full resolution.</figcaption></figure>
+<h3>What is typical across speakers?</h3>
+@@GROUPS@@
+<p class="small">Each entry is a median across people. Mean vote is each speaker’s four-vote mean before that median. The final four columns use dB. Interior uses stricter, independently tracked frames. H1 / RMS compares the first peak with the whole frame. Click a group name for every original spectrogram and its time trace.</p>
+<p>Five groups cover <b>46 distinct recordings</b>. Nearby means a listener mean of 3.50 or 3.75. The main nearby group contains the 25 scored medium. The wider check includes all 29, adding two scored light and two scored heavy. This gives 48 distinct recordings in the <a href="#atlas">atlas</a>.</p>
+<ul>
+<li><b>Detected light.</b> All five show a pronounced first harmonic and relatively high pitch. R068 holds that pattern over 13.12 seconds. R084 lands just 0.007 inside the old light boundary.</li>
+<li><b>Missed light.</b> The median resembles nearby medium, but it hides very different speakers. R054 maintains a strong H1. R047 and R056 often have a second harmonic as strong as or stronger than the first before correction.</li>
+<li><b>Nearby medium.</b> A wide range of spectral shapes occurs at nearly identical listener means. R024 has a sustained strong H1 across 11.88 seconds. R078 has a much weaker H1. Both average 3.50. Removing one vote can change sides for 17 of 25, or 20 of all 29.</li>
+<li><b>Medium called light.</b> All three show intermediate harmonic contrast. R013 and R029 are only 0.016 and 0.032 past the boundary. Both cross back with a simulated microphone. R035 remains light and has split votes. All three are shorter than 3.5 seconds.</li>
+<li><b>Overly light.</b> All five have three light votes and a neutral vote. All remain broadly light after removing any single vote. None stays below 2.8 for every such removal. The model puts two in light and three in medium. Their median corrected gap is smaller than the detected light median, so treating this as a distinct physical state looks premature.</li>
+</ul>
+<details><summary>Compare the first twelve harmonics before and after correction</summary>
+<a href="profiles.png"><img loading="lazy" src="profiles.png" width="100%" alt="Harmonic profiles with the middle half across people"></a>
+<p>The most consistent difference across the selected tests was H1 relative to whole-frame level for overly light versus nearby medium. The raw group difference was +2.23 dB, with a speaker bootstrap interval of +1.22 to +3.27. The multiple-comparison adjusted p-value was 0.030. All five still had a positive difference against matched nearby frames, with a median of +1.93 dB.</p>
+<p>For missed versus detected light, the unpaired corrected gap differed by −3.29 dB, with an unadjusted interval of −6.51 to −1.29. The adjusted p-value was 0.205. These are exploratory findings from very small groups defined partly by the model’s own decisions.</p></details>
+</section>
+<section id="voices"><div class="k">02 &nbsp; Disagreement worth hearing again</div>
+<h2>The same votes can hide opposite spectra</h2>
+<figure><a href="votes.png"><img loading="lazy" src="votes.png" alt="Recordings R047, R054 and R056 with the same four votes and very different first two harmonics"></a>
+<figcaption>All three received 2, 3, 4 and 4, in some order. The middle recording shows a strong first harmonic even where pitch is similar. R056’s pattern changes within the excerpt. The centered markers indicate H1 and H2.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Voice</th><th>Model</th><th>First half</th><th>Second half</th><th>Stable interior</th><th>Sim. mic</th><th>vs nearby</th></tr></thead>
+<tbody><tr><th><a href="#R047">R047</a></th><td>4.149</td><td>2.39</td><td>2.79</td><td>1.89</td><td>4.49</td><td>−3.69</td></tr>
+<tr><th><a href="#R054">R054</a></th><td>3.802</td><td>10.14</td><td>11.19</td><td>10.27</td><td>10.28</td><td>+3.48</td></tr>
+<tr><th><a href="#R056">R056</a></th><td>3.986</td><td>2.73</td><td>5.80</td><td>3.05</td><td>6.84</td><td>−3.56</td></tr></tbody></table></div>
+<p class="small">After the model column, all entries give corrected harmonic gaps in dB. The two halves and stable interiors use the independent pitch method. The final column compares the original with matched frames from 15, 20 and 19 nearby speakers respectively.</p>
+<p>When both pitch trackers agree, those gaps are still 1.91, 10.50 and 2.76 dB. For R056, H2 is within 100 Hz of the first estimated resonance in about 63% of frames with usable resonance estimates. A replay with a fixed 7 dB source recovered only 5.39 dB using that recording’s estimated resonances. Some of the difference may come from the measurement itself.</p>
+<p><b>Another six voices had identical votes of 2, 3, 3 and 4.</b> The three detected voices had gaps of 10.59–11.46 dB. The three misses had 7.39–9.38 dB. Yet their pitch ranges overlap. <a href="#R017">R017</a> was missed at 218 Hz and <a href="#R084">R084</a> was detected at 215 Hz. Lower pitch alone cannot account for this pattern.</p>
+<h3>Long speech deserves more weight in our interpretation</h3>
+<figure><a href="long.png"><img loading="lazy" src="long.png" alt="The two long light-side recordings have similar harmonic contrast yet different estimates"></a>
+<figcaption>R068 and R054 are the only two light-side recordings lasting at least ten seconds. Both show a prominent first harmonic in multiple voiced regions. Their full-clip pitches differ by 45 Hz. The listener means differ by 0.25, the model estimates by 0.52. Two cases cannot establish accuracy on long speech.</figcaption></figure>
+<p><a href="#R031">R031</a> is the strongest short counterexample to treating low pitch as heavy. It has a 138 Hz median pitch, a 12.03 dB gap and three light votes. Its mean is 2.75, but the model gives 3.896. The gap exceeds nearby controls by 5.56 dB in 31 matched frames from six other people. This 3.44-second recording needs more speech before supporting strong advice.</p>
+</section>
+<section id="matches"><div class="k">03 &nbsp; Like-for-like comparisons</div>
+<h2>Missed light voices often overlap with nearby medium</h2>
+<p>For each comparison I matched frames without reusing either frame, within 1.5 semitones, 120, 250 and 350 Hz at the first three resonances, and 4 dB of relative level. Selection used these measurements alone within each group. This controls approximate vowel shape and pitch. It cannot guarantee the same phoneme, effort or recording chain.</p>
+@@MATCH@@
+<p class="small">Entries are medians of first-speaker median differences in dB. Positive gap Δ counts first-group speakers with a higher corrected gap. High band compares 2–5 kHz with 0.1–2 kHz. Frame counts indicate coverage. The independent units are speakers. Different comparisons can use different regions of a recording.</p>
+<p>The missed-versus-detected difference of −2.15 dB persists in highly periodic, low-motion frames (−2.69 dB, 125 pairs) and after avoiding H2 near the first resonance (−2.33 dB, 137 pairs). It shrinks in quiet frames (−0.64 dB, 46 pairs). The missed-versus-nearby difference is just +0.10 dB across 532 pairs and +0.01 dB against the wider nearby group. Small differences do not establish equivalence.</p>
+<p>All three false light voices have a larger gap than matched nearby controls and a smaller gap than matched detected voices. The corrected spectral slope from H3 to H12 differs by only −0.01 dB per octave for missed versus nearby voices. Removing H1 from a simple slope measure can even reverse the missed-versus-detected ordering.</p>
+<details><summary>Does one speaker or a strong second harmonic drive the result?</summary>
+<p>I matched each speaker pair separately, requiring at least three comparable frames. A frame could reappear against a different speaker. For each of eight missed speakers, I took the median across eligible detected counterparts, then the median across the eight speakers. All eight were lower. The median difference was −1.45 dB across 33 speaker pairs and −2.42 dB for the 14 pairs with the same mean vote. The simulated microphone gave −1.16 and −1.47 dB. Nearby differences were +0.21 and +0.03 dB on the original and simulated paths.</p>
+<p>To separate H1 and H2 contributions I used nested arithmetic means on those same 33 pairs so the numbers add exactly. Relative to the mean of H3–H12 in dB, H1 was 1.01 dB weaker and H2 was 1.42 dB stronger, for a −2.43 dB total. After rematching on the simulated path these became −0.13 and +1.65 dB. Both the channel and eligible frames changed.</p>
+<p>For identical vote patterns the matched comparison retains only three missed and four detected speakers in seven pairings. Their median difference of −2.80 dB is a useful check, with too little evidence for a new threshold.</p></details>
+<h3>Which voice sounds lighter?</h3>
+<figure><a href="reversals.png"><img loading="lazy" src="reversals.png" alt="The listeners put R031 and R072 on the lighter side of R029. Both model paths put them on the heavier side."></a>
+<figcaption>The green ranges remain separate even after removing a vote. All three are shorter than four seconds. The recordings have very little overlap in pitch and resonance. Only one frame pair qualifies for R072 versus R029 and none for R031 versus R029. These are examples of a reversed prediction, with no clean way to isolate the cause.</figcaption></figure>
+<p><b>The best lead is local to the light end.</b> Consider <a href="#R072">R072</a> and <a href="#R029">R029</a>. Listeners gave them 3.00 and 3.75. Even after dropping any one vote from each, that order holds. The model puts them in reverse order at 4.054 and 3.368. The first has a stronger corrected gap (9.38 versus 7.30 dB), yet a lower pitch (174 versus 212 Hz). The model still reverses the order on the simulated microphone. A monotone stretch of the output scale would preserve the reversal.</p>
+<p>For each pair below, I checked whether the voice listeners rated lighter had the lower model reading, then whether it had the larger corrected H1−H2 gap. This purely directional test requires no score calibration or new model. The same people appear in many pairs.</p>
+<div class="scroll"><table><thead><tr><th>Listener comparison</th><th>Speakers</th><th>Pairs</th><th>0.4.6</th><th>Gap alone</th><th>0.4.6 mic</th><th>Gap mic</th></tr></thead>
+<tbody>
+<tr><th>Light side vs nearby</th><td>18 × 29</td><td>522</td><td>66.3%</td><td>79.5%</td><td>71.6%</td><td>74.5%</td></tr>
+<tr><th>Same, stable votes</th><td>13 × 9</td><td>117</td><td>72.6%</td><td><b>94.0%</b></td><td>76.9%</td><td>79.5%</td></tr>
+<tr><th>Light side vs all medium</th><td>18 × 74</td><td>1,332</td><td>77.0%</td><td>78.6%</td><td>80.3%</td><td>72.0%</td></tr>
+<tr><th>Upper medium vs heavy side</th><td>30 × 38</td><td>1,140</td><td>78.4%</td><td>65.2%</td><td>81.7%</td><td>72.5%</td></tr>
+</tbody></table></div>
+<p class="small">Stable means both voices stay on their original sides of 3.4 after removing any single vote. Upper medium denotes 4.25 and 4.50. Pairs compare different speakers and cannot establish how well a cue tracks one user’s attempts. All numbers are descriptive, with no change to the original model.</p>
+<p>Among those 117 pairs, the corrected gap agreed with listener ordering in 110, versus 85 for the model. It recovered 28 of 32 reversals while introducing three others. Dropping any one speaker kept a 16–26 percentage point advantage. The nominal speaker bootstrap interval for the gain was +2.6 to +44.4 points. On the simulated microphone it recovered 14 and lost 11, an interval of −17.9 to +23.1 points. The all-522 interval also includes zero. This comparison emerged during exploration of many cues.</p>
+<p><b>A stricter check tempers the result.</b> I used two votes per file to select pairs with both means below 4. I judged the order only on the remaining two votes, skipping ties. The gap agreed 69.8% of the time and 0.4.6 agreed 69.6%. With the simulated microphone those numbers were 67.3% and 71.0%. The smaller advantage could reflect selection, uncertainty or a genuinely narrow use case. The gap is a good reason to investigate a disagreement. Using it to override the listener or model would go beyond the evidence.</p>
+</section>
+<section id="center"><div class="k">04 &nbsp; Continuous ratings</div>
+<h2>How much of the pull toward medium is real?</h2>
+<p>On the original files, listener means have a standard deviation of 0.854. The model’s is 0.613. The mean absolute difference is 0.439. Eleven recordings differ by more than a full point. On simulated microphones those figures for the model are 0.639, 0.424 and five recordings. Listener ratings apply to the original audio throughout.</p>
+<figure><div class="chartbox">
+<input id="orig" name="channel" type="radio" checked><label for="orig">Original</label>
+<input id="mic" name="channel" type="radio"><label for="mic">Simulated microphone</label>
+<div class="chart"><div class="original">@@ORIGINAL@@</div><div class="sim">@@SIMULATED@@</div></div></div>
+<div class="keys">@@LEGEND@@</div>
+<figcaption>Each dot represents one recording. Listener means run down the rows. Estimates run across the columns, heavier on the left. Left of the dashed diagonal means the model scores the voice heavier. Each pale bar spans the middle half of estimates and the dark tick shows the median for rows with at least four speakers. Colors keep the original groups on both paths. Select a colored point to inspect it. Other recordings appear in gray.</figcaption></figure>
+<p><b>What changes when different votes select and judge the same cases?</b> Picking a group by extreme ratings tends to select some unusually low or high votes. The second pair can move back toward the center even if nobody made a systematic error. I used each of the six possible pairs of votes to select a group, and compared the other two votes with the model for those same selections.</p>
+<div class="scroll"><table><thead><tr><th>Selected by two votes</th><th>People</th><th>Selections</th><th>Other votes inward</th><th>Model inward</th><th>Extra inward</th><th>95% interval</th></tr></thead>
+<tbody><tr><th>Light side</th><td>42</td><td>112</td><td>0.857</td><td>0.911</td><td><b>0.054</b></td><td>−0.129 to +0.221</td></tr>
+<tr><th>Heavy side</th><td>63</td><td>206</td><td>0.415</td><td>0.731</td><td><b>0.316</b></td><td>+0.113 to +0.495</td></tr></tbody></table></div>
+<p class="small">Distances are signed toward the center from the selection mean. Repeated selections of the same speaker stay together in the bootstrap. These are different subsets from the 18 and 38 selected by all four votes. The model was evaluated on held-out speakers, but its training used four-vote means on other speakers. This check reuses the same panel.</p>
+<p>The heavy side shows clearer evidence of extra compression. When three votes select and the remaining vote judges, the extra shift is +0.055 for light and +0.230 for heavy. This makes the proposed 3× inward penalty worth discussing separately for each side. The light-side interval still allows meaningful errors. Neither finding tells us the optimal multiplier.</p>
+<h3>Why model agreement alone cannot give confidence</h3>
+<p>For all eight missed voices, <b>both</b> saved branches predict heavier than the listener mean. Their mean excess is 0.697 for the broad acoustic branch and 0.651 for the harmonic branch. On the 117 stable comparisons above, the acoustic branch ordered 78 correctly, the harmonic branch 92 and their combination 85. The harmonic branch uses multiple features and differs from the direct two-harmonic measurement.</p>
+<p>Seven of the eight fall on the medium side of 3.4 in all ten saved repetitions of the combined model. R047 is especially stable at 4.071–4.221 against 3.25. Its repeatability gives no guarantee that it is right.</p>
+<p><a href="#R102">R102</a> is the exception, at 3.4013 with four of ten estimates below 3.4. The difference between this result and <a href="#R084">R084</a> at 3.393 is too small to justify opposite coaching instructions.</p>
+</section>
+<section id="pitch"><div class="k">05 &nbsp; Confounds</div>
+<h2>Do high pitch and small resonance fool listeners?</h2>
+<p><b>Both model and listeners respond to that combination.</b> In the original recordings, all eight misses have a larger resonance-based size estimate than all five detections. This ordering holds for 40 of 40 speaker pairs, falling to 35 of 40 on the simulated microphone and 28 of 40 with a separate two-resonance estimate. The smallest original gap is 0.0056 in log units. The median error of that measurement against manually annotated resonance estimates was 0.021 in a separate speech corpus. The ordering is fragile.</p>
+<p>For 847 pairs across 123 people with similar corrected gap, H1 relative level and spectral slope, the higher-pitched and smaller-sounding side was rated <b>0.777 points lighter</b> by listeners and <b>0.704 lighter</b> by 0.4.6. Either could be responding to other features correlated with pitch and size.</p>
+<details><summary>Why an apparent excess pitch effect shrank on closer inspection</summary>
+<p>The pairs differed by at least two semitones and 0.04 in the resonance size proxy. Gaps were within 2 dB, relative H1 within 1.5 dB and slopes within 1 dB per octave. No model predictions or votes entered this matching step.</p>
+<p>Restricting both people to a listener mean below 4 yields 82 pairs with a 0.067-point listener difference and a 0.475-point model difference. This selection also constrains the range available to listeners. Selecting with two votes instead, then judging with unused votes, gives 0.441 versus 0.536, an extra lightward difference of 0.096 with a 95% interval from −0.284 to +0.429. Using only pitch above the sample median to select both people gives 0.414 versus 0.454. The data do not establish which side is more biased.</p>
+<p>In <a href="https://www.microsoft.com/en-us/research/publication/a-database-of-vocal-tract-resonance-trajectories-for-research-in-speech-processing/">VTR</a>, 516 recordings from 186 speakers, the original size proxy tracked the same formula on reference resonances with rank correlation 0.901. On the simulated microphone this fell to 0.690. It is an acoustic proxy for size. It cannot establish anatomy or perception by itself.</p></details>
+<h3>Three tests of pitch sensitivity</h3>
+<ol>
+<li><b>Natural variation.</b> In 73 original recordings with enough comparable frames in both conditions, H1−H2 rose 1.36 dB at higher pitch for a typical 2.96-semitone gap, versus −0.04 dB when the pitches were within half a semitone. Fifty of 73 had a positive difference for the larger change. This comparison matched resonance and relative level within the same recording. Real effort and vocal-fold behavior may also have changed.</li>
+<li><b>Pitch edits.</b> Against an unshifted WORLD resynthesis, lowering pitch three semitones raised the model estimate by a median 0.269. Raising pitch lowered it by 0.226. The measured harmonic gap itself changed −1.70 and +1.17 dB. R031 changes by about −0.56 even on unshifted resynthesis, so individual edit effects need a baseline.</li>
+<li><b>Known synthetic source.</b> With the true gap fixed at 7 dB and 516 reference resonance patterns, a 140 to 230 Hz shift moved the recovered gap by a median absolute 6.03 dB raw and 1.57 dB after correction. The corrected value still moved by at least 3 dB in 21.9% of cases. This isolates a measurement effect without asking a listener to agree.</li>
+</ol>
+<h3>What microphones, vowels and sudden bursts change</h3>
+<p>Across ten measured room responses and eighteen measured microphone configurations, <b>seven of eight misses never crossed into light</b>. R102 did so in 6 of 10 rooms and 10 of 18 microphone tests. Among the five detections, only 25 of 50 room versions and 77 of 90 microphone versions stayed light. These are transformations of the original audio. They cannot recover the response of the original microphone.</p>
+<p>Across all speakers, the median absolute change in the stable harmonic gap was 0.16 dB with inserted bursts, 0.97 with the standard simulated microphone, 2.10 with a close-bass filter and 13.07 with a severe headset filter. A stable whole-recording result does not rule out a short plosive-driven spike. Within the 48 detailed recordings, the dense tracker produced 76 gaps below −7 dB among 9,471 accepted windows. Of the 34 with a comparable primary estimate, 20 had roughly an octave of pitch disagreement.</p>
+<p>When the second harmonic approached the first resonance, the typical absolute within-person gap difference was 2.27 dB raw and 1.70 corrected over 125 speakers. In <a href="https://zenodo.org/records/1203819">VocalSet</a>, 400 sung samples from 20 singers, the typical span across five vowels fell from 15.25 to 5.24 dB after correction. Corrected contrast followed the intended breathier direction in 162/200 same-vowel and 631/800 cross-vowel comparisons. Execution differs across takes. Breathiness and perceived weight are separate judgments.</p>
+</section>
+<section id="contact"><div class="k">06 &nbsp; External checks</div>
+<h2>Can vocal-fold contact settle a disagreement?</h2>
+<p>There is no synchronized electrical recording for the 130 rated voices. For a separate physical check, I used electroglottography (EGG). C35 measures how much of a cycle the normalized electrical signal spends above 35% of its range. A larger value is used as a contact proxy. It cannot directly measure the opening area or tell us how a listener heard the voice.</p>
+<p>On 795 aligned <a href="https://www.sciencedirect.com/science/article/pii/S0167639324000116">AVID</a> paragraphs averaging about 32 seconds, I paired the same speaker, text and session. With a change of at least five percentage points in C35, a larger corrected H1−H2 indicated lower contact in <b>309/381 comparisons (81%)</b>. At pitch gaps of at most two semitones this was 74/107 (69%). When pitch and contact moved in opposite directions by more than one semitone and at least five contact points, it was <b>9/48 (19%)</b> from only 13 people. The last two subsets overlap. The first and last ten seconds typically differed by 0.83 dB.</p>
+<details><summary>Do short, pitch-matched windows carry independent information?</summary>
+<p>I matched windows across recordings from each speaker to within half a semitone and a similar upper resonance correction profile. For a contact proxy change of at least ten percentage points I compared the direction against the expected result of shuffling changes within the same recording pair. This control keeps the large differences between takes and breaks local alignment. Each speaker contributes equally.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Speakers</th><th>Frame pairs</th><th>Direction correct</th><th>Shuffled</th><th>Extra, 95% interval</th></tr></thead><tbody>
+<tr><th>AVID</th><td>50</td><td>9,850</td><td>56.2%</td><td>55.9%</td><td>+0.3 pp (−1.7 to +2.3)</td></tr>
+<tr><th>PTDB-TUG</th><td>20</td><td>2,408</td><td>71.4%</td><td>61.8%</td><td>+9.7 pp (+4.7 to +14.4)</td></tr>
+</tbody></table></div>
+<p>The <a href="https://www.spsc.tugraz.at/databases-and-tools/ptdb-tug-pitch-tracking-database-from-graz-university-of-technology.html">PTDB-TUG</a> subset pairs different sentences in file order within speaker. AVID compares repetitions of a paragraph at different intensities. Windows share speakers, recordings and acoustic conditions. The contrast between corpora survives changing the electrical threshold to 50%. Differences in recording, task, sensor and matching may contribute. A short-window estimate cannot be treated as a general contact measurement.</p>
+<p>In the separate paragraph check, changing the threshold to 50% gave 323/363 for substantial changes and 1/11 in the opposing subgroup, which then included only five people. Neither threshold is a listener rating.</p></details>
+<p>In <a href="https://berkeley-speech-group.github.io/VersatileVoiceDataset/">42 public teacher examples</a>, the harmonic cue followed the intended weight direction in 10 of 12 steps. The typical absolute change on pitch steps was 2.06 dB, larger than 1.72 dB on weight steps. These are intended changes from three people, with two phrases each.</p>
+<p>This matches a limitation in the literature. <a href="https://www.seas.ucla.edu/spapl/paper/Kreiman_2012%20JASA_high_speed.pdf#page=5">Kreiman and colleagues</a> found speaker-specific correlations between corrected H1−H2 and open quotient ranging from 0.20 to 0.85. <a href="https://www.isca-archive.org/interspeech_2025/netzorg25_interspeech.pdf#page=3">Netzorg and colleagues</a> reported 84.0% pair ordering for weight using sentence EGG contact quotient and 67.5% using inverse filtering in a one-teacher study. These tasks differ from TimbraTune’s continuous score.</p>
+</section>
+<section id="atlas"><div class="k">07 &nbsp; Individual recordings</div>
+<h2>Inspect the original and the controls</h2>
+<p>Choose a speaker for the four votes, both model branches, pitch, harmonic measurements, spread across ten saved estimates and four views of the full recording. Select a group name for the low-frequency time plots for that entire group.</p>
+<div id="inspect"><label for="record">Recording</label><select id="record">@@OPTIONS@@</select>
+<div id="detail">@@PANELS@@</div></div>
+<div class="index">@@LINKS@@</div>
+<noscript>Use the group links for the full speaker sheets. Enable JavaScript for individual comparisons.</noscript>
+</section>
+<section id="decision"><div class="k">08 &nbsp; Decisions for discussion</div>
+<h2>Which disagreements deserve a second listen?</h2>
+<p><b>Keep the current labels and their influence unchanged.</b> Use the following cases for an independent listening check before changing any target. A spectrum that conflicts with a label is a reason to investigate both the acoustic measure and what listeners were asked to judge.</p>
+<ol>
+<li><b>Start with long samples.</b> Compare <a href="#R054">R054</a>, <a href="#R068">R068</a> and <a href="#R024">R024</a>. All three have strong first harmonics. The votes and model predictions differ markedly. R024 is especially informative because one vote moves the mean across 3.4.</li>
+<li><b>Test whether the disagreements are audible.</b> Mix <a href="#R047">R047</a> and <a href="#R056">R056</a> with R054 and nearby medium controls. Include <a href="#R031">R031</a> and <a href="#R072">R072</a> as lower-pitch challenges and <a href="#R035">R035</a> for the opposite direction. Keep conclusions about short speech tentative.</li>
+<li><b>Use a blind comparison.</b> Randomize order, match playback level, include reversed repeats and hide the votes, model and spectra. Ask which sounds heavier, with an indistinguishable option. Ask separately about size, breathiness and pitch. Retain the original votes even if a future panel disagrees. A new task may measure a different concept.</li>
+</ol>
+<div class="note"><b>My recommendation for the next discussion</b> is to keep a continuous target, distinguish acoustic uncertainty from disagreement among listeners and test heavy and light penalties separately. Avoid confident advice to change weight when a recording is short, the pitch methods disagree or only the category boundary changed. The 3× proposal remains untested here.</div>
+<details><summary>Methods, limitations and local evidence files</summary>
+<p>All 130 keys are checked against the four votes and archived out-of-speaker predictions. The scale reverses each supplied vote using 8 minus the vote, so 1 is lightest and 7 heaviest. The previous boundaries 2.8, 3.4, 4.6 and 5.2 are descriptive only. Analyses reuse a development corpus and should be replicated before a product claim. The four ratings per clip give no direct estimate of the repeatability of a particular annotator. Simulations retain the original ratings.</p>
+<p>The primary analysis uses 16 kHz audio, WORLD pitch, six-cycle spectra and order-16 LPC resonance correction with per-harmonic adjustments capped at 18 dB in either direction. The dense check uses an independent waveform-difference pitch estimator and 50 ms Hann windows every 10 ms. The stricter interior check requires periodic support for 30 ms on both sides, a small level jump and low pitch motion. The pitch method and Fourier measurements differ but both rely on related tract assumptions. Display images use 40 ms windows. Numbers below each image come from the six-cycle measurement.</p>
+<p>Speaker summaries use the median over accepted frames. The original comparison family includes six contrasts and six measures, with two-sided exact rank tests and Holm adjustment over 36 tests. Bootstrap intervals for group differences use 5,000 speaker resamples. Other comparisons are descriptive. No number here is a calibrated probability for a new user. Paired windows, simulated copies and saved repetitions never add independent speakers.</p>
+<p><a href="readers.csv">Speaker measurements</a> · <a href="distribution.csv">Group distributions</a> · <a href="examples.csv">Excerpt coordinates</a> · <a href="contrasts.csv">Tests</a> · <a href="matching.csv">Matched frames</a> · <a href="balanced.csv">Speaker-pair sensitivity</a> · <a href="individual-matches.csv">Per-speaker differences</a> · <a href="matched-ladder.csv">Spectral slopes</a> · <a href="segments.csv">Half-second windows</a> · <a href="timing.csv">Tracker conflicts</a> · <a href="vowel-effects.csv">Resonance regions</a></p>
+<p><a href="ordering.csv">Order reversals</a> · <a href="cue-ranking.csv">Acoustic comparisons</a> · <a href="cue-votes.csv">Order on unused votes</a> · <a href="cue-channel.csv">Order by channel</a> · <a href="shrinkage.csv">Center bias</a> · <a href="split-votes.csv">Split votes</a> · <a href="matched-readers.csv">Pitch and size pairs</a> · <a href="selection.csv">Selection check</a> · <a href="within.csv">Within-speaker pitch</a> · <a href="votes.csv">Vote sensitivity</a> · <a href="branches.csv">Model branches</a> · <a href="estimates.csv">Repeat spread</a> · <a href="environments.csv">Rooms</a> · <a href="changes.csv">Channel and source edits</a></p>
+<p><a href="filter-replay.csv">Source replay</a> · <a href="vtr-shift.csv">Synthetic pitch shifts</a> · <a href="vtr-size.csv">Size reference</a> · <a href="external-contact.csv">Paragraph contact</a> · <a href="local-contact.csv">Local contact</a> · <a href="external-vowels.csv">Sung vowels</a> · <a href="external-teachers.csv">Teacher attempts</a></p>
+</details>
+</section>
+<footer>TimbraTune &nbsp; / &nbsp; Research only &nbsp; / &nbsp; Recorded audio &nbsp; / &nbsp; 0.4.6 predictions &nbsp; · &nbsp; <a href="#groups">Back to the comparison</a></footer>
+</main>
+<script>
+const picker = document.getElementById('record')
+const speakers = Array.from(document.querySelectorAll('article.reader'))
+function showVoice(scroll) {
+  const match = speakers.find(panel => panel.id === location.hash.slice(1))
+  const selected = match || speakers.find(panel => panel.id === 'R054')
+  picker.value = selected.id
+  for (const panel of speakers) panel.hidden = panel !== selected
+  if (match && scroll) document.getElementById('inspect').scrollIntoView()
+}
+picker.addEventListener('change', () => { location.hash = picker.value })
+window.addEventListener('hashchange', () => {
+  if (speakers.some(panel => panel.id === location.hash.slice(1))) showVoice(true)
+})
+showVoice(true)
+</script></body></html>

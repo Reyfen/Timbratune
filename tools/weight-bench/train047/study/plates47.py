@@ -118,6 +118,47 @@ def ladder():
     page.save(S/'profiles.png')
 
 
+def reversals():
+    a = read('readers').query('path==0').set_index('code')
+    b = read('readers').query('path==1').set_index('code')
+    page,pen,label = canvas(1510,935)
+    label(45,28,'TIMBRATUNE     /     0.4.6     /     LIGHT AND NEARBY MEDIUM',17,'#00675e',True)
+    label(43,65,'The model puts the lightest two voices on the heavier side',36,INK,True)
+    label(45,121,'Listeners rated both R031 and R072 lighter than R029. The model reversed both comparisons on the original and simulated paths.',20,SUB)
+    label(45,175,'Full recording    ·    0–1 kHz',19,INK,True)
+    label(814,175,'Weight rating    ·    detail from 4.5 to 2.0',19,INK,True)
+    px = lambda v:820+245*(4.5-v)
+    for v in np.arange(4.5,1.9,-.5):
+        x = px(v)
+        pen.line([x,251,x,824],LINE,width=2)
+        label(x,220,f'{v:g}',17,SUB,False,'mt')
+    label(820,848,'← Heavier',17,SUB,False)
+    label(px(2),848,'Lighter →',17,SUB,False,'rt')
+    for i,code in enumerate(['R031','R072','R029']):
+        r = a.loc[code]
+        top = 255+i*198
+        x = next(waves(r.number))
+        y = spectrogram(x,np.linspace(.02,r.seconds-.02,460))[-65:]
+        page.paste(colors(y).resize((460,146),Image.Resampling.BILINEAR),(278,top))
+        label(45,top,code+'    '+f'{r.seconds:.2f} s',22,INK,True)
+        label(45,top+42,f'{r.pitch:.0f} Hz   ·   {r.corrected12:.2f} dB',19,SUB)
+        label(45,top+84,'Votes',17,SUB)
+        label(45,top+113,r.votes.replace(' ','   '),22,INK,True)
+        for j,(k,val,col) in enumerate([('Listeners',r.ref,'#006a60'),('Model',r.score,'#b03d20'),
+                                        ('Sim. mic',b.loc[code].score,'#6b4a9d')]):
+            cy = top+21+j*52
+            left = px(val)
+            if not j:
+                pen.line([px(r.drop_min),cy,px(r.drop_max),cy],fill='#8dcfc4',width=9)
+                pen.polygon([(left-10,cy),(left,cy-10),(left+10,cy),(left,cy+10)],fill=col)
+            else:
+                pen.ellipse([left-8,cy-8,left+8,cy+8],fill=col)
+            label(px(4.5)+10 if val<3.32 else px(2)-10,cy,f'{k}   {val:.3f}',18,col,True,'lm' if val<3.32 else 'rm')
+    label(45,863,'The dB values give the corrected H1−H2 gap. Each spectrum covers its own duration and 60 dB range.',17,SUB)
+    label(45,898,'Diamonds mark four-vote means. Green bars span the means after dropping one vote. These clips differ in pitch, vowels and duration.',17,SUB)
+    page.save(S/'reversals.png')
+
+
 def overview():
     # Compare every original with the same dB scale. Stable time is not stretched across gaps.
     a = read('readers').query("path==0 and cohort!='rest'")
@@ -165,4 +206,5 @@ if __name__=='__main__':
         'The centers and the whole-clip harmonic gaps look similar. The model puts the second voice about half a point heavier.',
         'long.png',1320)
     ladder()
+    reversals()
     overview()
