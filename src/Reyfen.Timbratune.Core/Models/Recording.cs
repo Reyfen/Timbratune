@@ -50,6 +50,16 @@ public sealed class Pitch
 
 public sealed class Formants
 {
+    /// <summary>
+    /// How the formants were measured: "path" (the ceiling followed the voice, v0.4.0 and later);
+    /// null for takes measured at the fixed 5500/5000 Hz of older versions (<see cref="PathMethod"/>).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Method { get; set; }
+
+    /// <summary>The value of <see cref="Method"/> for the ceiling path.</summary>
+    public const string PathMethod = "path";
+
     public double? F1Hz { get; set; }
     public double? F2Hz { get; set; }
     public double? F3Hz { get; set; }
@@ -60,6 +70,34 @@ public sealed class Formants
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? UsablePct { get; set; }
+
+    /// <summary>
+    /// The formant ceiling (Hz) of most of the take, when the ceiling followed the voice (v0.4.0 and
+    /// later); null for takes analysed with the fixed 5500/5000 Hz choice of older versions.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingHz { get; set; }
+
+    /// <summary>The lowest and highest ceilings (Hz) the take used, and how often it changed (with <see cref="CeilingHz"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingLowestHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingHighestHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? CeilingSwitches { get; set; }
+
+    /// <summary>
+    /// Formant spacing ΔF (Hz) from F3 and F4 (Reby &amp; McComb 2003), median over the vowel-core moments,
+    /// and the apparent vocal-tract length it implies, c / 2ΔF (cm): the perceived size of the resonance,
+    /// not the body's. Measured with the ceiling path only (null for older takes).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? DeltaFHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? VtlCm { get; set; }
 }
 
 public sealed class VoiceQuality

@@ -28,6 +28,7 @@ public sealed class RecordingManager : ILiveSession
     private static readonly TimeSpan FullInterval = TimeSpan.FromSeconds(1);
 
     private readonly IAudioRecorder _recorder;
+    public IInputDeviceSelection? InputDevices => _recorder as IInputDeviceSelection;
     private readonly IAnalysisEngine _engine;
     private readonly RecordingStore _store;
     private readonly IDeviceInfo? _device;

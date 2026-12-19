@@ -1647,8 +1647,8 @@
       "mean_hz": 229.4,
       "melody_st": 3.39,
       "offset_hz": 180.2,
-      "f2_hz": 1275.15,
-      "weight_db": 6.78
+      "f2_hz": 1283.13,
+      "weight_db": 6.85
     },
     {
       "start": 3.019,
@@ -1656,8 +1656,8 @@
       "mean_hz": 230.1,
       "melody_st": 3.44,
       "offset_hz": 180.4,
-      "f2_hz": 1258.6,
-      "weight_db": 7.01
+      "f2_hz": 1284.63,
+      "weight_db": 7.43
     },
     {
       "start": 5.632,
@@ -1665,8 +1665,8 @@
       "mean_hz": 227.5,
       "melody_st": 3.08,
       "offset_hz": 179,
-      "f2_hz": 1452.02,
-      "weight_db": 6.66
+      "f2_hz": 1510.97,
+      "weight_db": 6.5
     }
   ],
   "trends": {
@@ -1682,11 +1682,12 @@
         "melody_st": 2.86,
         "loudness_db": 67.35,
         "offset_hz": null,
-        "f2_hz": 1290.51,
-        "f3_hz": 2953.73,
-        "weight_db": 5.87,
+        "f2_hz": 1323.29,
+        "f3_hz": 3155.27,
+        "weight_db": 5.6,
         "hnr_db": 12.17,
-        "jitter_pct": 1.8
+        "jitter_pct": 1.8,
+        "size": 14.03
       },
       {
         "t": 2,
@@ -1697,11 +1698,12 @@
         "melody_st": 0.43,
         "loudness_db": 58.57,
         "offset_hz": 180.2,
-        "f2_hz": 1244.54,
-        "f3_hz": 3185.27,
-        "weight_db": 9.09,
+        "f2_hz": 1244.52,
+        "f3_hz": 3212.51,
+        "weight_db": 10.01,
         "hnr_db": 17.68,
-        "jitter_pct": 0.88
+        "jitter_pct": 0.88,
+        "size": 14.25
       },
       {
         "t": 3,
@@ -1712,11 +1714,12 @@
         "melody_st": 1.6,
         "loudness_db": 68.96,
         "offset_hz": null,
-        "f2_hz": 1172.69,
-        "f3_hz": 3147.88,
-        "weight_db": 5.02,
+        "f2_hz": 1216.21,
+        "f3_hz": 3142.95,
+        "weight_db": 5.46,
         "hnr_db": 16.3,
-        "jitter_pct": 1.53
+        "jitter_pct": 1.53,
+        "size": 14.02
       },
       {
         "t": 4,
@@ -1727,11 +1730,12 @@
         "melody_st": 1.1,
         "loudness_db": 66.23,
         "offset_hz": 180.4,
-        "f2_hz": 1309.54,
-        "f3_hz": 3143.85,
-        "weight_db": 9,
+        "f2_hz": 1330.78,
+        "f3_hz": 3182.14,
+        "weight_db": 9.4,
         "hnr_db": 17.22,
-        "jitter_pct": 1.01
+        "jitter_pct": 1.01,
+        "size": 13.99
       },
       {
         "t": 5,
@@ -1746,7 +1750,8 @@
         "f3_hz": null,
         "weight_db": null,
         "hnr_db": null,
-        "jitter_pct": null
+        "jitter_pct": null,
+        "size": null
       },
       {
         "t": 6,
@@ -1757,11 +1762,12 @@
         "melody_st": 3.24,
         "loudness_db": 69.7,
         "offset_hz": null,
-        "f2_hz": 1668.17,
-        "f3_hz": 2601.12,
-        "weight_db": 5.21,
+        "f2_hz": 1739.34,
+        "f3_hz": 2622.98,
+        "weight_db": 4.65,
         "hnr_db": 11.5,
-        "jitter_pct": 2.24
+        "jitter_pct": 2.24,
+        "size": 15.69
       },
       {
         "t": 7,
@@ -1772,11 +1778,12 @@
         "melody_st": 1.79,
         "loudness_db": 67.05,
         "offset_hz": 179,
-        "f2_hz": 1414.49,
-        "f3_hz": 2571.99,
-        "weight_db": 7.86,
+        "f2_hz": 1415,
+        "f3_hz": 2603.63,
+        "weight_db": 8.03,
         "hnr_db": 13.75,
-        "jitter_pct": 1.6
+        "jitter_pct": 1.6,
+        "size": 15.87
       }
     ]
   }

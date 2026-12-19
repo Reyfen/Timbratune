@@ -47,7 +47,7 @@ public static class TakeArchive
             RecordedOn = recording.RecordedOn,
         },
         Audio = openAudio is null ? new ExportedAudio() : ReadFormat(openAudio),
-        Analysis = Settings(detail),
+        Analysis = Settings(recording, detail),
         Metrics = Metrics(recording),
     };
 
@@ -104,14 +104,16 @@ public static class TakeArchive
         return export;
     }
 
-    private static AnalysisSettings Settings(RecordingDetail detail) => new()
+    private static AnalysisSettings Settings(Recording recording, RecordingDetail detail) => new()
     {
         PitchFloorHz = AcousticsAnalysisEngine.PitchFloor,
         PitchCeilingHz = AcousticsAnalysisEngine.PitchCeiling,
         PitchStepS = AcousticsAnalysisEngine.PitchStep,
         IntensityStepS = AcousticsAnalysisEngine.IntensityStep,
         HnrStepS = AcousticsAnalysisEngine.HnrStep,
-        FormantCeilingHz = RawAnalysisAssembler.FormantCeiling,
+        FormantCeilingHz = recording.Formants.CeilingHz ?? RawAnalysisAssembler.FormantCeiling,
+        FormantMethod = recording.Formants.Method ?? "legacy",
+        FormantCeilingsHz = recording.Formants.Method is null ? null : [.. Analysis.Ceilings.FormantCeilings.PathCandidates],
         FormantCount = AcousticsAnalysisEngine.FormantCount,
         FormantWindowS = AcousticsAnalysisEngine.FormantWindow,
         FormantStepS = AcousticsAnalysisEngine.FormantWindow / 4,

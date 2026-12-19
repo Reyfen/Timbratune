@@ -8,9 +8,10 @@ namespace Reyfen.Timbratune.Controls;
 /// Display-only easing for the live lines: when a chart gets a new line, the drawn line
 /// glides from what was on screen to the new values over <see cref="EaseSeconds"/>, so
 /// values that arrive in bursts or get corrected move smoothly instead of jumping.
-/// NaN values are line breaks and are never eased.
+/// NaN values are line breaks and are never eased. <paramref name="redraw"/> redraws what shows
+/// the line (by default the whole <paramref name="owner"/>).
 /// </summary>
-public sealed class LineEasing(Control owner)
+public sealed class LineEasing(Control owner, Action? redraw = null)
 {
     /// <summary>How long the drawn line takes to reach newly arrived values.</summary>
     public const double EaseSeconds = 0.25;
@@ -59,10 +60,13 @@ public sealed class LineEasing(Control owner)
     {
         if (_frameRequested || TopLevel.GetTopLevel(owner) is not { } top) return;
         _frameRequested = true;
+        // Every frame while gliding: pacing it to 30 fps (skipping every other frame) saved no CPU on
+        // a Pixel 4a and made a tenth of the frames late (HANDOFF §8u).
         top.RequestAnimationFrame(_ =>
         {
             _frameRequested = false;
-            owner.InvalidateVisual();
+            if (redraw is null) owner.InvalidateVisual();
+            else redraw();
             if (Progress() < 1) RequestFrame();
             else _from = null;
         });
