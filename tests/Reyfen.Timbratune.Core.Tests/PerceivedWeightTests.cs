@@ -89,6 +89,8 @@ public sealed class PerceivedWeightTests
         Assert.Equal(4.5, result.Metrics.Weight!.Score);
         Assert.Equal(3 * Rate, first!.Length);
         Assert.InRange(first[Rate..(2 * Rate)].Max(), .249, .251);
+        Assert.True(first.All(v => v * 32768 == Math.Round(v * 32768)));
+        Assert.InRange(sound.Channel(0)[60], .4999, .5001);
         Assert.Equal(2, sound.ChannelCount);
         Assert.Equal(3 * rate, sound.SampleCount);
     }

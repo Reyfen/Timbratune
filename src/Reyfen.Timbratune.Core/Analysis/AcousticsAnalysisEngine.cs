@@ -87,6 +87,16 @@ public sealed class AcousticsAnalysisEngine : IAnalysisEngine
             {
                 var mono = sound.ChannelCount == 1 ? sound : new Sound(sound.ToMono(), sound.SamplingFrequency);
                 modelInput = Acoustics.Formants.Resampler.Resample(mono, WeightSession.Rate);
+                if (!ReferenceEquals(modelInput, sound))
+                {
+                    // After filtering or mixing, near-zero samples in pauses can look periodic to
+                    // the model's pitch tracker. Match the PCM16 grid of a live take. The new
+                    // mono/resampled buffer belongs to this pass, never to the caller.
+                    var samples = modelInput.ToMono();
+                    for (int i = 0; i < samples.Length; i++)
+                        samples[i] = Math.Clamp(Math.Round(samples[i] * 32768), short.MinValue, short.MaxValue) / 32768;
+                    modelInput = new Sound(samples, WeightSession.Rate);
+                }
             }
             return (native, modelInput);
         }, token).ConfigureAwait(false);
