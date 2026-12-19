@@ -8,7 +8,7 @@ using Reyfen.Timbratune.Core.Analysis.Metrics.Weight;
 namespace TimbraTune.WeightLive;
 
 internal sealed record Reading(double? Score, double? Pitch, double Age, int Voiced, double Compute, double FrontEnd = 0);
-internal sealed class Engine : IDisposable
+internal sealed class Engine(string? benchRoot = null) : IDisposable
 {
     public const int Rate = 44100;
     public const int Limit = 180 * Rate;
@@ -32,7 +32,7 @@ internal sealed class Engine : IDisposable
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("TIMBRATUNE_PYTHON") ??
             (File.Exists(local) ? local : "python"))
         {
-            WorkingDirectory = Bench(),
+            WorkingDirectory = benchRoot ?? Bench(),
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true,

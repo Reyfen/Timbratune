@@ -28,6 +28,10 @@ public sealed class TimelineChart : LayeredChart
         AvaloniaProperty.Register<TimelineChart, double>(nameof(Hi), 1);
     public static readonly StyledProperty<double> AxisDurationProperty =
         AvaloniaProperty.Register<TimelineChart, double>(nameof(AxisDuration), 10);
+    public static readonly StyledProperty<double?> ReferenceValueProperty =
+        AvaloniaProperty.Register<TimelineChart, double?>(nameof(ReferenceValue));
+    public double? ReferenceValue { get => GetValue(ReferenceValueProperty); set => SetValue(ReferenceValueProperty, value); }
+
     public static readonly StyledProperty<double> AxisStartProperty =
         AvaloniaProperty.Register<TimelineChart, double>(nameof(AxisStart));
 
@@ -54,7 +58,7 @@ public sealed class TimelineChart : LayeredChart
     {
         base.OnPropertyChanged(change);
         if (change.Property == LineProperty) _easing.Retarget(change.OldValue as IReadOnlyList<TimedValue>);
-        else if (change.Property == ZonesProperty || change.Property == LoProperty || change.Property == HiProperty
+        else if (change.Property == ReferenceValueProperty || change.Property == ZonesProperty || change.Property == LoProperty || change.Property == HiProperty
                  || change.Property == AxisDurationProperty || change.Property == AxisStartProperty) _back.InvalidateVisual();
         else return;
         _line.InvalidateVisual();
@@ -92,6 +96,11 @@ public sealed class TimelineChart : LayeredChart
             ctx.FillRectangle(ZoneBrush(z, ZoneColor(zones[z].Color)), new Rect(PadL, p.Y(top), p.Iw, p.Y(bottom) - p.Y(top)));
         }
 
+        if (ReferenceValue is { } score)
+        {
+            var pen = new Pen(B("InkAccent"), 1.5) { DashStyle = new DashStyle([4, 3], 0) };
+            ctx.DrawLine(pen, new Point(PadL, p.Y(score)), new Point(p.W - PadR, p.Y(score)));
+        }
         var soft = C("InkSoft");
         // Axis values: the scale's ends and the inner zone boundaries.
         void AxisLabel(double v)
@@ -123,6 +132,7 @@ public sealed class TimelineChart : LayeredChart
         var card = C("Card");
         if (_dotFill?.Color != card) _dotFill = new SolidColorBrush(card);
         DrawLine(ctx, line, _linePen, p);
+        if (ReferenceValue != null) return;
         // The current point: the latest settled-enough value (it stays put through a pause).
         var lastIndex = line is null ? -1 : FindLastValue(line);
         if (lastIndex >= 0 && line![lastIndex].T >= p.Start)

@@ -23,6 +23,7 @@ public sealed record LiveLine(MetricId Id, MetricInfo Info)
 /// </summary>
 public sealed partial class TimelineViewModel(LiveLine line) : ObservableObject
 {
+    public bool IsWeight { get; } = line.Info.Name == "perceived_weight";
     public string Title { get; } = line.Info.Title;
     public string Caption { get; } = line.Timeline.Caption;
     public string Unit { get; } = line.Info.Unit;
@@ -88,7 +89,12 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
 
     /// <summary>What one refresh shows: the visible range, the pitch detail and every line (in <see cref="Timelines"/> order).</summary>
     public sealed record Frame(double Elapsed, double AxisStart, double AxisDuration, RecordingDetail? Detail,
-        IReadOnlyList<TimedValue> PitchLine, IReadOnlyList<TimedValue>[] Lines);
+        IReadOnlyList<TimedValue> PitchLine, IReadOnlyList<TimedValue>[] Lines)
+    {
+        public double? WindowPitchHz { get; init; }
+        public double PeakDbfs { get; init; }
+        public bool WeightUnavailable { get; init; }
+    }
 
     /// <param name="lines">The timelines (<see cref="LiveLine.From"/>), as given to <see cref="Compute"/>.</param>
     public LiveTimelinesViewModel(IReadOnlyList<LiveLine> lines)
@@ -103,6 +109,9 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<TimedValue> _pitchLine = [];
     /// <summary>The live pitch now (the contour's dot), e.g. "182 Hz"; empty when there is none or it is stale.</summary>
     [ObservableProperty] private string _pitchText = "";
+    [ObservableProperty] private double _inputLevel = -60;
+    [ObservableProperty] private string _inputText = "";
+    [ObservableProperty] private string _windowPitch = "";
     [ObservableProperty] private ZoneColorKey? _pitchZone;
 
     public IReadOnlyList<Zone> PitchZones => Core.Analysis.Metrics.Pitch.PitchModule.Mean.Zones!;
@@ -142,9 +151,13 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
         for (var i = 0; i < smoothed.Length; i++)
         {
             var timeline = lines[i].Timeline;
-            smoothed[i] = Smooth(timeline.Points?.Invoke(inputs) ?? s[lines[i].Id], timeline.Smoothing);
+            // The score is already computed over a window. Extra smoothing would delay the feedback.
+            smoothed[i] = lines[i].Info.Name == "perceived_weight"
+                ? RecentWindow.From(s[lines[i].Id], start).ToArray()
+                : Smooth(timeline.Points?.Invoke(inputs) ?? s[lines[i].Id], timeline.Smoothing);
         }
-        return new Frame(now, start, duration, detail, pitchLine, smoothed);
+        return new Frame(now, start, duration, detail, pitchLine, smoothed)
+            { PeakDbfs = snapshot.PeakDbfs, WindowPitchHz = snapshot.WindowPitchHz, WeightUnavailable = snapshot.WeightUnavailable };
     }
 
     /// <summary>Shows a computed frame (UI thread).</summary>
@@ -155,6 +168,9 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
         AxisDuration = frame.AxisDuration;
         Detail = frame.Detail;
         PitchLine = frame.PitchLine;
+        InputLevel = frame.PeakDbfs;
+        InputText = InputLevel >= -.1 ? "Peak at limit" : InputLevel <= -60 ? "Quiet" : $"{InputLevel:0} dBFS";
+        WindowPitch = frame.WindowPitchHz is { } hz ? $"2 s median  {hz:0} Hz" : "";
         (PitchText, PitchZone) = CurrentValue(frame.PitchLine, "Hz", PitchZones, frame.Elapsed, hold: false);
         for (var i = 0; i < Timelines.Count; i++)
         {
@@ -162,6 +178,13 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             t.AxisStart = frame.AxisStart;
             t.AxisDuration = frame.AxisDuration;
             t.Line = frame.Lines[i];
+            if (t.IsWeight && (frame.WeightUnavailable || t.Line.Count == 0 ||
+                               frame.Elapsed - t.Line[^1].T > .65 || !double.IsFinite(t.Line[^1].Value)))
+            {
+                t.ValueText = frame.WeightUnavailable ? "Unavailable" : t.Line.Count == 0 ? "Listening…" : "—";
+                t.ValueZone = null;
+                continue;
+            }
             (t.ValueText, t.ValueZone) = CurrentValue(frame.Lines[i], t.Unit, t.Zones, frame.Elapsed, t.HoldValue);
         }
     }
@@ -189,7 +212,7 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             if (!hold && now - t > StaleAfterSeconds) break;
             // The analysis writes −300 dB for a frame with no signal at all (digital silence): nothing to show.
             if (unit == "dB" && v <= NoSignalDb) break;
-            var format = unit switch { "Hz" => "0", "%" => "0.00", _ => "0.0" };
+            var format = unit switch { "Hz" => "0", "%" or "/ 7" => "0.00", _ => "0.0" };
             return ($"{v.ToString(format, System.Globalization.CultureInfo.InvariantCulture)} {unit}", ZoneAt(zones, v));
         }
         return ("", null);

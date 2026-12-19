@@ -18,8 +18,13 @@ public static class TakeArchive
     public const string AudioEntry = "take.wav";
     public const string DataEntry = "take.json";
 
+    // A desktop research build can have a newer version than the shared core.
+    private static System.Reflection.Assembly VersionSource =>
+        System.Reflection.Assembly.GetEntryAssembly() is { } entry && entry.GetName().Name == "Reyfen.Timbratune.Desktop"
+            ? entry : typeof(TakeArchive).Assembly;
+
     /// <summary>This build's version ("0.2.1"), written into every take.json.</summary>
-    public static string AppVersion { get; } = typeof(TakeArchive).Assembly
+    public static string AppVersion { get; } = VersionSource
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0] ?? "";
 
@@ -133,6 +138,7 @@ public static class TakeArchive
         Phrases = detail.Phrases,
         Summary = detail.Summary,
         PhraseMetrics = detail.PhraseMetrics,
+        WeightWindows = detail.WeightWindows,
         Trends = AnalysisPostProcessor.TimeTrends(detail),
     };
 

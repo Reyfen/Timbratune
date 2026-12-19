@@ -95,6 +95,14 @@ public static class Zones
         new(12.5, 20, ZoneColorKey.Masc, "heavy"),
     ];
 
+    // Display guides only. The estimator and stored values are continuous.
+    public static readonly IReadOnlyList<Zone> PerceivedWeight =
+    [
+        new(1, 3.4, ZoneColorKey.Fem, "light"),
+        new(3.4, 4.6, ZoneColorKey.Neutral, "medium"),
+        new(4.6, 7, ZoneColorKey.Masc, "heavy"),
+    ];
+
     // In-register melody (semitones SD). Expressiveness, not gendered — no blue.
     public static readonly IReadOnlyList<Zone> Melody =
     [

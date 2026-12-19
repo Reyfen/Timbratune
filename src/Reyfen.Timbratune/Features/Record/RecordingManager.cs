@@ -81,7 +81,7 @@ public sealed class RecordingManager : ILiveSession
     public async Task<bool> StartAsync()
     {
         if (!await _permissions.RequestMicrophoneAsync()) return false;
-        _live = new LiveAnalyzer(_recorder.SampleRate);
+        _live = new LiveAnalyzer(_recorder.SampleRate, weightEstimator: _engine.WeightEstimator);
         _recorder.SamplesCaptured += OnSamplesCaptured;
         _recorder.Start();
         _log.Log(AppLogLevel.Info, "recording", $"started at {_recorder.SampleRate} Hz");
@@ -195,7 +195,8 @@ public sealed class RecordingManager : ILiveSession
             progress.Report(liveShare);
 
             var analyzeStart = Stopwatch.GetTimestamp();
-            var result = await _engine.AnalyzeAsync(wav, progress: new Progress(f => progress.Report(liveShare + analysisShare * f)));
+            var savedEngine = _engine.WithWeightHistory(_live?.WeightHistory);
+            var result = await savedEngine.AnalyzeAsync(wav, progress: new Progress(f => progress.Report(liveShare + analysisShare * f)));
             progress.Report(liveShare + analysisShare);
             var analysisMs = Stopwatch.GetElapsedTime(analyzeStart).TotalMilliseconds;
             Perf.Report("stop.analyze", analysisMs);

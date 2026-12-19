@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Desktop head (Windows today; macOS/Linux use the same code). Analysis is
-       pure C# (Reyfen.Timbratune.Acoustics), so nothing external is bundled. -->
+  <!-- Desktop head. The optional local 0.4.9 scorer uses the research checkout on this PC. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>Reyfen.Timbratune.Desktop</RootNamespace>
@@ -8,7 +7,18 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
+  <PropertyGroup>
+    <WeightBench>$(MSBuildProjectDirectory)/../../tools/weight-bench</WeightBench>
+    <Weight049 Condition="'$(Weight049)' == '' and Exists('$(WeightBench)/obj/weight049/adjusted-fit.npz')">true</Weight049>
+    <DefineConstants Condition="'$(WeightCheck)' == 'true'">$(DefineConstants);WEIGHT_CHECK</DefineConstants>
+    <Version Condition="'$(Weight049)' == 'true'">0.4.9</Version>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Weight049)' == 'true'">
+    <AssemblyMetadata Include="TimbraTune.WeightBench" Value="$(WeightBench)" />
+  </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(WeightBench)/check049/MainAppCheck.cs" Condition="'$(WeightCheck)' == 'true'" Link="Analysis/MainAppCheck.cs" />
+    <Compile Include="$(WeightBench)/live049/Engine.cs" Link="Analysis/WeightWorker.cs" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>

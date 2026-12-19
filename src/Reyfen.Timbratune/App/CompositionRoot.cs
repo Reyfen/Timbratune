@@ -60,7 +60,8 @@ public static class CompositionRoot
         services.TryAddSingleton(MetricRegistry.Default);
         services.TryAddSingleton<IAnalysisScheduler>(sp =>
             new NativeAnalysisScheduler(LiveCores(), sp.GetRequiredService<IThreadPriority>().LowerCurrentThread));
-        services.TryAddSingleton<IAnalysisEngine>(sp => new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>()));
+        services.TryAddSingleton<IAnalysisEngine>(sp => new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>())
+            { WeightEstimator = sp.GetService<IWeightEstimator>() });
         services.TryAddSingleton(sp => new RecordingStore(sp.GetRequiredService<DataPaths>()));
         services.TryAddSingleton<IDeviceInfo, SystemDeviceInfo>();
         services.AddSingleton<IAudioDecoderProvider, ManagedDecoderProvider>();

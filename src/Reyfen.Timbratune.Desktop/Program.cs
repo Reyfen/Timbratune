@@ -20,6 +20,10 @@ internal static class Program
     {
         // Disposed on exit, newest first: player, recorder, then the audio engine.
         using var services = BuildServices();
+#if WEIGHT_CHECK
+        if (args.Length > 0 && args[0] == "--check049")
+            return MainAppCheck.Run(BuildAvaloniaApp(() => new TimbratuneApp(services)), services, args);
+#endif
         if (args.Length > 0 && args[0] == "--import")
             return ImportAsync(services, args[1..]).GetAwaiter().GetResult();
         return BuildAvaloniaApp(() => new TimbratuneApp(services)).StartWithClassicDesktopLifetime(args);
@@ -30,6 +34,8 @@ internal static class Program
     {
         var services = new ServiceCollection().AddTimbratune();
         services.AddSingleton(_ => DataPaths.Default());
+        if (DesktopWeight.BenchRoot is { } bench)
+            services.AddSingleton<Reyfen.Timbratune.Core.Analysis.IWeightEstimator>(_ => new DesktopWeight(bench));
         services.AddSingleton<IPlatformInfo>(new PlatformInfo());
         services.AddSingleton(_ => new SoundFlowAudio());
         services.AddSingleton<IAudioDecoderProvider>(sp => new MiniaudioDecoderProvider(sp.GetRequiredService<SoundFlowAudio>));
@@ -82,8 +88,10 @@ internal static class Program
             try
             {
                 var entry = await importer.ImportAsync(file, label: label);
+                var weight = entry.Weight?.Estimator == null ? $"{entry.Weight?.H1a3cDb} dB (spectral)"
+                    : entry.Weight.Score is { } score ? $"{score:0.00}/7" : entry.Weight.Status;
                 Console.WriteLine($"#{entry.Id} {entry.Label}: pitch ~{entry.Pitch.MeanHz} Hz, F2 {entry.Formants.F2Hz} Hz, " +
-                                  $"weight {entry.Weight?.H1a3cDb} dB, {entry.Register?.InRegisterPct}% in register");
+                                  $"size {entry.Formants.VtlCm} cm, weight {weight}, {entry.Register?.InRegisterPct}% in register");
             }
             catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException or FormatException or UnauthorizedAccessException)
             {

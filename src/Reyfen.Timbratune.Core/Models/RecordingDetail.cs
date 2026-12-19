@@ -28,6 +28,10 @@ public sealed class RecordingDetail
     /// files; the pitch-based values can then be rebuilt from <see cref="Frames"/>.
     /// </summary>
     public TakeTrends? Trends { get; set; }
+
+    /// <summary>Compact live trace for the saved chart. Opening a take needn't load its full frame archive.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FrameSeries? WeightWindows { get; set; }
 }
 
 public sealed class TakeTrends

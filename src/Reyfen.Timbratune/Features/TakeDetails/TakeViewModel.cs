@@ -30,14 +30,31 @@ public sealed partial class TakeViewModel : ObservableObject
     {
         _isLatest = isLatest;
         IsLive = liveElapsed is not null;
+        if (!IsLive && detail?.WeightWindows is { } trace && r.Weight?.Score is { } final)
+        {
+            WeightLine = trace.T.Zip(trace.Values, (t, v) => new TimedValue(t, v ?? double.NaN)).ToArray();
+            FinalWeight = final;
+            WeightDuration = detail.DurationS;
+            WeightLegend = $"Live readings · dashed line shows {(r.Weight.Status == "sections" ? "section average" : "saved score")} {final:0.00} / 7";
+        }
         CompareHint = AppInfo.CompareHint(flags.ReferenceVoices);
         var hint = CompareHint;
-        _trends = registry.Metrics.Where(m => m.Info.Trend is not null && m.Info.Columns.HasFlag(MetricColumns.Trend)).ToList();
+        bool Visible(RegisteredMetric m) => m.Info.Name switch
+        {
+            "weight" => r.Weight?.Estimator == null,
+            "perceived_weight" => r.Weight?.Estimator != null,
+            _ => true
+        };
+        var presented = registry.Metrics.Where(Visible).OrderBy(m => m.Info.Name switch
+        {
+            "pitch" => 0, "size" => 1, "perceived_weight" => 2, _ => 3
+        }).ToList();
+        _trends = presented.Where(m => m.Info.Trend is not null && m.Info.Columns.HasFlag(MetricColumns.Trend)).ToList();
         // Live cards don't open the reference modal.
-        StatCards = registry.Metrics.Where(m => m.Info.Card is not null)
+        StatCards = presented.Where(m => m.Info.Card is not null)
             .Select(m => new StatCardViewModel(m.Info, !IsLive && m.Info.Compare is not null ? m.Id : null, openMetric, hint))
             .ToList();
-        Size = Gauge(ResonanceModule.Size, "Perceived size", "main resonance cue", "← smaller / lighter", "larger / deeper →");
+        Size = Gauge(ResonanceModule.Size, "Perceived size", "main resonance cue", "← smaller", "larger →");
         F2 = Gauge(ResonanceModule.F2, "F2", "brightness cue · depends on the words");
         F3 = Gauge(ResonanceModule.F3, "F3", "supports brightness");
         Positions = [new PositionBar("phrase starts"), new PositionBar("mid-phrase"), new PositionBar("phrase endings")];
@@ -47,6 +64,13 @@ public sealed partial class TakeViewModel : ObservableObject
             string low = "← deeper / larger tract", string high = "brighter / smaller tract →") =>
             new(name, description, metric, registry.Id(metric), openMetric, hint, !IsLive) { LowCaption = low, HighCaption = high };
     }
+
+    public IReadOnlyList<TimedValue> WeightLine { get; } = [];
+    public IReadOnlyList<Zone> WeightZones => Zones.PerceivedWeight;
+    public double? FinalWeight { get; }
+    public double WeightDuration { get; }
+    public string WeightLegend { get; } = "";
+    public bool ShowWeightLine => WeightLine.Count > 0;
 
     /// <summary>Shows another state of the take (while recording: the take so far).</summary>
     public void Update(Recording r, RecordingDetail? detail, double? liveElapsed = null)
@@ -62,12 +86,13 @@ public sealed partial class TakeViewModel : ObservableObject
         Size.Update(r);
         F2.Update(r);
         F3.Update(r);
-        var score = new[] { Size.Zone, F2.Zone, F3.Zone }.Sum(z => z?.Name is "bright" or "smaller" ? 1 : z?.Name is "deeper" or "larger" ? -1 : 0);
-        ResonanceSummary = score >= 1
-            ? "✨ Your resonance **leans bright & light** — this is the cue that makes a voice read feminine beyond pitch. Lovely!"
-            : score <= -1
-                ? "✨ Your resonance **leans deeper** right now — totally workable! This is usually the biggest lever after pitch."
-                : "💫 Your resonance sits in a **neutral** zone — nudging brightness up will help it read lighter.";
+        ResonanceSummary = Size.Zone?.Name switch
+        {
+            "smaller" => "Your resonance sounds **smaller** on these vowels.",
+            "larger" => "Your resonance sounds **larger** on these vowels.",
+            null => "Size needs a clear stretch of steady vowels.",
+            _ => "Your resonance falls in the **middle** range."
+        };
         F1Line = $"ℹ️ **F1 = {Fmt(r.Formants.F1Hz)} Hz.** This one mostly reflects which _vowel_ you're on " +
                  "(mouth openness), so it's not a reliable gender cue by itself — shown for completeness." +
                  $"\n\n{Capitalized(ResonanceModule.CeilingNote(r))}." +

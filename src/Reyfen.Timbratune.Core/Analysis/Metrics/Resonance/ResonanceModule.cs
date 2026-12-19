@@ -35,11 +35,10 @@ public sealed class ResonanceModule : IMetricModule
         Name = "size", Title = "Perceived size", Unit = "cm", Zones = Domain.Zones.Size, Lo = 13, Hi = 21,
         Take = r => r.Formants.VtlCm,
         Columns = MetricColumns.Trend,
-        Card = new(_ => "how big the resonance sounds: the vocal-tract length your F3–F4 spacing implies · smaller reads " +
-                        "lighter and more feminine · it's the size listeners *hear*, not your body's size"),
+        Card = new(_ => "Estimated from F3 and F4 on steady vowels. Lower values mean a smaller sounding resonance."),
         Compare = new(v => v.Formants?.VtlCm, Gendered: true,
-            "apparent vocal-tract length from F3–F4 · smaller = lighter, more feminine resonance · the second gender cue after pitch"),
-        Trend = new("perceived size · lower = smaller, lighter resonance", "Chart11") { MeasuredSinceVersion = TakeTrends.CurrentVersion },
+            "Apparent vocal-tract length from F3 and F4. Compare the same phrase across takes."),
+        Trend = new("perceived size · lower = smaller resonance", "Chart11") { MeasuredSinceVersion = TakeTrends.CurrentVersion },
         Live = new("on loud vowels, median over about 2 s", LiveSmoothing.Vowel),
         Chip = new("size cm"),
     };

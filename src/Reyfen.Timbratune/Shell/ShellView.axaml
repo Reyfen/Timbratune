@@ -21,7 +21,7 @@
       <StackPanel MaxWidth="1140" Margin="24,20,24,40" Spacing="28">
 
         <!-- ========== hero ========== -->
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsLive}">
           <StackPanel Spacing="4">
             <TextBlock Classes="h1" Text="Timbratune" />
             <TextBlock Classes="cap" FontSize="14" Text="finding the sound that feels like you 💗✨" />

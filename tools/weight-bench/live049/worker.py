@@ -138,7 +138,15 @@ class Scorer:
         # One outstanding embedding at most. It can overlap independent source analysis.
         embedding = self.embed.submit(extract,x,self.model)
         mel = prepare.spectrogram(x)
-        h = simplify(x,ft)['reduced']
+        try:
+            h = simplify(x,ft)['reduced']
+        except ValueError as exc:
+            # F0 can lock onto noise or a transient even when no stable cycle
+            # survives the periodicity check. Keep the stream usable for the next word.
+            if str(exc) not in ('No periodic frames', 'Insufficient periodic energy'):
+                raise
+            embedding.result()
+            return dict(Score=None, Pitch=None, Age=0., Voiced=0)
         s = source(x)['vals']
         phase = phase_only(x,ft)[None]
         cam = embedding.result()[:192].astype('f')

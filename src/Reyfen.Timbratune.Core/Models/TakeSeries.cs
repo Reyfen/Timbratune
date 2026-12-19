@@ -11,6 +11,8 @@ public sealed class TakeSeries
 {
     /// <summary>What these series hold; bump when a series is added or redefined.</summary>
     public const int CurrentVersion = 2;
+    /// <summary>Optional series of two-second model estimates alongside the native v2 tracks.</summary>
+    public const int WithPerceivedWeight = 3;
 
     public const string Pitch = "pitch", Loudness = "loudness", Hnr = "hnr", F1 = "f1", F2 = "f2", F3 = "f3",
         Weight = "weight", Jitter = "jitter", Size = "size";

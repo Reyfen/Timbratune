@@ -43,6 +43,8 @@ internal static class MetricColumnsJson
     {
         foreach (var (key, index) in layout.Columns)
         {
+            // Older takes and platforms without the optional scorer keep their original columns.
+            if (key.EncodedUtf8Bytes.SequenceEqual("perceived_weight"u8) && (index >= values.Length || values[index] is null)) continue;
             if (index < values.Length && values[index] is { } v) writer.WriteNumber(key, v);
             else writer.WriteNull(key);
         }

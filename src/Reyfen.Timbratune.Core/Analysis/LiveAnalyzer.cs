@@ -37,6 +37,9 @@ public sealed record LiveSnapshot(double Elapsed, AnalysisResult? Result, LiveSe
     /// after a full update, or just this after a quick one (<see cref="Result"/> null then).
     /// </summary>
     public RecordingDetail? Contour { get; init; }
+    public double? WindowPitchHz { get; init; }
+    public double PeakDbfs { get; init; } = -60;
+    public bool WeightUnavailable { get; init; }
 }
 
 /// <summary>
@@ -55,6 +58,7 @@ public sealed class LiveAnalyzer
     private readonly double _registerFloorHz;
     private readonly MetricRegistry _registry;
     private readonly object _updateGate = new();
+    public WeightSession? WeightHistory { get; }
 
     /// <summary>
     /// How much new audio (s) the formant trackers wait for before analyzing the next block.
@@ -66,11 +70,14 @@ public sealed class LiveAnalyzer
     /// <param name="formantMethod">How the formant ceiling is chosen; as the saved analysis it is compared with.</param>
     public LiveAnalyzer(double samplingFrequency = 44100, double registerFloorHz = AnalysisPostProcessor.DefaultRegisterFloorHz,
         double formantBlockSeconds = DefaultFormantBlockSeconds, MetricRegistry? registry = null,
-        Ceilings.FormantCeilingMethod formantMethod = Ceilings.FormantCeilingMethod.Path, Ceilings.CeilingScoring? ceilingScoring = null)
+        Ceilings.FormantCeilingMethod formantMethod = Ceilings.FormantCeilingMethod.Path, Ceilings.CeilingScoring? ceilingScoring = null,
+        IWeightEstimator? weightEstimator = null)
     {
         SamplingFrequency = samplingFrequency;
         _registerFloorHz = registerFloorHz;
         _registry = registry ?? MetricRegistry.Default;
+        if (weightEstimator != null && samplingFrequency == WeightSession.Rate && _registry == MetricRegistry.Default)
+            WeightHistory = new WeightSession(weightEstimator);
         _series = [new(_registry.Count), new(_registry.Count)];
         _liveSeries = [new(_registry, _series[0].Lines), new(_registry, _series[1].Lines)];
         _signal = new LiveSignal(samplingFrequency);
@@ -143,7 +150,21 @@ public sealed class LiveAnalyzer
             }
             LiveSeries series;
             using (Timing.Measure("live.series")) series = BuildSeries(tracks);
-            return new LiveSnapshot(view.Duration, result, series, final) { Contour = contour };
+            var audio = view.AsSound();
+            double peak = 0;
+            foreach (var sample in audio.Channel(0)[Math.Max(0, view.Count - (int)(SamplingFrequency * .1))..view.Count])
+                peak = Math.Max(peak, Math.Abs(sample));
+            if (WeightHistory != null)
+            {
+                var id = _registry.Id(Metrics.Weight.WeightModule.Perceived);
+                WeightHistory.Update(audio, final, result, _series[_seriesTurn].Lines[id.Index]);
+            }
+            return new LiveSnapshot(view.Duration, result, series, final)
+            {
+                Contour = contour, WindowPitchHz = WeightHistory?.MedianPitch,
+                PeakDbfs = Math.Clamp(20 * Math.Log10(Math.Max(peak, .001)), -60, 0),
+                WeightUnavailable = WeightHistory?.Unavailable == true
+            };
         }
     }
 

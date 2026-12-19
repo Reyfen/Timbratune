@@ -27,7 +27,9 @@ public sealed class PitchModule : IMetricModule
         Name = "pitch", Title = "Pitch (avg)", Unit = "Hz", Zones = Domain.Zones.Pitch, Lo = 100, Hi = 260,
         Take = r => r.Pitch.MeanHz,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "mean_hz",
-        Card = new(r => Domain.Zones.ZoneOf(Domain.Zones.Pitch, r.Pitch.MeanHz) is { } zone
+        Card = new(r => r.Pitch.VoicedMedianHz is { } median
+            ? $"Voiced median **{median:0} Hz** · {(r.Weight?.Status == "live" ? "last 2 seconds" : "whole take")}"
+            : Domain.Zones.ZoneOf(Domain.Zones.Pitch, r.Pitch.MeanHz) is { } zone
             ? $"you're in the **{zone.Name}** zone — 165 Hz+ reads feminine to most ears 💕" : ""),
         Compare = new(v => v.Pitch.MeanHz, Gendered: true, "where you sit vs. real men's & women's voices · 165 Hz+ reads feminine"),
         Trend = new("pink band = feminine zone (165 Hz+)", "Chart1") { Band = new(FemininePitchHz, 260, "ZoneFem") },

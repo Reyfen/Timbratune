@@ -40,6 +40,10 @@ public sealed class Recording
 
 public sealed class Pitch
 {
+    /// <summary>Median voiced pitch from the 0.4.9 speech windows or whole-take pass. The original contour stays independent.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? VoicedMedianHz { get; set; }
+
     public double? MeanHz { get; set; }
     public double? MedianHz { get; set; }
     public double? MinHz { get; set; }
@@ -116,6 +120,14 @@ public sealed class Intensity
 
 public sealed class Weight
 {
+    /// <summary>Continuous perceived weight, 1 light through 7 heavy. Never derived from the dB field.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? Score { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Estimator { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Status { get; set; }
+
     /// <summary>Corrected H1*–A3* (Iseli–Alwan), dB. Lower = lighter.</summary>
     public double? H1a3cDb { get; set; }
     public double? H1a3Db { get; set; }

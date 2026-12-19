@@ -25,11 +25,13 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     private volatile object? _windowSeconds;
     private long _chartsApplied;
 
-    public LiveMonitorViewModel(ILiveSession session, ISettings settings, MetricRegistry registry)
+    public LiveMonitorViewModel(ILiveSession session, ISettings settings, MetricRegistry registry, IWeightEstimator? estimator = null)
     {
         _session = session;
         _settings = settings;
-        _lines = LiveLine.From(registry);
+        _lines = LiveLine.From(registry)
+            .Where(l => l.Info.Name != (estimator == null ? "perceived_weight" : "weight"))
+            .OrderBy(l => l.Info.Name switch { "perceived_weight" => 0, "size" => 1, _ => 2 }).ToList();
         LiveWindow = LiveMonitorSettings.OptionFor(settings.Get(LiveMonitorSettings.WindowSeconds));
         session.Started += (_, _) =>
         {

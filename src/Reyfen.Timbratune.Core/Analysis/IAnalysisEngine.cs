@@ -7,6 +7,9 @@ namespace Reyfen.Timbratune.Core.Analysis;
 /// </summary>
 public interface IAnalysisEngine
 {
+    IWeightEstimator? WeightEstimator => null;
+    IAnalysisEngine WithWeightHistory(WeightSession? history) => this;
+
     /// <summary>True when the engine can run.</summary>
     bool IsAvailable { get; }
 

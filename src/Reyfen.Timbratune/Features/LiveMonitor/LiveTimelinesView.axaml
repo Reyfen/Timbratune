@@ -10,14 +10,21 @@
   <StackPanel Spacing="8">
     <WrapPanel>
       <TextBlock Classes="section" Text="🔴 Live" Margin="0,0,8,0" />
-      <TextBlock Classes="section-sub" Text="· the dot is where you are now; the line is smoothed and settles as you keep talking" />
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
+        <TextBlock Classes="cap" Text="Input" VerticalAlignment="Center" />
+        <ProgressBar Width="94" MinWidth="0" Height="7" Minimum="-60" Maximum="0" Value="{Binding InputLevel, Mode=OneWay}"
+                     Foreground="{DynamicResource InkHeadingBrush}" VerticalAlignment="Center" />
+        <TextBlock Classes="cap" Text="{Binding InputText}" Width="92" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Classes="section-sub" Text="The dot shows your latest reading." />
     </WrapPanel>
 
     <Border Classes="card" Padding="10,12">
       <StackPanel Spacing="4">
-        <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="8,0,8,0">
           <TextBlock Classes="label" Text="Pitch" VerticalAlignment="Center" />
-          <c:ZoneText Grid.Column="1" Classes="live-value" Text="{Binding PitchText}" ZoneColor="{Binding PitchZone}" />
+          <TextBlock Grid.Column="1" Classes="cap" Text="{Binding WindowPitch}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <c:ZoneText Grid.Column="2" Classes="live-value" Text="{Binding PitchText}" ZoneColor="{Binding PitchZone}" />
         </Grid>
         <c:ContourChart Detail="{Binding Detail}" LiveLine="{Binding PitchLine}" Zones="{Binding PitchZones}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
       </StackPanel>
