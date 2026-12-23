@@ -1,6 +1,4 @@
-# Android: builds the Google Play bundle (.aab) and its native debug symbols with
-# `build.ps1 android store` on a Linux runner, keeps both as a run artifact, and optionally
-# uploads them to Google Play. Manual only: Actions › Android › Run workflow. See HANDOFF §10.
+# Manual signed build. Store upload is opt-in. The private handoff stays on the runner.
 # Secrets (Settings › Secrets and variables › Actions):
 #   ANDROID_KEYSTORE_B64       base64 of the Timbratune keystore (%USERPROFILE%\.timbratune\android)
 #   ANDROID_KEYSTORE_PASS      its password (one line)
@@ -13,6 +11,14 @@ name: Android
 on:
   workflow_dispatch:
     inputs:
+      engine_run:
+        description: Completed private engine workflow run ID
+        required: true
+        type: string
+      engine_sha256:
+        description: SHA-256 printed by that private build for the device archive
+        required: true
+        type: string
       upload:
         description: Upload to Google Play
         type: boolean
@@ -32,19 +38,40 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.repository == 'Reyfen/Timbratune' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the binary-only handoff
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-engine-arm64
+          path: ${{ runner.temp }}/android-handoff
+          repository: Reyfen/Timbratune-Engine
+          run-id: ${{ inputs.engine_run }}
+          github-token: ${{ secrets.IOS_ENGINE_ARTIFACT_READ }}
+
+      - name: Verify the Android libraries before installing any signing keys
+        env:
+          TT_ENGINE_SHA256: ${{ inputs.engine_sha256 }}
+        run: |
+          python3 scripts/inject_android.py "$RUNNER_TEMP/android-handoff/TimbratuneEngine-android-arm64.zip" "$TT_ENGINE_SHA256" "$RUNNER_TEMP/android-engine"
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -74,12 +101,14 @@ jobs:
         shell: pwsh
         env:
           # build.ps1 finds the runner's SDK (ANDROID_HOME) and setup-java's JDK (JAVA_HOME).
+          PrivateEngineDir: ${{ runner.temp }}/android-engine
           TIMBRATUNE_KEYSTORE: ${{ runner.temp }}/timbratune.keystore
           TIMBRATUNE_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           VERSION_CODE_INPUT: ${{ inputs.version_code }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           $env:TIMBRATUNE_VERSION_CODE = if ($env:VERSION_CODE_INPUT) { $env:VERSION_CODE_INPUT } else { 100 + [int]$env:RUN_NUMBER }
+          if ($env:TIMBRATUNE_VERSION_CODE -notmatch '^[1-9][0-9]{0,9}$') { throw 'Invalid version code' }
           ./build.ps1 android store
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $symbols = Get-ChildItem publish/Timbratune-android-store/*-native-debug-symbols.zip | Select-Object -First 1
@@ -87,12 +116,6 @@ jobs:
           # Release name as in Play Console by hand: "<version name> (<version code>)", e.g. "0.3.2 (101)".
           $name = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
           "release_name=$name ($($env:TIMBRATUNE_VERSION_CODE))" >> $env:GITHUB_OUTPUT
-
-      - uses: actions/upload-artifact@v5
-        with:
-          name: Timbratune-android-store-${{ github.run_number }}
-          path: publish/Timbratune-android-store/
-          if-no-files-found: error
 
       - name: Upload to Google Play
         if: inputs.upload

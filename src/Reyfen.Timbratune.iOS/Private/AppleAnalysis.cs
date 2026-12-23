@@ -6,6 +6,13 @@ namespace Reyfen.Timbratune.iOS;
 
 sealed class AppleAnalysis(bool legacy = false, EngineSession? recording = null) : IAnalysisEngine
 {
+    public bool Initialize(Core.Diagnostics.IAppLog log)
+    {
+        bool ok = EngineSession.VerifyHostExecutable();
+        if (!ok) log.Write(Core.Diagnostics.AppLogLevel.Error, "analysis", "Application verification failed.");
+        return ok;
+    }
+
     public bool IsAvailable => EngineSession.VerifyHostExecutable();
     public string? UnavailableReason => IsAvailable ? null : "The executable could not be verified.";
     public bool HasPerceivedWeight => !legacy;

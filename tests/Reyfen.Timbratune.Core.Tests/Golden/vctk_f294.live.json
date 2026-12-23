@@ -2142,7 +2142,8 @@
           "f3_hz": 2782.25,
           "weight_db": 0.03,
           "hnr_db": 14.36,
-          "jitter_pct": 1.7
+          "jitter_pct": 1.7,
+          "size": null
         },
         {
           "t": 2,
@@ -2157,7 +2158,8 @@
           "f3_hz": 2888.17,
           "weight_db": -3.81,
           "hnr_db": 9.38,
-          "jitter_pct": 2.82
+          "jitter_pct": 2.82,
+          "size": null
         },
         {
           "t": 3,
@@ -2172,7 +2174,8 @@
           "f3_hz": null,
           "weight_db": null,
           "hnr_db": null,
-          "jitter_pct": null
+          "jitter_pct": null,
+          "size": null
         },
         {
           "t": 4,
@@ -2187,7 +2190,8 @@
           "f3_hz": 2952,
           "weight_db": 8.62,
           "hnr_db": 19.46,
-          "jitter_pct": 1.71
+          "jitter_pct": 1.71,
+          "size": null
         },
         {
           "t": 5,
@@ -2202,7 +2206,8 @@
           "f3_hz": 3180.48,
           "weight_db": -4.85,
           "hnr_db": 11.74,
-          "jitter_pct": 2.72
+          "jitter_pct": 2.72,
+          "size": null
         },
         {
           "t": 6,
@@ -2217,7 +2222,8 @@
           "f3_hz": null,
           "weight_db": null,
           "hnr_db": null,
-          "jitter_pct": null
+          "jitter_pct": null,
+          "size": null
         },
         {
           "t": 7,
@@ -2232,7 +2238,8 @@
           "f3_hz": 2420.82,
           "weight_db": 6.42,
           "hnr_db": 9.53,
-          "jitter_pct": 2.94
+          "jitter_pct": 2.94,
+          "size": null
         },
         {
           "t": 8,
@@ -2247,7 +2254,8 @@
           "f3_hz": 2553.87,
           "weight_db": 16.41,
           "hnr_db": 15.27,
-          "jitter_pct": 2.12
+          "jitter_pct": 2.12,
+          "size": null
         },
         {
           "t": 9,
@@ -2262,7 +2270,8 @@
           "f3_hz": 2472.03,
           "weight_db": 8.77,
           "hnr_db": 10.53,
-          "jitter_pct": 2.6
+          "jitter_pct": 2.6,
+          "size": null
         }
       ]
     }

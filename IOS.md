@@ -17,7 +17,7 @@ Xcode, so the build runs on GitHub Actions (`.github/workflows/ios.yml`) and goe
 
 The community app uses the published 0.3.2 analyzer. Build the iOS project with Xcode 26.0.x, the .NET 10 SDK and the iOS workload. Omit `PrivateEngineDir`.
 
-For an official TestFlight build on this branch, first run the private device framework builder. Copy the completed run ID and the SHA-256 printed for `TimbratuneEngine-ios-arm64.zip` from its log. In Actions, select **iOS**, then **Run workflow** on `testflight/0.4.0`. Supply those two values. Enable **Upload to TestFlight** to send the signed app to Apple. Upload is off by default.
+For an official TestFlight build on this branch, first run the private device framework builder. Copy the completed run ID and the SHA-256 printed for `TimbratuneEngine-ios-arm64.zip` from its log. In Actions, select **iOS**, then **Run workflow** on `main`. Supply those two values. Enable **Upload to TestFlight** to send the signed app to Apple. Upload is off by default.
 
 The runner verifies the binary package before installing the signing material. The final checks cover nested signatures, app version, device families, engine, audio, graphics and licenses. The public workflow retains neither the engine archive nor an IPA artifact. Apple processes uploaded builds before they become available to testers.
 

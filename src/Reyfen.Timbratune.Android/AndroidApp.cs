@@ -10,6 +10,7 @@ using Reyfen.Timbratune.Audio.Android;
 using Reyfen.Timbratune.Audio.SoundFlow;
 using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Audio.Decoding;
+using Reyfen.Timbratune.Core.Platform;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Shared.Platform;
 
@@ -24,6 +25,9 @@ namespace Reyfen.Timbratune.Android;
 [Application] // label, icon and backup: Properties/AndroidManifest*.xml
 public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
 {
+#if FRAME_TRIAL
+    internal IServiceProvider TrialServices => _services!;
+#endif
     // Lives as long as the process (Android ends it without a call back).
     private ServiceProvider? _services;
 
@@ -42,7 +46,14 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
         if (System.IO.File.Exists(flagsFile))
             Diagnostics.Perf.Flags = System.IO.File.ReadAllText(flagsFile).Split((char[])[' ', ',', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 #endif
+#if FRAME_TRIAL
+        var fakeMic = System.IO.Path.Combine(CacheDir!.AbsolutePath, "trial.wav");
+        using (var input = Assets!.Open("trial.wav"))
+        using (var output = System.IO.File.Create(fakeMic))
+            input.CopyTo(output);
+#else
         var fakeMic = FakeMic();
+#endif
 #if PROFILING
         // Test takes recorded from the fake mic go to their own folder, and the user's takes aren't
         // even looked at: DataFolder() would move a 0.2.0 install's takes out of private storage.
@@ -52,6 +63,9 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
 #endif
         var hint = FolderHint(paths);
         var services = new ServiceCollection().AddTimbratune();
+#if OFFICIAL_ENGINE
+        services.AddSingleton<Core.Analysis.IAnalysisEngine>(sp => sp.InitializeEngine(new AndroidAnalysis()));
+#endif
         services.AddSingleton(paths);
         services.AddSingleton<IPlatformInfo>(new PlatformInfo
         {
@@ -66,8 +80,13 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
         services.AddSingleton<IAudioDecoderProvider, MediaCodecDecoderProvider>();
         services.AddSingleton<IAudioRecorder>(sp => fakeMic is not null ? new FileReplayRecorder(fakeMic) : sp.GetRequiredService<SoundFlowAudio>().CreateRecorder());
         services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SoundFlowAudio>().CreatePlayer());
+#if FRAME_TRIAL
+        services.AddSingleton<IPermissions, ReplayPermissions>();
+#else
         services.AddSingleton<IPermissions, AndroidPermissions>();
+#endif
         services.AddSingleton<IThreadPriority, AndroidThreadPriority>();
+        services.AddSingleton<IDeviceInfo, AndroidDeviceInfo>();
         services.AddSingleton<IFileSharer>(new AndroidFileSharer(() => MainActivity.Current));
         // Settings in the app's private folder, not with the takes in shared storage (a PC sees
         // that one over USB, and settings would be lost with a moved data folder).
@@ -105,9 +124,9 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
     }
 
     /// <summary>Android can't open the app's folder in a file manager: say where it is instead.</summary>
-    private static string? FolderHint(DataPaths paths) =>
+    private string? FolderHint(DataPaths paths) =>
         paths.TakesDir.Contains("/Android/data/", StringComparison.Ordinal)
-            ? "Android/data/com.reyfen.timbratune/files/takes on this phone · open it from a PC over USB to add or copy takes"
+            ? $"Android/data/{PackageName}/files/takes on this phone · open it from a PC over USB to add or copy takes"
             : null;
 
     /// <summary>

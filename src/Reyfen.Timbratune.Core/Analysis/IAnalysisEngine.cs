@@ -1,12 +1,14 @@
 namespace Reyfen.Timbratune.Core.Analysis;
 
 /// <summary>
-/// Turns a WAV file into metrics + register detail. The app uses
+/// Turns a WAV file into metrics + register detail. The community app uses
 /// <see cref="AcousticsAnalysisEngine"/> (pure C#, every platform); the test
 /// suite also has a Praat-backed engine used as a reference.
 /// </summary>
 public interface IAnalysisEngine
 {
+    /// <summary>Called once when the app resolves the engine. Offline in both implementations.</summary>
+    bool Initialize(Diagnostics.IAppLog log) => IsAvailable;
     bool HasPerceivedWeight => false;
     ILiveAnalysis StartLive(int rate) => new CommunitySession(rate);
     IAnalysisEngine WithRecording(ILiveAnalysis? live) => this;

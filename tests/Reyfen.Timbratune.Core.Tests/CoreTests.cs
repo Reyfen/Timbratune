@@ -15,7 +15,7 @@ public sealed class ZonesTests
     [InlineData(164.99, "neutral")]
     [InlineData(165, "fem")]
     [InlineData(300, "fem")]      // above every range → last zone
-    [InlineData(95, "fem")]       // below every range → ALSO last zone (zones.ts quirk, kept on purpose)
+    [InlineData(95, "masc")]      // Below the displayed scale uses its first zone.
     public void PitchZoneOf(double hz, string expected) =>
         Assert.Equal(expected, Zones.ZoneOf(Zones.Pitch, hz)!.Name);
 

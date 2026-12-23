@@ -1,4 +1,4 @@
-# iOS: builds the signed App Store .ipa on a macOS runner and uploads it to TestFlight.
+# iOS: builds the signed App Store .ipa on a macOS runner with optional TestFlight upload.
 # Secrets (Settings › Secrets and variables › Actions), see IOS.md:
 #   IOS_P12_BASE64             base64 of the Apple Distribution certificate (.p12)
 #   IOS_P12_PASSWORD           its password
@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'Reyfen/Timbratune' && github.ref == 'refs/heads/testflight/0.4.0'
+    if: github.repository == 'Reyfen/Timbratune' && github.ref == 'refs/heads/main'
     runs-on: macos-26-intel
     timeout-minutes: 60
     env:

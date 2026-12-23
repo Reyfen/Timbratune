@@ -12,8 +12,14 @@ Earlier engine code and model files were published during development.
 
 If you have questions about how the closed engine handles your audio, or you’ve found a possible security issue, [email me at reyfen.support@proton.me](mailto:reyfen.support@proton.me). I’m happy to discuss it privately. Please leave recordings and personal data out of your first email.
 
-## iPhone and iPad testing
+## Building the community app
 
-This branch prepares Timbratune 0.4.0 for TestFlight. The official build uses the private engine on iOS and iPadOS 15.1 or later. Community builds use the public 0.3.2 analyzer, which reports spectral weight and formants. The new perceived weight and size estimates require the private engine.
+This repository includes the readable 0.3.2 analyzer. It runs locally on the shared `IAnalysisEngine` interface. Its `Initialize` method logs that no setup is needed and returns success. No private credentials, binaries or model downloads are required. The community analyzer measures spectral weight and formants. The official 0.4.0 engine adds perceived weight and size estimates.
 
-See [iOS build instructions](IOS.md) for the community project and the official signing workflow.
+With the .NET 10 SDK installed, run `dotnet test Timbratune.slnx` for the desktop test suite or `dotnet run --project src/Reyfen.Timbratune.Desktop` for the desktop app. For Android, install the Android workload and SDK and build `src/Reyfen.Timbratune.Android`. For iPhone and iPad see [iOS build instructions](IOS.md). Leave `PrivateEngineDir` unset for community builds.
+
+## Official builds
+
+Official builds use a native engine package from the private build process. The manual Android and iOS workflows on `main` require the private run ID and the SHA-256 of the corresponding binary archive. Both verify the archive before signing. Neither publishes a downloadable app artifact. Store uploads are off by default.
+
+See the [license](LICENSE.md) and [third-party notices](THIRD-PARTY-NOTICES.md) before distributing a build.

@@ -2090,7 +2090,8 @@
         "f3_hz": 2765.29,
         "weight_db": 2.37,
         "hnr_db": 14.55,
-        "jitter_pct": 1.64
+        "jitter_pct": 1.64,
+        "size": null
       },
       {
         "t": 2,
@@ -2105,7 +2106,8 @@
         "f3_hz": 2888.34,
         "weight_db": -8.67,
         "hnr_db": 9.18,
-        "jitter_pct": 2.2
+        "jitter_pct": 2.2,
+        "size": null
       },
       {
         "t": 3,
@@ -2120,7 +2122,8 @@
         "f3_hz": null,
         "weight_db": null,
         "hnr_db": null,
-        "jitter_pct": null
+        "jitter_pct": null,
+        "size": null
       },
       {
         "t": 4,
@@ -2135,7 +2138,8 @@
         "f3_hz": 2994.03,
         "weight_db": 8.01,
         "hnr_db": 19.49,
-        "jitter_pct": 1.82
+        "jitter_pct": 1.82,
+        "size": null
       },
       {
         "t": 5,
@@ -2150,7 +2154,8 @@
         "f3_hz": 3277.55,
         "weight_db": -7.35,
         "hnr_db": 11.63,
-        "jitter_pct": 2.87
+        "jitter_pct": 2.87,
+        "size": null
       },
       {
         "t": 6,
@@ -2165,7 +2170,8 @@
         "f3_hz": null,
         "weight_db": null,
         "hnr_db": null,
-        "jitter_pct": null
+        "jitter_pct": null,
+        "size": null
       },
       {
         "t": 7,
@@ -2180,7 +2186,8 @@
         "f3_hz": 2362.28,
         "weight_db": 6.38,
         "hnr_db": 9.35,
-        "jitter_pct": 3.07
+        "jitter_pct": 3.07,
+        "size": null
       },
       {
         "t": 8,
@@ -2195,7 +2202,8 @@
         "f3_hz": 2546.52,
         "weight_db": 15.84,
         "hnr_db": 15.06,
-        "jitter_pct": 2.21
+        "jitter_pct": 2.21,
+        "size": null
       },
       {
         "t": 9,
@@ -2210,7 +2218,8 @@
         "f3_hz": 2461.42,
         "weight_db": 8.31,
         "hnr_db": 10.44,
-        "jitter_pct": 3.32
+        "jitter_pct": 3.32,
+        "size": null
       }
     ]
   }

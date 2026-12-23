@@ -53,6 +53,12 @@ public static class CompositionRoot
     /// and <see cref="ICrashReporter"/> are do-nothing defaults until an adapter replaces them, and
     /// an adapter is only created when <see cref="TelemetryConsent"/> says this install sends.
     /// </summary>
+    public static IAnalysisEngine InitializeEngine(this IServiceProvider services, IAnalysisEngine engine)
+    {
+        engine.Initialize(services.GetRequiredService<IAppLog>());
+        return engine;
+    }
+
     public static IServiceCollection AddTimbratune(this IServiceCollection services)
     {
         // Core
@@ -60,7 +66,7 @@ public static class CompositionRoot
         services.TryAddSingleton(MetricRegistry.Default);
         services.TryAddSingleton<IAnalysisScheduler>(sp =>
             new NativeAnalysisScheduler(LiveCores(), sp.GetRequiredService<IThreadPriority>().LowerCurrentThread));
-        services.TryAddSingleton<IAnalysisEngine>(sp => new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>()));
+        services.TryAddSingleton<IAnalysisEngine>(sp => sp.InitializeEngine(new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>())));
         services.TryAddSingleton(sp => new RecordingStore(sp.GetRequiredService<DataPaths>()));
         services.TryAddSingleton<IDeviceInfo, SystemDeviceInfo>();
         services.AddSingleton<IAudioDecoderProvider, ManagedDecoderProvider>();

@@ -2200,7 +2200,8 @@
         "f3_hz": 2606.99,
         "weight_db": 9.34,
         "hnr_db": 10.01,
-        "jitter_pct": 2
+        "jitter_pct": 2,
+        "size": null
       },
       {
         "t": 2,
@@ -2215,7 +2216,8 @@
         "f3_hz": 2783.51,
         "weight_db": 9.53,
         "hnr_db": 5.6,
-        "jitter_pct": 3.99
+        "jitter_pct": 3.99,
+        "size": null
       },
       {
         "t": 3,
@@ -2230,7 +2232,8 @@
         "f3_hz": null,
         "weight_db": null,
         "hnr_db": null,
-        "jitter_pct": null
+        "jitter_pct": null,
+        "size": null
       },
       {
         "t": 4,
@@ -2245,7 +2248,8 @@
         "f3_hz": 2744.55,
         "weight_db": 8.75,
         "hnr_db": 12.63,
-        "jitter_pct": 2.85
+        "jitter_pct": 2.85,
+        "size": null
       },
       {
         "t": 5,
@@ -2260,7 +2264,8 @@
         "f3_hz": 2720.09,
         "weight_db": 12.13,
         "hnr_db": 10.25,
-        "jitter_pct": 2.96
+        "jitter_pct": 2.96,
+        "size": null
       },
       {
         "t": 6,
@@ -2275,7 +2280,8 @@
         "f3_hz": null,
         "weight_db": null,
         "hnr_db": null,
-        "jitter_pct": null
+        "jitter_pct": null,
+        "size": null
       },
       {
         "t": 7,
@@ -2290,7 +2296,8 @@
         "f3_hz": 2503.74,
         "weight_db": 7.02,
         "hnr_db": 5.28,
-        "jitter_pct": 2.71
+        "jitter_pct": 2.71,
+        "size": null
       },
       {
         "t": 8,
@@ -2305,7 +2312,8 @@
         "f3_hz": 2340.93,
         "weight_db": 13.06,
         "hnr_db": 11.04,
-        "jitter_pct": 2.3
+        "jitter_pct": 2.3,
+        "size": null
       },
       {
         "t": 9,
@@ -2320,7 +2328,8 @@
         "f3_hz": 2316.02,
         "weight_db": 17.01,
         "hnr_db": 8.09,
-        "jitter_pct": 2.75
+        "jitter_pct": 2.75,
+        "size": null
       },
       {
         "t": 10,
@@ -2335,7 +2344,8 @@
         "f3_hz": 2091.91,
         "weight_db": 15.95,
         "hnr_db": 7.75,
-        "jitter_pct": 1.73
+        "jitter_pct": 1.73,
+        "size": null
       }
     ]
   }

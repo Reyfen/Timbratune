@@ -2104,7 +2104,8 @@
           "f3_hz": 2384.92,
           "weight_db": 10.69,
           "hnr_db": 11.15,
-          "jitter_pct": 2.56
+          "jitter_pct": 2.56,
+          "size": null
         },
         {
           "t": 2,
@@ -2119,7 +2120,8 @@
           "f3_hz": 2713.69,
           "weight_db": 14.71,
           "hnr_db": 11.28,
-          "jitter_pct": 2.75
+          "jitter_pct": 2.75,
+          "size": null
         },
         {
           "t": 3,
@@ -2134,7 +2136,8 @@
           "f3_hz": 2426.26,
           "weight_db": 3.34,
           "hnr_db": 9.28,
-          "jitter_pct": 8.51
+          "jitter_pct": 8.51,
+          "size": null
         },
         {
           "t": 4,
@@ -2149,7 +2152,8 @@
           "f3_hz": 2633.93,
           "weight_db": 13.28,
           "hnr_db": 12.09,
-          "jitter_pct": 2.88
+          "jitter_pct": 2.88,
+          "size": null
         },
         {
           "t": 5,
@@ -2164,7 +2168,8 @@
           "f3_hz": null,
           "weight_db": null,
           "hnr_db": null,
-          "jitter_pct": null
+          "jitter_pct": null,
+          "size": null
         },
         {
           "t": 6,
@@ -2179,7 +2184,8 @@
           "f3_hz": 2265.39,
           "weight_db": 14.2,
           "hnr_db": 6.39,
-          "jitter_pct": 4.35
+          "jitter_pct": 4.35,
+          "size": null
         },
         {
           "t": 7,
@@ -2194,7 +2200,8 @@
           "f3_hz": 2610.12,
           "weight_db": 13.21,
           "hnr_db": 14.67,
-          "jitter_pct": 2.08
+          "jitter_pct": 2.08,
+          "size": null
         },
         {
           "t": 8,
@@ -2209,7 +2216,8 @@
           "f3_hz": 1957.41,
           "weight_db": 15.35,
           "hnr_db": 10.88,
-          "jitter_pct": 4.04
+          "jitter_pct": 4.04,
+          "size": null
         },
         {
           "t": 9,
@@ -2224,7 +2232,8 @@
           "f3_hz": null,
           "weight_db": 37.78,
           "hnr_db": 11.37,
-          "jitter_pct": 6.59
+          "jitter_pct": 6.59,
+          "size": null
         }
       ]
     }

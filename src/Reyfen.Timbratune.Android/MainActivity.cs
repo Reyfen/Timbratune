@@ -9,7 +9,13 @@ using Avalonia.Android;
 namespace Reyfen.Timbratune.Android;
 
 [Activity(
+#if FRAME_TRIAL
+    Label = "Timbratune FPS test",
+#elif PHONE_PREVIEW
+    Label = "Timbratune Live",
+#else
     Label = "Timbratune",
+#endif
     Theme = "@style/TimbratuneTheme",
     Icon = "@drawable/icon",
     MainLauncher = true,
@@ -33,8 +39,23 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         Current = this;
         base.OnCreate(savedInstanceState);
+        if (OperatingSystem.IsAndroidVersionAtLeast(28) && Window?.Attributes is { } attributes)
+        {
+            attributes.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;
+            Window.Attributes = attributes;
+        }
         global::Android.Util.Log.Info("Timbratune", $"started: vulkan wanted: {AndroidApp.VulkanWanted}, multi-window: {IsInMultiWindowMode}");
         WatchSurface();
+#if FRAME_TRIAL
+        Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
+        Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        {
+            if (Content is Avalonia.Controls.Control root && Application is AndroidApp app)
+                await FrameTrial.Run(root, app.TrialServices);
+            else global::Android.Util.Log.Error("TTFrames", "failed missing root");
+            Window?.ClearFlags(WindowManagerFlags.KeepScreenOn);
+        });
+#endif
 #if PROFILING
         if (Avalonia.Application.Current is { } app)
             Avalonia.Threading.Dispatcher.UIThread.Post(() => Diagnostics.Perf.ApplyExperiments(app,
@@ -72,8 +93,33 @@ public sealed class MainActivity : AvaloniaMainActivity
             _seen = true;
         }
 
-        public void SurfaceChanged(ISurfaceHolder holder, global::Android.Graphics.Format format, int width, int height) { }
+        public void SurfaceChanged(ISurfaceHolder holder, global::Android.Graphics.Format format, int width, int height)
+        {
+            // A Vulkan resize may present the old buffer until the next real paint.
+            // Repaint the page background once Android has applied the new bounds.
+            if (width > 0 && height > 0) owner.RefreshSurface();
+        }
         public void SurfaceDestroyed(ISurfaceHolder holder) { }
+    }
+
+    private int _surfaceChange;
+
+    private void RefreshSurface()
+    {
+        if (Window?.DecorView is not { } decor) return;
+        // The rotation animation can outlast the first few vsyncs. Coalesce intermediate sizes.
+        int change = ++_surfaceChange;
+        decor.PostDelayed(() =>
+        {
+            if (change != _surfaceChange || IsFinishing || IsDestroyed ||
+                Content is not Avalonia.Controls.Control root) return;
+            var top = Avalonia.Controls.TopLevel.GetTopLevel(root);
+            top?.RequestAnimationFrame(_ =>
+            {
+                if (root is Avalonia.Controls.ContentControl host) host.Presenter?.InvalidateVisual();
+                root.InvalidateVisual();
+            });
+        }, 160);
     }
 
     private static long s_lastSurfaceRecreate;

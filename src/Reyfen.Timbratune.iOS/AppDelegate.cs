@@ -40,7 +40,7 @@ public sealed class AppDelegate : AvaloniaAppDelegate<TimbratuneApp>
         var paths = new DataPaths(IosFolders.Documents);
         var services = new ServiceCollection().AddTimbratune();
 #if OFFICIAL_ENGINE
-        services.AddSingleton<Core.Analysis.IAnalysisEngine>(_ => new AppleAnalysis());
+        services.AddSingleton<Core.Analysis.IAnalysisEngine>(sp => sp.InitializeEngine(new AppleAnalysis()));
 #endif
         services.AddSingleton(paths);
         services.AddSingleton<IPlatformInfo>(new PlatformInfo
