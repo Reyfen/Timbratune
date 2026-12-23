@@ -35,7 +35,7 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'Reyfen/Timbratune' && github.ref == 'refs/heads/testflight/0.4.0'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
