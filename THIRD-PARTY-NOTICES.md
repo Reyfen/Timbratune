@@ -58,3 +58,7 @@ These packages are linked into the app. Their full license texts ship inside eac
   the PATH or one the user chooses to download, only to decode imports.
 - **Praat** (GPLv3) is never shipped with or linked into Timbratune, and no Praat source code is in it. The tests can
   optionally run the separate Praat program as an oracle.
+
+## Official iOS engine
+
+The official iOS app includes WORLD and ONNX Runtime. Their license texts and the ONNX Runtime third-party notices are bundled under `Weight/licenses` in the app.

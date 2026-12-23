@@ -1,6 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Desktop head (Windows today; macOS/Linux use the same code). Analysis is
-       pure C# (Reyfen.Timbratune.Acoustics), so nothing external is bundled. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>Reyfen.Timbratune.Desktop</RootNamespace>
@@ -8,8 +6,23 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(PrivateEngineDir)' != ''">
+    <DefineConstants>$(DefineConstants);OFFICIAL_ENGINE</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' == ''">
+    <Compile Remove="Private/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' != ''">
+    <Content Condition="'$(RuntimeIdentifier)' == 'linux-x64'" Include="$(PrivateEngineDir)/libTimbratuneEngine.so;$(PrivateEngineDir)/libtt23.so;$(PrivateEngineDir)/libonnxruntime.so.1"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Condition="'$(RuntimeIdentifier)' == 'win-x64'" Include="$(PrivateEngineDir)/TimbratuneEngine.dll;$(PrivateEngineDir)/tt23.dll;$(PrivateEngineDir)/onnxruntime.dll"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(PrivateEngineDir)/licenses/*.txt" LogicalName="Weight.%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Headless" Condition="'$(WeightCheck)' == 'true'" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
@@ -20,6 +33,9 @@
   </ItemGroup>
   <!-- SkiaSharp 3 / HarfBuzzSharp ship debug symbols for their native libraries (~100 MB on
        win-x64), which a single-file publish would copy next to the executable. -->
+  <Target Name="CheckPrivateDesktopEngine" BeforeTargets="PrepareForBuild" Condition="'$(PrivateEngineDir)' != ''">
+    <Error Condition="'$(RuntimeIdentifier)' != 'linux-x64' and '$(RuntimeIdentifier)' != 'win-x64'" Text="Choose a supported desktop architecture." />
+  </Target>
   <Target Name="DropNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
@@ -35,5 +51,9 @@
     <!-- Move won't replace an existing file: drop the previous build first. -->
     <Delete Files="$(_TimbratuneNamed)" Condition="Exists('$(_TimbratuneExe)')" />
     <Move SourceFiles="$(_TimbratuneExe)" DestinationFiles="$(_TimbratuneNamed)" Condition="Exists('$(_TimbratuneExe)')" />
+    <WriteLinesToFile File="$(PublishDir).desktop-weight" Lines="$(WeightWorker)" Overwrite="true"
+                      Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+    <WriteLinesToFile File="$(PublishDir).desktop-version" Lines="$(Version)" Overwrite="true"
+                      Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
   </Target>
 </Project>

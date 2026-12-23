@@ -34,6 +34,12 @@ public sealed class AcousticsAnalysisEngine : IAnalysisEngine
     /// <summary>The loudest share of frames ignored for the vowel-core loudness gate (see <see cref="RawAnalysisAssembler.LoudOutlierFraction"/>); 0 = analyze.py's gate.</summary>
     public double LoudOutlierFraction { get; init; } = RawAnalysisAssembler.LoudOutlierFraction;
 
+    public bool Initialize(IAppLog log)
+    {
+        log.Write(AppLogLevel.Info, "analysis", "The 0.3.2 community engine needs no initialization.");
+        return true;
+    }
+
     public bool IsAvailable => true;
     public string? UnavailableReason => null;
 

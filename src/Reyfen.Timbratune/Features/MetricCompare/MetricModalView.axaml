@@ -56,7 +56,7 @@
           </StackPanel>
           <!-- MetricModal.tsx says "(Pitch, Weight)"; F2 and F3 show references too. -->
           <TextBlock Classes="cap" FontStyle="Italic" IsVisible="{Binding HideRefs}"
-                     Text="reference voices shown on gendered metrics (pitch, weight, F2, F3)" />
+                     Text="Reference voices are available for pitch, size, F2, F3 and spectral weight." />
         </WrapPanel>
       </StackPanel>
     </Border>

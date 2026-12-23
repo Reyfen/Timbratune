@@ -36,6 +36,18 @@ public static class Zones
         new(1420, 2200, ZoneColorKey.Fem, "bright"),
     ];
 
+    /// <summary>
+    /// Perceived size (apparent vocal-tract length, cm), from the norms through this engine (RESONANCE-PLAN F8):
+    /// per-speaker medians of EARS and VTR readings, women 15.5–15.7 cm (90 % below 16.6–16.8), men 18.5–18.7 cm
+    /// (90 % above 17.3). Smaller reads lighter and more feminine.
+    /// </summary>
+    public static readonly IReadOnlyList<Zone> Size =
+    [
+        new(13, 16.6, ZoneColorKey.Fem, "smaller"),
+        new(16.6, 17.4, ZoneColorKey.Neutral, "neutral"),
+        new(17.4, 21, ZoneColorKey.Masc, "larger"),
+    ];
+
     public static readonly IReadOnlyList<Zone> F3 =
     [
         new(2100, 2560, ZoneColorKey.Masc, "deeper"),
@@ -53,9 +65,9 @@ public static class Zones
     // SD of pitch — how much your melody moves. Higher = more expressive.
     public static readonly IReadOnlyList<Zone> PitchSd =
     [
-        new(0, 20, ZoneColorKey.Grow, "flat"),
-        new(20, 40, ZoneColorKey.Neutral, "natural"),
-        new(40, 80, ZoneColorKey.Fem, "expressive"),
+        new(0, 6, ZoneColorKey.Grow, "steady"),
+        new(6, 15, ZoneColorKey.Neutral, "varied"),
+        new(15, 80, ZoneColorKey.Fem, "expressive"),
     ];
 
     // HNR — clarity vs. breathiness.
@@ -83,6 +95,14 @@ public static class Zones
         new(12.5, 20, ZoneColorKey.Masc, "heavy"),
     ];
 
+    // Display guides only. The estimator and stored values are continuous.
+    public static readonly IReadOnlyList<Zone> PerceivedWeight =
+    [
+        new(1, 3.4, ZoneColorKey.Fem, "light"),
+        new(3.4, 4.6, ZoneColorKey.Neutral, "medium"),
+        new(4.6, 7, ZoneColorKey.Masc, "heavy"),
+    ];
+
     // In-register melody (semitones SD). Expressiveness, not gendered — no blue.
     public static readonly IReadOnlyList<Zone> Melody =
     [
@@ -94,14 +114,11 @@ public static class Zones
     /// <summary>
     /// The zone containing <paramref name="v"/>, or null when v is null.
     /// </summary>
-    /// <remarks>
-    /// TODO(port): kept identical to zones.ts — a value outside every range
-    /// (including BELOW the lowest one, e.g. 95 Hz pitch) falls back to the
-    /// LAST zone. Fix in both apps together if that's ever changed.
-    /// </remarks>
+    /// <remarks>Outside the plotted limits, match the outer bands used by live charts.</remarks>
     public static Zone? ZoneOf(IReadOnlyList<Zone> zones, double? v)
     {
-        if (v is not { } value) return null;
+        if (v is not { } value || !double.IsFinite(value) || zones.Count == 0) return null;
+        if (value < zones[0].From) return zones[0];
         foreach (var z in zones)
             if (value >= z.From && value < z.To) return z;
         return zones[^1];

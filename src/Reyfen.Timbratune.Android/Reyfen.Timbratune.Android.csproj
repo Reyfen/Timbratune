@@ -10,7 +10,7 @@
     <RootNamespace>Reyfen.Timbratune.Android</RootNamespace>
     <ApplicationId>com.reyfen.timbratune</ApplicationId>
     <ApplicationTitle>Timbratune</ApplicationTitle>
-    <ApplicationVersion>3</ApplicationVersion>
+    <ApplicationVersion>5</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
@@ -127,5 +127,22 @@
     <Delete Files="@(_TimbratuneExtra)" />
     <!-- Store build: the symbols as Play takes them (<abi>/libaot-*.so at the zip's root). -->
     <ZipDirectory Condition="'$(TimbratuneStore)' == 'true'" SourceDirectory="$(TimbratuneSymbolsDir)" DestinationFile="$(PublishDir)Timbratune-v$(Version)-android-native-debug-symbols.zip" Overwrite="true" />
+  </Target>
+  <PropertyGroup Condition="'$(PrivateEngineDir)' != ''">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);OFFICIAL_ENGINE</DefineConstants>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' == ''">
+    <Compile Remove="Private/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' != ''">
+    <AndroidNativeLibrary Include="$(PrivateEngineDir)/arm64-v8a/libTimbratuneEngine.so;$(PrivateEngineDir)/arm64-v8a/libtt23.so;$(PrivateEngineDir)/arm64-v8a/libonnxruntime.so" />
+    <AndroidAsset Include="$(PrivateEngineDir)/licenses/*.txt" Link="licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="VerifyAndroidPayload" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(TimbratuneStore)'=='true' and '$(PrivateEngineDir)'==''" Text="Store packages require the verified engine." />
+    <Error Condition="'$(PrivateEngineDir)'!='' and !Exists('$(PrivateEngineDir)/arm64-v8a/libTimbratuneEngine.so')" Text="Missing ARM64 engine." />
   </Target>
 </Project>

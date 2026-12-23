@@ -1,3 +1,4 @@
+using Reyfen.Timbratune.Core.Analysis.Ceilings;
 using Reyfen.Timbratune.Core.Analysis.Tracks;
 using Reyfen.Timbratune.Core.Models;
 using static Reyfen.Timbratune.Core.Analysis.AnalysisPostProcessor;
@@ -6,9 +7,10 @@ namespace Reyfen.Timbratune.Core.Analysis.Metrics.Resonance;
 
 /// <summary>
 /// Resonance (F1–F3): vowel_formants() of analyze.py — the vowel-core rows (≤ 300 loud voiced
-/// moments with a plausible F1, at both ceilings), the F2 stability gate and the ceiling with the
-/// steadier F2, their medians, and the usable share at 5500 Hz; F2 per phrase, F2/F3 per trend
-/// slice (from the kept rows); and the F1–F3 series on the gated frames (5500 Hz ceiling).
+/// moments with a plausible F1), the F2 stability gate, their medians and the usable share; F2 per
+/// phrase, F2/F3 per trend slice (from the kept rows); and the F1–F3 series on the gated frames.
+/// The formants follow the ceiling path (Ceilings/CeilingPathFinder); with the Legacy method the
+/// rows are measured at both 5500 and 5000 Hz and the ceiling with the steadier F2 wins.
 /// </summary>
 public sealed class ResonanceModule : IMetricModule
 {
@@ -23,13 +25,32 @@ public sealed class ResonanceModule : IMetricModule
         Take = r => r.Formants.F1Hz,
     };
 
+    /// <summary>
+    /// Perceived size from the apparent length implied by formant spacing. New path measurements
+    /// adjust the spacing for vowel shape. Previously stored sizes retain their original values.
+    /// </summary>
+    public static readonly MetricInfo Size = new()
+    {
+        Name = "size", Title = "Perceived size", Unit = "cm", Zones = Domain.Zones.Size, Lo = 13, Hi = 21,
+        Take = r => r.Formants.VtlCm,
+        Columns = MetricColumns.Trend,
+        Card = new(r => r.Formants.SizeMethod is Formants.VowelAdjustedSize or Formants.SupportedSize
+            ? "Adjusted for vowel shape. Lower values mean a smaller sounding resonance."
+            : "Estimated from F3 and F4 on steady vowels. Lower values mean a smaller sounding resonance."),
+        Compare = new(v => v.Formants?.VtlCm, Gendered: true,
+            "Apparent vocal-tract length. Compare the same phrase across takes."),
+        Trend = new("perceived size · lower = smaller resonance", "Chart11") { MeasuredSinceVersion = TakeTrends.CurrentVersion },
+        Live = new("Clear vowels · up to 2 s", LiveSmoothing.Vowel),
+        Chip = new("size cm"),
+    };
+
     public static readonly MetricInfo F2 = new()
     {
         Name = "f2", Title = "Resonance (F2)", Unit = "Hz", Zones = Domain.Zones.F2, Lo = 1100, Hi = 2000,
         Take = r => r.Formants.F2Hz,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "f2_hz",
         Compare = new(v => v.Formants?.F2Hz, Gendered: true,
-            "main brightness cue · median over vowel nuclei · higher = smaller, brighter tract (reads feminine)"),
+            "brightness cue · median over vowel nuclei · higher = brighter (reads feminine) · depends on what you say, so compare takes of the same text"),
         Trend = new("brightness / vocal-tract size cue", "Chart4") { MeasuredSinceVersion = 1 },
         Live = new("on loud vowels, median over about 2 s", LiveSmoothing.Vowel),
         Chip = new("F2 Hz"),
@@ -45,7 +66,17 @@ public sealed class ResonanceModule : IMetricModule
         Live = new("on loud vowels, median over about 2 s", LiveSmoothing.Vowel),
     };
 
-    private static readonly IReadOnlyList<MetricInfo> All = MetricInfo.Numbered(F1, F2, F3);
+    private static readonly IReadOnlyList<MetricInfo> All = MetricInfo.Numbered(F1, Size, F2, F3);
+
+    /// <summary>Which formant ceiling(s) the take was measured with (the take page's resonance section).</summary>
+    public static string CeilingNote(Recording r)
+    {
+        var f = r.Formants;
+        if (f.Method != Formants.PathMethod || f.CeilingHz is not { } main) return "measured at a fixed 5500/5000 Hz formant ceiling (before v0.4.0)";
+        if (f.CeilingSwitches is > 0 && f.CeilingLowestHz is { } lo && f.CeilingHighestHz is { } hi)
+            return $"formant ceiling followed the voice: {lo:0}–{hi:0} Hz, {f.CeilingSwitches} switch{(f.CeilingSwitches == 1 ? "" : "es")}, mostly {main:0} Hz";
+        return $"formant ceiling {main:0} Hz";
+    }
 
     public IReadOnlyList<MetricInfo> Metrics => All;
 

@@ -28,7 +28,7 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         ITakeActionsLauncher actions, bool canShare, Action<TakeCardViewModel> select, Func<string, Task<float[]>> loadPeaks,
         IReadOnlyList<MetricInfo> chips)
     {
-        Chips = chips.Select(m => new TakeChip(m.Chip!.Text?.Invoke(r) ?? Fmt(m.Take?.Invoke(r)), m.Chip.Label)).ToList();
+        Chips = chips.Where(m => m.Name != "perceived_weight" || r.Weight?.Score != null).Select(m => new TakeChip(m.Chip!.Text?.Invoke(r) ?? Fmt(m.Take?.Invoke(r)), m.Name == "pitch_sd" && !r.Pitch.HasLocalMovementAnalysis ? "take SD Hz" : m.Chip.Label)).ToList();
         Recording = r;
         AudioPath = audioPath;
         IsLatest = isLatest;

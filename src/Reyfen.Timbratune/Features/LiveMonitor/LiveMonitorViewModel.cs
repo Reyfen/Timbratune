@@ -24,20 +24,28 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     // Read on the analysis thread: a boxed double? is replaced, never changed, so reads are whole.
     private volatile object? _windowSeconds;
     private long _chartsApplied;
+    private LiveChartHistory _history = new();
+    private Action? _pendingFrame;
 
-    public LiveMonitorViewModel(ILiveSession session, ISettings settings, MetricRegistry registry)
+    public LiveMonitorViewModel(ILiveSession session, ISettings settings, MetricRegistry registry, IAnalysisEngine engine)
     {
         _session = session;
         _settings = settings;
-        _lines = LiveLine.From(registry);
+        _lines = LiveLine.ForDisplay(registry, perceivedWeight: engine.HasPerceivedWeight);
         LiveWindow = LiveMonitorSettings.OptionFor(settings.Get(LiveMonitorSettings.WindowSeconds));
         session.Started += (_, _) =>
         {
+            _history = new();
             Timelines = new LiveTimelinesViewModel(_lines);
             Timelines.Apply(LiveTimelinesViewModel.Compute(LiveSnapshot.Empty, _lines, Window));
         };
         session.SnapshotReady += OnSnapshot;
-        session.Ended += (_, _) => Timelines = null;
+        session.Ended += (_, _) =>
+        {
+            Interlocked.Exchange(ref _pendingFrame, null);
+            _history = new();
+            Timelines = null;
+        };
     }
 
     /// <summary>The graphs; null when nothing is live.</summary>
@@ -59,15 +67,17 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
         // refilled by the live analysis and are only read on its thread.
         if (_session.IsRecording) return;
         if (_session.Latest is { } snapshot && Timelines is { } timelines)
-            timelines.Apply(LiveTimelinesViewModel.Compute(snapshot, _lines, value?.Seconds));
+            timelines.Apply(_history.Compute(snapshot, _lines, value?.Seconds));
     }
 
     // Analysis thread.
     private void OnSnapshot(LiveSnapshot snapshot)
     {
         LiveTimelinesViewModel.Frame frame;
-        using (Perf.Measure("live.compute")) frame = LiveTimelinesViewModel.Compute(snapshot, _lines, Window);
-        Dispatcher.UIThread.Post(() => Apply(snapshot, frame));
+        using (Perf.Measure("live.compute")) frame = _history.Compute(snapshot, _lines, Window);
+        // A blocked dispatcher must never accumulate an unbounded queue of old frames.
+        if (Interlocked.Exchange(ref _pendingFrame, () => Apply(snapshot, frame)) == null)
+            Dispatcher.UIThread.Post(() => Interlocked.Exchange(ref _pendingFrame, null)?.Invoke());
     }
 
     private void Apply(LiveSnapshot snapshot, LiveTimelinesViewModel.Frame frame)
@@ -75,6 +85,9 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
         if (Timelines is not { } timelines) return; // ended meanwhile
         // Experiment (profiling builds): "slowcharts" moves the graphs at most every 200 ms.
         if (Perf.Flags.Contains("slowcharts") && !snapshot.IsFinal && Stopwatch.GetElapsedTime(_chartsApplied).TotalMilliseconds < 200) return;
+        // "nocharts": the graphs don't move while recording (the analysis and their data still run), to
+        // measure what drawing them costs.
+        if (Perf.Flags.Contains("nocharts") && !snapshot.IsFinal) return;
         _chartsApplied = Stopwatch.GetTimestamp();
         using (Perf.Measure("live.apply")) timelines.Apply(frame);
     }

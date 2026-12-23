@@ -20,6 +20,9 @@ public sealed class TakeDetailsManager(RecordingStore store)
 {
     public RecordingDetail? LoadDetail(Recording take) => store.LoadDetail(take);
 
+    public Task<SpeechSummary?> LoadSpeechAsync(Recording take, RecordingDetail detail) =>
+        Task.Run(() => store.LoadSeries(take) is { } series ? SpeechStatistics.Summarize(series, detail) : null);
+
     /// <summary>Analyzed before the time trends existed (only the pitch-based trends can be rebuilt from it).</summary>
     public static bool HasOldTrends(RecordingDetail detail) => (detail.Trends?.Version ?? 0) < TakeTrends.CurrentVersion;
 }
@@ -85,7 +88,21 @@ public sealed partial class TakeDetailsViewModel : ObservableObject
         RecordingDetail? detail;
         using (Perf.Measure("take.load")) detail = _manager.LoadDetail(take);
         using (Perf.Measure("take.viewmodel")) Active = new TakeViewModel(take, detail, _activeTake.IsLatest, OpenMetricCommand, _flags, _registry);
+        // Older takes have the necessary frames on disk. Keep their files intact
+        // and don't let a slow read overwrite a newer selection.
+        if (detail is { Speech: null }) _ = LoadSpeechAsync(take, detail, Active);
         if (detail is not null && TakeDetailsManager.HasOldTrends(detail)) _messenger.Send(new TakeTrendsOutdated(take.Id));
+    }
+
+    private async Task LoadSpeechAsync(Recording take, RecordingDetail detail, TakeViewModel page)
+    {
+        if (await _manager.LoadSpeechAsync(take, detail) is not { } summary) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(page, Active)) return;
+            detail.Speech = summary;
+            Active = new TakeViewModel(take, detail, _activeTake.IsLatest, OpenMetricCommand, _flags, _registry);
+        });
     }
 
     // Analysis thread: only full updates carry a result (about once a second, and the final one).

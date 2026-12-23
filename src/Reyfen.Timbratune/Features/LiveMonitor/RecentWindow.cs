@@ -17,8 +17,9 @@ public static class RecentWindow
     /// across any time in <paramref name="keepBreaksAt"/> (e.g. phrase ends).
     /// </summary>
     public static List<TimedValue> Smooth(IReadOnlyList<TimedValue> points, SmoothingSpec spec, double from = 0, double? now = null,
-        IReadOnlyList<double>? keepBreaksAt = null)
+        IReadOnlyList<double>? keepBreaksAt = null, IReadOnlyList<double>? splitAt = null)
     {
+        int boundary = 0;
         var raw = new List<TimedValue>(Math.Max(16, points.Count / 2));
         var scratch = new double[16];
         double? previousEnd = null; // last drawn time of the previous stretch
@@ -26,7 +27,9 @@ public static class RecentWindow
         while (first < points.Count)
         {
             var last = first;
-            while (last + 1 < points.Count && points[last + 1].T - points[last].T <= spec.MaxGap) last++;
+            while (splitAt != null && boundary < splitAt.Count && splitAt[boundary] <= points[first].T) boundary++;
+            double stop = splitAt != null && boundary < splitAt.Count ? splitAt[boundary] : double.PositiveInfinity;
+            while (last + 1 < points.Count && points[last + 1].T < stop && points[last + 1].T - points[last].T <= spec.MaxGap) last++;
             if (points[last].T >= from)
             {
                 if (scratch.Length < last - first + 1) scratch = new double[last - first + 1];
@@ -50,6 +53,31 @@ public static class RecentWindow
             first = last + 1;
         }
         return raw;
+    }
+
+    // Pitch can move the window boundary, never the size estimate. Require
+    // stable pitch on both sides and enough formants to draw both stretches.
+    public static List<double> SizeBreaks(IReadOnlyList<TimedValue> pitch, IReadOnlyList<TimedValue> size)
+    {
+        List<double> result = [];
+        int j = 0;
+        for (int i = 12; i + 11 < pitch.Count; i++)
+        {
+            double left = pitch[i - 1].Value, right = pitch[i].Value;
+            if (Math.Max(left, right) < 1.5 * Math.Min(left, right) || pitch[i].T - pitch[i - 1].T > .8) continue;
+            if (pitch[i - 1].T - pitch[i - 12].T > .24 || pitch[i + 11].T - pitch[i].T > .24) continue;
+            int stable = 0;
+            for (int k = 0; k < 12; k++)
+                if (Math.Abs(pitch[i - 1 - k].Value / left - 1) < .15 &&
+                    Math.Abs(pitch[i + k].Value / right - 1) < .15) stable++;
+            if (stable < 10) continue;
+            double split = (pitch[i].T + pitch[i - 1].T) * .5;
+            if (result.Count > 0 && split - result[^1] < .6) continue;
+            while (j < size.Count && size[j].T < split) j++;
+            if (j >= 6 && j + 5 < size.Count && size[j + 5].T - split < .5 && split - size[j - 6].T < .5)
+                result.Add(split);
+        }
+        return result;
     }
 
     /// <summary>Whether the gap from <paramref name="end"/> to <paramref name="start"/> is drawn as a straight line.</summary>

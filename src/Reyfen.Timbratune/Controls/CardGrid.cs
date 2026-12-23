@@ -12,17 +12,20 @@ public sealed class CardGrid : Panel
 {
     public static readonly StyledProperty<double> MinItemWidthProperty =
         AvaloniaProperty.Register<CardGrid, double>(nameof(MinItemWidth), 280);
+    public static readonly StyledProperty<int> MaxColumnsProperty =
+        AvaloniaProperty.Register<CardGrid, int>(nameof(MaxColumns), int.MaxValue, validate: value => value > 0);
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<CardGrid, double>(nameof(Spacing), 12);
 
-    static CardGrid() => AffectsMeasure<CardGrid>(MinItemWidthProperty, SpacingProperty);
+    static CardGrid() => AffectsMeasure<CardGrid>(MinItemWidthProperty, MaxColumnsProperty, SpacingProperty);
 
     public double MinItemWidth { get => GetValue(MinItemWidthProperty); set => SetValue(MinItemWidthProperty, value); }
+    public int MaxColumns { get => GetValue(MaxColumnsProperty); set => SetValue(MaxColumnsProperty, value); }
     public double Spacing { get => GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
 
     private (int Columns, double ItemWidth) Layout(double width)
     {
-        var count = Children.Count(c => c.IsVisible);
+        var count = Math.Min(MaxColumns, Children.Count(c => c.IsVisible));
         if (double.IsInfinity(width)) width = Math.Max(1, count) * (MinItemWidth + Spacing) - Spacing;
         var columns = Math.Max(1, (int)((width + Spacing) / (MinItemWidth + Spacing)));
         columns = Math.Min(columns, Math.Max(1, count));

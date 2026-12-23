@@ -2,26 +2,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
              x:Class="Reyfen.Timbratune.Features.TakeLibrary.TakeSwitcherView"
-             x:DataType="tl:TakeLibraryViewModel"
-             IsVisible="{Binding ShowsTop}">
-  <!-- Above the take: a load error, and the switcher's chips (with more than one take). -->
-  <StackPanel Spacing="28">
+             x:DataType="tl:TakeLibraryViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.pick">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinWidth" Value="48" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="8">
     <TextBlock Foreground="{DynamicResource DangerBrush}" Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" />
-    <WrapPanel IsVisible="{Binding ShowSwitcher}">
-      <TextBlock Classes="cap" VerticalAlignment="Center" Margin="0,0,8,6" Text="viewing:" />
-      <ItemsControl ItemsSource="{Binding Items}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="tl:TakeCardViewModel">
-            <!-- TextBlock content: a plain string would turn "_" into an access key -->
-            <Button Classes="pick" Classes.active="{Binding IsActive}" Command="{Binding SelectCommand}">
-              <TextBlock Text="{Binding PickerText}" Foreground="{Binding $parent[Button].Foreground}" />
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+    <WrapPanel x:Name="Strip" IsVisible="{Binding ShowSwitcher}" ItemSpacing="8" LineSpacing="8">
+      <Border x:Name="Viewing" Height="40">
+        <TextBlock Classes="cap" VerticalAlignment="Center" Text="viewing:" />
+      </Border>
+      <Button x:Name="More" Classes="pick" Width="48" FontWeight="Bold" Padding="4,0"
+              Content="…" IsVisible="False" Click="Toggle" />
     </WrapPanel>
   </StackPanel>
 </UserControl>

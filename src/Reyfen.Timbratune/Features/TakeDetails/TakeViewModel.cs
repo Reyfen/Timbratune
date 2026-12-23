@@ -17,7 +17,7 @@ namespace Reyfen.Timbratune.Features.TakeDetails;
 /// While recording, one instance follows the take: <see cref="Update"/> changes its
 /// values in place, so the view keeps its controls and only re-lays out the texts that
 /// changed (rebuilding the whole tree each refresh took ~120 ms on a Pixel 4a).
-/// The stat cards and trend charts are the registry's metrics that have one, in registry order.
+/// Cards and trend charts share the same presentation order as the recording screen.
 /// </summary>
 public sealed partial class TakeViewModel : ObservableObject
 {
@@ -30,21 +30,56 @@ public sealed partial class TakeViewModel : ObservableObject
     {
         _isLatest = isLatest;
         IsLive = liveElapsed is not null;
+        if (!IsLive && detail?.WeightWindows is { } trace && r.Weight?.Score is { } final)
+        {
+            WeightLine = trace.T.Zip(trace.Values, (t, v) => new TimedValue(t, v ?? double.NaN)).ToArray();
+            FinalWeight = final;
+            WeightDuration = detail.DurationS;
+            WeightRange = detail.Speech?.Ranges.GetValueOrDefault("perceived_weight");
+            WeightLegend = WeightRange is { Count: >= 4 }
+                ? "Dashed lines show P25, P50 and P75 of the readings"
+                : $"Live readings · saved score {final:0.00} dB";
+        }
         CompareHint = AppInfo.CompareHint(flags.ReferenceVoices);
         var hint = CompareHint;
-        _trends = registry.Metrics.Where(m => m.Info.Trend is not null && m.Info.Columns.HasFlag(MetricColumns.Trend)).ToList();
+        if (!IsLive && detail?.Speech?.Ranges.Count > 0)
+            CompareHint = detail.Speech!.Ranges.TryGetValue("pitch", out var voiced) && voiced.Count < 60
+                ? "Very little voiced speech. Treat these readings as a preview."
+                : "P50 is the median. The outline spans the middle 50% of readings.";
+        bool Visible(RegisteredMetric m) => m.Info.Name switch
+        {
+            "weight" => r.Weight?.Estimator == null,
+            "perceived_weight" => r.Weight?.Estimator != null,
+            _ => true
+        };
+        var presented = registry.Metrics.Where(Visible).OrderBy(m => MetricOrder.Priority(m.Info.Name)).ToList();
+        _trends = presented.Where(m => m.Info.Trend is not null && m.Info.Columns.HasFlag(MetricColumns.Trend)).ToList();
         // Live cards don't open the reference modal.
-        StatCards = registry.Metrics.Where(m => m.Info.Card is not null)
+        StatCards = presented.Where(m => m.Info.Card is not null)
             .Select(m => new StatCardViewModel(m.Info, !IsLive && m.Info.Compare is not null ? m.Id : null, openMetric, hint))
             .ToList();
-        F2 = Gauge(ResonanceModule.F2, "F2", "main brightness cue");
+        int mainStats = presented.Count(m => m.Info.Card is not null &&
+            MetricOrder.Priority(m.Info.Name) <= MetricOrder.Pitch + 1);
+        PrimaryStats = StatCards.Take(mainStats).ToArray();
+        OtherStats = StatCards.Skip(mainStats).ToArray();
+        Size = Gauge(ResonanceModule.Size, "Perceived size", "main resonance cue", "← smaller", "larger →");
+        F2 = Gauge(ResonanceModule.F2, "F2", "brightness cue · depends on the words");
         F3 = Gauge(ResonanceModule.F3, "F3", "supports brightness");
         Positions = [new PositionBar("phrase starts"), new PositionBar("mid-phrase"), new PositionBar("phrase endings")];
         Update(r, detail, liveElapsed);
 
-        GaugeViewModel Gauge(MetricInfo metric, string name, string description) =>
-            new(name, description, metric, registry.Id(metric), openMetric, hint, !IsLive);
+        GaugeViewModel Gauge(MetricInfo metric, string name, string description,
+            string low = "← deeper / larger tract", string high = "brighter / smaller tract →") =>
+            new(name, description, metric, registry.Id(metric), openMetric, hint, !IsLive) { LowCaption = low, HighCaption = high };
     }
+
+    public IReadOnlyList<TimedValue> WeightLine { get; } = [];
+    public IReadOnlyList<Zone> WeightZones => Zones.PerceivedWeight;
+    public Quartiles? WeightRange { get; }
+    public double? FinalWeight { get; }
+    public double WeightDuration { get; }
+    public string WeightLegend { get; } = "";
+    public bool ShowWeightLine => WeightLine.Count > 0;
 
     /// <summary>Shows another state of the take (while recording: the take so far).</summary>
     public void Update(Recording r, RecordingDetail? detail, double? liveElapsed = null)
@@ -54,19 +89,23 @@ public sealed partial class TakeViewModel : ObservableObject
             : _isLatest ? "Latest take" : $"Take #{r.Id}";
         When = liveElapsed is null ? WhenText(r) : "";
 
-        foreach (var card in StatCards) card.Update(r);
+        var speech = IsLive ? null : detail?.Speech;
+        foreach (var card in StatCards) card.Update(r, speech);
 
         // ---- Resonance (ResonanceCard.tsx) ----
-        F2.Update(r);
-        F3.Update(r);
-        var score = new[] { F2.Zone, F3.Zone }.Sum(z => z?.Name == "bright" ? 1 : z?.Name == "deeper" ? -1 : 0);
-        ResonanceSummary = score >= 1
-            ? "✨ Your resonance **leans bright & light** — this is the cue that makes a voice read feminine beyond pitch. Lovely!"
-            : score <= -1
-                ? "✨ Your resonance **leans deeper** right now — totally workable! This is usually the biggest lever after pitch."
-                : "💫 Your resonance sits in a **neutral** zone — nudging brightness up will help it read lighter.";
+        Size.Update(r, speech);
+        F2.Update(r, speech);
+        F3.Update(r, speech);
+        ResonanceSummary = Size.Zone?.Name switch
+        {
+            "smaller" => "Your resonance sounds **smaller** on these vowels.",
+            "larger" => "Your resonance sounds **larger** on these vowels.",
+            null => "Size needs a clear stretch of steady vowels.",
+            _ => "Your resonance falls in the **middle** range."
+        };
         F1Line = $"ℹ️ **F1 = {Fmt(r.Formants.F1Hz)} Hz.** This one mostly reflects which _vowel_ you're on " +
                  "(mouth openness), so it's not a reliable gender cue by itself — shown for completeness." +
+                 $"\n\n{Capitalized(ResonanceModule.CeilingNote(r))}." +
                  (r.Formants.UsablePct is < ResonanceModule.UnreliableFormantsBelowPct
                      ? $"\n\n⚠️ **Formants are shaky in this take:** only {Fmt(r.Formants.UsablePct)}% of the loud, voiced moments " +
                        "gave a usable reading. Background noise, hiss or a very close mic can cause this — try a quieter room " +
@@ -120,8 +159,14 @@ public sealed partial class TakeViewModel : ObservableObject
             var (id, info) = (_trends[i].Id, _trends[i].Info);
             var trend = info.Trend!;
             var unit = info.Unit == "%" ? "%" : " " + info.Unit;
+            var local = Detail?.Speech?.MediansBySlice.GetValueOrDefault(info.Name);
             IReadOnlyList<TrendPoint> points = slices
-                .Select(s => new TrendPoint($"{s.T:0}", s[id], $"{s.T:0} s ({s.Start:0.0}–{s.End:0.0} s): {Fmt(s[id], unit)}"))
+                .Select((s, j) =>
+                {
+                    var raw = local?.Count == slices.Count ? local[j] : s[id];
+                    double? value = raw is { } v ? Math.Round(v, 2) : null;
+                    return new TrendPoint($"{s.T:0}", value, $"{s.T:0} s ({s.Start:0.0}–{s.End:0.0} s): {Fmt(value, unit)}");
+                })
                 .ToList();
             var caption = (trend.FloorCaption?.Invoke(floor) ?? trend.Caption) + (version < trend.MeasuredSinceVersion ? " · measuring…" : "");
             var bands = trend.Band is not null ? null : trend.FloorBands?.Invoke(floor) ?? info.Zones;
@@ -129,8 +174,15 @@ public sealed partial class TakeViewModel : ObservableObject
             else if (trend.Band is { } band)
                 charts.Add(new TrendViewModel(info.Title, caption, points, trend.ColorKey, bandFrom: band.From, bandTo: band.To, bandColorKey: band.ColorKey));
             else charts.Add(new TrendViewModel(info.Title, caption, points, trend.ColorKey, bands: bands));
+            if (charts != null) charts[^1].Range = Detail?.Speech?.Ranges.GetValueOrDefault(info.Name);
         }
-        if (charts is not null) PhraseTrends = charts;
+        if (charts is not null)
+        {
+            PhraseTrends = charts;
+            int count = _trends.TakeWhile(m => MetricOrder.Priority(m.Info.Name) <= MetricOrder.Pitch + 1).Count();
+            PrimaryTrends = charts.Take(count).ToArray();
+            OtherTrends = charts.Skip(count).ToArray();
+        }
     }
 
     [ObservableProperty] private Recording _recording = null!;
@@ -139,7 +191,7 @@ public sealed partial class TakeViewModel : ObservableObject
     /// <summary>What tapping a metric card offers (depends on whether reference voices are built in).</summary>
     public string CompareHint { get; }
     /// <summary>The register section's contour; live, it's shown above the cards with zone bands instead.</summary>
-    public bool ShowContour => !IsLive;
+    public bool ShowSavedPitch => !IsLive && HasRegister;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasWhen))] private string _title = "";
 
     /// <summary>When the take was recorded, in the device's date and time format (empty while live).</summary>
@@ -147,6 +199,8 @@ public sealed partial class TakeViewModel : ObservableObject
     public bool HasWhen => When.Length > 0;
 
     /// <summary>"08-Oct-26 · 14:03": the take's date and time in the device's formats, or just its date for takes without a time.</summary>
+    private static string Capitalized(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
     public static string WhenText(Recording r)
     {
         var culture = System.Globalization.CultureInfo.CurrentCulture;
@@ -159,7 +213,10 @@ public sealed partial class TakeViewModel : ObservableObject
         return r.Date;
     }
     public IReadOnlyList<StatCardViewModel> StatCards { get; }
+    public IReadOnlyList<StatCardViewModel> PrimaryStats { get; }
+    public IReadOnlyList<StatCardViewModel> OtherStats { get; }
 
+    public GaugeViewModel Size { get; }
     public GaugeViewModel F2 { get; }
     public GaugeViewModel F3 { get; }
     [ObservableProperty] private string _resonanceSummary = "";
@@ -168,6 +225,7 @@ public sealed partial class TakeViewModel : ObservableObject
     [ObservableProperty] private RecordingDetail? _detail;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoRegister))]
+    [NotifyPropertyChangedFor(nameof(ShowSavedPitch))]
     private bool _hasRegister;
     public bool NoRegister => !HasRegister;
     [ObservableProperty] private string _registerIntro = "";
@@ -186,12 +244,14 @@ public sealed partial class TakeViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowPhraseTrends), nameof(PhraseTrendsHint))]
     private int _trendPointCount;
     [ObservableProperty] private IReadOnlyList<TrendViewModel> _phraseTrends = [];
+    [ObservableProperty] private IReadOnlyList<TrendViewModel> _primaryTrends = [];
+    [ObservableProperty] private IReadOnlyList<TrendViewModel> _otherTrends = [];
     public bool ShowPhraseTrends => TrendPointCount >= 2;
     public string PhraseTrendsHint => TrendPointCount switch
     {
         0 => "this take is too short for trends yet ✨",
         1 => "this take is too short for trends — they need at least two points ✨",
-        _ => $"a point every {TrendStep:0} s · each covers the {TrendStep:0} s around it · hover a dot for its time range",
+        _ => $"One point every {TrendStep:0} s · dashed lines mark P25, P50 and P75",
     };
 }
 
@@ -201,6 +261,7 @@ public sealed partial class TrendViewModel(
     : ObservableObject
 {
     public string Title { get; } = title;
+    public Quartiles? Range { get; set; }
     [ObservableProperty] private string _caption = caption;
     [ObservableProperty] private IReadOnlyList<TrendPoint> _points = points;
     public string LineColorKey { get; } = lineColorKey;
@@ -226,7 +287,7 @@ public sealed partial class StatCardViewModel(
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ValueText), nameof(Zone))]
     private double? _value;
-    public string ValueText => Fmt(Value);
+    public string ValueText => Value is { } v ? Fmt(Math.Round(v, 2)) : "—";
     public string Unit { get; } = metric.Unit;
     public IReadOnlyList<Zone>? Zones { get; } = metric.Zones;
     public bool HasZones => Zones is not null;
@@ -237,10 +298,30 @@ public sealed partial class StatCardViewModel(
     public bool IsClickable => compareId is not null;
     public string? ToolTip => IsClickable ? compareHint : null;
 
-    public void Update(Recording take)
+    [ObservableProperty] private Quartiles? _range;
+
+    public void Update(Recording take, SpeechSummary? speech = null)
     {
-        Value = metric.Take?.Invoke(take);
+        Range = speech?.Ranges.GetValueOrDefault(metric.Name);
+        Value = Range?.P50 ?? metric.Take?.Invoke(take);
         Sub = metric.Card?.Sub(take) ?? "";
+        if (speech == null) return;
+        if (metric.Name == "pitch_sd")
+        {
+            Value = Range?.P50;
+            Sub = speech.Rising + speech.Falling + speech.Level > 0
+                ? $"Endings · ↑ {speech.Rising} rising · ↓ {speech.Falling} falling · {speech.Level} level"
+                : Range == null ? "More voiced speech needed" : "Local pitch movement · 1.2 s windows";
+        }
+        else if (metric.Name == "loudness")
+        {
+            Value = Range?.P50;
+            Sub = Range == null ? "No voiced speech" : "During voiced speech only";
+        }
+        else if (metric.Name == "size" && Range != null && take.Formants.VtlCm is double estimate)
+            Sub = $"Whole-take estimate {estimate:0.00} cm";
+        else if (metric.Name == "perceived_weight" && Range != null && take.Weight?.Status != "windows")
+            Sub = $"Window median · saved score {take.Weight?.Score:0.00} dB";
     }
 
     public void Open()
@@ -260,13 +341,22 @@ public sealed partial class GaugeViewModel(
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ValueText), nameof(Zone))]
     private double? _value;
-    public string ValueText => Fmt(Value, " Hz");
+    public string ValueText => Value is { } v ? Fmt(Math.Round(v, 2), " " + metric.Unit) : "—";
+    /// <summary>The captions under the bar's low and high ends.</summary>
+    public string LowCaption { get; init; } = "← deeper / larger tract";
+    public string HighCaption { get; init; } = "brighter / smaller tract →";
     public IReadOnlyList<Zone> Zones { get; } = metric.Zones ?? [];
     public Zone? Zone => Zones.Count == 0 ? null : ZoneOf(Zones, Value);
     public double Lo { get; } = metric.Lo;
     public double Hi { get; } = metric.Hi;
 
-    public void Update(Recording take) => Value = metric.Take?.Invoke(take);
+    [ObservableProperty] private Quartiles? _range;
+
+    public void Update(Recording take, SpeechSummary? speech = null)
+    {
+        Range = speech?.Ranges.GetValueOrDefault(metric.Name);
+        Value = Range?.P50 ?? metric.Take?.Invoke(take);
+    }
 
     public void Open()
     {

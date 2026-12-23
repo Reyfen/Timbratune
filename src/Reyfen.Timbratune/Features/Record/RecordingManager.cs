@@ -4,6 +4,7 @@ using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Diagnostics;
 using Reyfen.Timbratune.Core.Models;
+using Reyfen.Timbratune.Core.Platform;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Diagnostics;
 using Reyfen.Timbratune.Shared.Messaging;
@@ -20,15 +21,23 @@ namespace Reyfen.Timbratune.Features.Record;
 /// </summary>
 public sealed class RecordingManager : ILiveSession
 {
-    /// <summary>One update starts at most this often, on the analysis thread.</summary>
+    /// <summary>
+    /// One update starts at most this often, on the analysis thread. 200 ms saved no CPU on a
+    /// Pixel 4a (the analysis' work is per frame of audio, and the lines glide all the time
+    /// either way) and made the dots staler (HANDOFF §8u).
+    /// </summary>
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
 
     /// <summary>How often a full update (whole-take statistics, for the live take's cards) runs.</summary>
     private static readonly TimeSpan FullInterval = TimeSpan.FromSeconds(1);
 
     private readonly IAudioRecorder _recorder;
+
+    /// <summary>The recorder's microphone choice; null when it can't choose (the fake-mic replay).</summary>
+    public IInputDeviceSelection? InputDevices => _recorder as IInputDeviceSelection;
     private readonly IAnalysisEngine _engine;
     private readonly RecordingStore _store;
+    private readonly IDeviceInfo? _device;
     private readonly IAnalysisScheduler _scheduler;
     private readonly IPermissions _permissions;
     private readonly ITakeCatalog _catalog;
@@ -37,15 +46,21 @@ public sealed class RecordingManager : ILiveSession
     private readonly IAnalytics _analytics;
     private readonly ICrashReporter _crashes;
     private readonly IAppLog _log;
-    private LiveAnalyzer? _live;
+    private ILiveAnalysis? _live;
     private Task _loop = Task.CompletedTask;
     private CancellationTokenSource? _loopStop;
     private int? _savedId;
+    private string? _capture;
+    public bool CanRecover => _store.PendingCapture() != null;
+    // Leave room to finalize an ordinary RIFF header before the 4 GiB limit.
+    public bool NeedsStop => _recorder.CaptureFailure != null ||
+        _live?.SampleCount >= int.MaxValue - 5L * _recorder.SampleRate;
 
     public RecordingManager(IAudioRecorder recorder, IAnalysisEngine engine, RecordingStore store, IAnalysisScheduler scheduler,
         IPermissions permissions, ITakeCatalog catalog, IActiveTakeService active, IMessenger messenger,
-        IAnalytics? analytics = null, ICrashReporter? crashes = null, IAppLog? log = null)
+        IAnalytics? analytics = null, ICrashReporter? crashes = null, IAppLog? log = null, IDeviceInfo? device = null)
     {
+        _device = device;
         _analytics = analytics ?? NullAnalytics.Instance;
         _crashes = crashes ?? NullCrashReporter.Instance;
         _log = log ?? NullAppLog.Instance;
@@ -77,9 +92,10 @@ public sealed class RecordingManager : ILiveSession
     public async Task<bool> StartAsync()
     {
         if (!await _permissions.RequestMicrophoneAsync()) return false;
-        _live = new LiveAnalyzer(_recorder.SampleRate);
+        _live = _engine.StartLive(_recorder.SampleRate);
         _recorder.SamplesCaptured += OnSamplesCaptured;
-        _recorder.Start();
+        _capture = _store.BeginCapture();
+        _recorder.Start(_capture);
         _log.Log(AppLogLevel.Info, "recording", $"started at {_recorder.SampleRate} Hz");
         Latest = null;
         IsLive = IsRecording = true;
@@ -101,7 +117,7 @@ public sealed class RecordingManager : ILiveSession
     /// After a slow update the next one waits for the next tick, as with the UI timer this replaced.
     /// The whole-take statistics are only computed about once a second (the live take's cards).
     /// </summary>
-    private async Task RunLiveAsync(LiveAnalyzer live, CancellationToken stop)
+    private async Task RunLiveAsync(ILiveAnalysis live, CancellationToken stop)
     {
         var period = Stopwatch.Frequency * Tick.Ticks / TimeSpan.TicksPerSecond;
         var nextTick = Stopwatch.GetTimestamp() + period;
@@ -170,6 +186,12 @@ public sealed class RecordingManager : ILiveSession
         {
             wav = await _recorder.StopAsync(); // after this no more samples arrive
             _recorder.SamplesCaptured -= OnSamplesCaptured;
+            if (wav != _capture)
+            {
+                // Older adapters can return a finished temporary file.
+                File.Move(wav, _capture!);
+                wav = _capture!;
+            }
             await _loop; // an update still running finishes first
 
             // Trim the take so its pitch frames sit exactly on the live ones, then freeze the
@@ -177,12 +199,13 @@ public sealed class RecordingManager : ILiveSession
             if (_live is { } live)
             {
                 var recorded = (int)((new FileInfo(wav).Length - 44) / 2);
-                var length = live.AlignedLength(Math.Min(recorded, live.SampleCount));
+                // Never shorten the playable file to a stale analysis cursor.
+                var length = recorded == live.SampleCount ? live.AlignedLength(recorded) : recorded;
                 WavWriter.Truncate(wav, length);
                 var finalStart = Stopwatch.GetTimestamp();
                 await _scheduler.RunSavedAsync(() =>
                 {
-                    var snapshot = live.Update(final: true, length: length);
+                    var snapshot = live.Update(final: true, length: Math.Min(length, live.SampleCount));
                     Publish(snapshot);
                     return snapshot;
                 });
@@ -191,25 +214,15 @@ public sealed class RecordingManager : ILiveSession
             progress.Report(liveShare);
 
             var analyzeStart = Stopwatch.GetTimestamp();
-            var result = await _engine.AnalyzeAsync(wav, progress: new Progress(f => progress.Report(liveShare + analysisShare * f)));
+            using var recording = _live;
+            var savedEngine = _engine.WithRecording(recording);
+            // Capture and the final live update have both finished. Only the small
+            // score history is needed while decoding the WAV and rebuilding tracks.
+            _live = null;
+            _loop = Task.CompletedTask;
+            var result = await savedEngine.AnalyzeAsync(wav, progress: new Progress(f => progress.Report(liveShare + analysisShare * f)));
             progress.Report(liveShare + analysisShare);
-            var analysisMs = Stopwatch.GetElapsedTime(analyzeStart).TotalMilliseconds;
-            Perf.Report("stop.analyze", analysisMs);
-            var entry = result.Metrics;
-            entry.Label = string.IsNullOrWhiteSpace(label) ? "untitled take" : label.Trim();
-            entry.Note = "";
-            entry.Date = DateTime.Now.ToString("yyyy-MM-dd");
-            entry.RecordedAt = Recording.Timestamp(DateTime.Now);
-            entry.SourceFile = Path.GetFileName(wav);
-            var sourceWav = wav;
-            Recording saved;
-            using (Perf.Measure("stop.save")) saved = await Task.Run(() => _store.Add(entry, result.Detail, sourceWav, result.Series));
-            progress.Report(1);
-            _savedId = saved.Id;
-            var stopSeconds = Stopwatch.GetElapsedTime(stopStart).TotalSeconds;
-            _log.Log(AppLogLevel.Info, "recording", $"saved a {saved.DurationS ?? 0:0.0} s take: analysis {analysisMs:0} ms, Stop to saved {stopSeconds:0.00} s");
-            if (_analytics.IsEnabled) _analytics.TakeAnalyzed(new(TakeSource.Recorded, saved, stopSeconds));
-            return saved;
+            return await StoreAsync(wav, label, result, progress, stopStart, analyzeStart);
         }
         catch (Exception e)
         {
@@ -217,10 +230,40 @@ public sealed class RecordingManager : ILiveSession
             if (_crashes.IsEnabled) _crashes.Report(e, "recording.stop");
             throw;
         }
-        finally
-        {
-            if (wav is not null) try { File.Delete(wav); } catch (IOException) { }
-        }
+    }
+
+    public async Task<Recording> RecoverAsync(string label, IProgress<double> progress)
+    {
+        if (IsLive) throw new InvalidOperationException("Stop recording before recovery.");
+        var wav = _store.PendingCapture() ?? throw new FileNotFoundException("No unfinished take found.");
+        var start = Stopwatch.GetTimestamp();
+        progress.Report(0);
+        await Task.Run(() => _store.RepairCapture(wav));
+        var result = await _engine.AnalyzeAsync(wav, progress: progress);
+        return await StoreAsync(wav, wav == _capture ? label : "recovered take", result, progress, start, start);
+    }
+
+    private async Task<Recording> StoreAsync(string wav, string label, AnalysisResult result,
+        IProgress<double> progress, long stopStart, long analysisStart)
+    {
+        var analysisMs = Stopwatch.GetElapsedTime(analysisStart).TotalMilliseconds;
+        var entry = result.Metrics;
+        entry.Label = string.IsNullOrWhiteSpace(label) ? "untitled take" : label.Trim();
+        entry.Note = "";
+        var recorded = File.GetCreationTime(wav);
+        entry.Date = recorded.ToString("yyyy-MM-dd");
+        entry.RecordedAt = Recording.Timestamp(recorded);
+        entry.SourceFile = Path.GetFileName(wav);
+        entry.RecordedOn = _device?.Describe();
+        Recording saved;
+        using (Perf.Measure("stop.save"))
+            saved = await Task.Run(() => _store.CommitCapture(wav, entry, result.Detail, result.Series));
+        progress.Report(1);
+        _savedId = saved.Id;
+        var stopSeconds = Stopwatch.GetElapsedTime(stopStart).TotalSeconds;
+        _log.Log(AppLogLevel.Info, "recording", $"saved a {saved.DurationS ?? 0:0.0} s take: analysis {analysisMs:0} ms, Stop to saved {stopSeconds:0.00} s");
+        if (_analytics.IsEnabled) _analytics.TakeAnalyzed(new(TakeSource.Recorded, saved, stopSeconds));
+        return saved;
     }
 
     /// <summary>After a saved take: shows it, announces it, and ends the live views (UI thread).</summary>
@@ -245,6 +288,7 @@ public sealed class RecordingManager : ILiveSession
 
     private void End()
     {
+        _live?.Dispose();
         _live = null;
         Latest = null;
         if (!IsLive) return;

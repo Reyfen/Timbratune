@@ -1,3 +1,4 @@
+using Reyfen.Timbratune.Acoustics;
 using Reyfen.Timbratune.Acoustics.Streaming;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
 using Reyfen.Timbratune.Core.Analysis.Tracks;
@@ -37,6 +38,10 @@ public sealed record LiveSnapshot(double Elapsed, AnalysisResult? Result, LiveSe
     /// after a full update, or just this after a quick one (<see cref="Result"/> null then).
     /// </summary>
     public RecordingDetail? Contour { get; init; }
+    public double? WindowPitchHz { get; init; }
+    public double SegmentStart { get; init; }
+    public double PeakDbfs { get; init; } = -60;
+    public bool WeightUnavailable { get; init; }
 }
 
 /// <summary>

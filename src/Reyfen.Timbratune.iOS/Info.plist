@@ -5,8 +5,6 @@
 	<!-- Bundle id, versions and display name come from the project file (ApplicationId, ApplicationVersion, ApplicationDisplayVersion, ApplicationTitle). -->
 	<key>CFBundleDisplayName</key>
 	<string>Timbratune</string>
-	<key>MinimumOSVersion</key>
-	<string>15.0</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

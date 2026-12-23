@@ -1,4 +1,5 @@
 using System.Text;
+using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Json;
 using Reyfen.Timbratune.Core.Models;
 
@@ -11,9 +12,16 @@ namespace Reyfen.Timbratune.Core.Storage;
 /// The older layout (recordings.json + audio/ + analysis/) is converted on first use.
 /// All writes are serialized through one lock; files are written then renamed.
 /// </summary>
-public sealed class RecordingStore
+public sealed partial class RecordingStore
 {
     public const string AudioName = "take.wav", TakeJson = "take.json", DetailJson = "detail.json", SeriesJson = "series.json";
+
+    /// <summary>
+    /// A take analysed by an older version keeps its numbers; analysed again with today's engine, the
+    /// new numbers are kept beside them in these files (RESONANCE-PLAN F7), never over them.
+    /// </summary>
+    public const string ReanalysedTakeJson = "take.reanalysed.json", ReanalysedDetailJson = "detail.reanalysed.json",
+        ReanalysedSeriesJson = "series.reanalysed.json";
 
     /// <summary>The folder of the data folder that holds the takes; <see cref="Recording.Audio"/> paths start with it.</summary>
     public const string TakesFolder = "takes";
@@ -104,6 +112,7 @@ public sealed class RecordingStore
         entry.RecordedAt = export.Take.RecordedAt;
         entry.DurationS = export.Take.DurationS ?? entry.DurationS;
         entry.SourceFile = export.Take.SourceFile ?? "";
+        entry.RecordedOn = export.Take.RecordedOn;
         lock (_gate)
         {
             entry.Id = NextIdUnlocked();
@@ -144,6 +153,56 @@ public sealed class RecordingStore
             WriteText(take, DetailJson, TimbratuneJson.WriteDetail(detail));
             // take.json carries the analysis settings that come from the detail (e.g. the trend step).
             WriteTakeJsonUnlocked(take, recording, detail);
+        }
+    }
+
+    /// <summary>
+    /// Keeps <paramref name="reanalysed"/> (the take's audio analysed again, e.g. with a newer formant method)
+    /// beside the take's own files, replacing an earlier re-analysis; take.json, detail.json and series.json
+    /// are not touched. Its metrics carry the take's id, label, note and dates.
+    /// </summary>
+    public void SaveReanalysis(Recording recording, AnalysisResult reanalysed)
+    {
+        var metrics = reanalysed.Metrics;
+        (metrics.Id, metrics.Label, metrics.Note, metrics.Date, metrics.RecordedAt, metrics.SourceFile) =
+            (recording.Id, recording.Label, recording.Note, recording.Date, recording.RecordedAt, recording.SourceFile);
+        lock (_gate)
+        {
+            var take = TakeOf(recording);
+            if (reanalysed.Series is { } series)
+                _storage.Write(take, ReanalysedSeriesJson, stream => TimbratuneJson.WriteSeries(stream, series));
+            WriteText(take, ReanalysedDetailJson, TimbratuneJson.WriteDetail(reanalysed.Detail));
+            // Written last: its presence says the re-analysis is complete.
+            WriteText(take, ReanalysedTakeJson, TimbratuneJson.WriteRecordings([metrics]));
+        }
+    }
+
+    /// <summary>Whether the take has a complete re-analysis beside its own numbers.</summary>
+    public bool HasReanalysis(Recording recording) => SeriesTakeOf(recording) is { } take && _storage.Exists(take, ReanalysedTakeJson);
+
+    /// <summary>The take's re-analysis (<see cref="SaveReanalysis"/>); null if there is none or it can't be read.</summary>
+    public AnalysisResult? LoadReanalysis(Recording recording)
+    {
+        if (SeriesTakeOf(recording) is not { } take || !_storage.Exists(take, ReanalysedTakeJson)) return null;
+        try
+        {
+            string Text(string file)
+            {
+                using var reader = new StreamReader(_storage.OpenRead(take, file));
+                return reader.ReadToEnd();
+            }
+            if (TimbratuneJson.ReadRecordings(Text(ReanalysedTakeJson)) is not [var metrics]) return null;
+            var detail = _storage.Exists(take, ReanalysedDetailJson) ? TimbratuneJson.ReadDetail(Text(ReanalysedDetailJson)) : null;
+            if (detail is null) return null;
+            TakeSeries? series = null;
+            if (_storage.Exists(take, ReanalysedSeriesJson))
+                using (var stream = _storage.OpenRead(take, ReanalysedSeriesJson))
+                    series = TimbratuneJson.ReadSeries(stream);
+            return new AnalysisResult(metrics, detail, series);
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 
@@ -294,7 +353,20 @@ public sealed class RecordingStore
         r.RecordedAt = export.Take.RecordedAt ?? AudioTime(take, r.Date);
         r.DurationS = export.Take.DurationS ?? r.DurationS;
         r.SourceFile = export.Take.SourceFile ?? "";
+        r.RecordedOn = export.Take.RecordedOn;
         SetPaths(r, take);
+        if (export.HasSpeechSummary)
+        {
+            r.Pitch.HasLocalMovementAnalysis = true;
+            r.Pitch.LocalMovementHz = export.LocalMovement?.P50;
+        }
+        else if (export.AppVersion is "0.4.0.29" or "0.4.0.30" &&
+                 _storage.Exists(take, DetailJson) &&
+                 TryRead(() => TimbratuneJson.ReadDetail(ReadText(take, DetailJson)))?.Speech is { } speech)
+        {
+            r.Pitch.HasLocalMovementAnalysis = true;
+            r.Pitch.LocalMovementHz = speech.Ranges.GetValueOrDefault("pitch_sd")?.P50;
+        }
         return r;
     }
 

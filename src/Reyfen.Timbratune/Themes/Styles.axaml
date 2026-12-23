@@ -1,5 +1,24 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Reyfen.Timbratune.Controls">
+  <!-- One set of plot dimensions for live readings, saved trends and saved detail. -->
+  <Style Selector="c|GraphSection c|CardGrid.graphs">
+    <Setter Property="MinItemWidth" Value="340" />
+    <Setter Property="MaxColumns" Value="3" />
+  </Style>
+  <Style Selector="c|GraphSection:not(.compact) c|CardGrid.graphs.primary">
+    <Setter Property="MaxColumns" Value="2" />
+  </Style>
+  <Style Selector="c|GraphSection :is(Control).plot">
+    <Setter Property="Height" Value="144" />
+  </Style>
+  <Style Selector="c|GraphSection:not(.compact) :is(Control).plot.primary">
+    <Setter Property="Height" Value="240" />
+  </Style>
+  <Style Selector="c|GraphSection.compact :is(Control).plot.secondary">
+    <Setter Property="Height" Value="90" />
+  </Style>
+
   <!-- Visual language of dashboard-react/src/index.css: soft cards (22 px
        radius), pastel accents, lower-case friendly copy. -->
 
@@ -151,14 +170,14 @@
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
   </Style>
   <Style Selector="Button.live">
-    <Setter Property="Background" Value="{DynamicResource LiveBrush}" />
+    <Setter Property="Background" Value="#C63640" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="CornerRadius" Value="999" />
     <Setter Property="Padding" Value="22,10" />
   </Style>
   <Style Selector="Button.live:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Background" Value="#B72F3B" />
     <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.ghost">
@@ -214,7 +233,10 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkStrongBrush}" />
   </Style>
-  <!-- the placeholder in italics: "untitled take" is what an unnamed take is called -->
+  <Style Selector="TextBox.label-input.take-name /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Opacity" Value="0.76" />
+  </Style>
   <Style Selector="TextBox.label-input /template/ TextBlock#PART_Placeholder">
     <Setter Property="FontStyle" Value="Italic" />
   </Style>

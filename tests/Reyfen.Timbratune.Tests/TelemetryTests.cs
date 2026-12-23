@@ -161,7 +161,7 @@ public sealed class TelemetryTests
         take.Intensity.MeanDb = 90; // above the last zone: counts as the last
         var zones = AnalyticsPayload.Zones(take, MetricRegistry.Default);
         Assert.Contains(("pitch", "fem"), zones);
-        Assert.Contains(("pitch_sd", "flat"), zones);
+        Assert.Contains(("pitch_sd", "varied"), zones);
         Assert.Contains(zones, z => z.Zone == "strong");
         Assert.DoesNotContain(zones, z => z.Metric == "pitch_range"); // no zones
         var names = MetricRegistry.Default.Metrics.Select(m => m.Info.Name).ToHashSet();

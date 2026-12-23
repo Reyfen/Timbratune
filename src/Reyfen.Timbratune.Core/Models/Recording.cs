@@ -22,6 +22,9 @@ public sealed class Recording
     public static string Timestamp(DateTime local) =>
         new DateTimeOffset(local).ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture);
     public string SourceFile { get; set; } = "";
+    /// <summary>The device it was recorded on; null for imported audio files and takes saved before it was kept.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DeviceDescription? RecordedOn { get; set; }
     /// <summary>Relative to the data root, e.g. "audio/001.wav". Null when no audio was kept.</summary>
     public string? Audio { get; set; }
     /// <summary>Relative to the data root, e.g. "analysis/1.json".</summary>
@@ -37,16 +40,35 @@ public sealed class Recording
 
 public sealed class Pitch
 {
+    /// <summary>Median voiced pitch from the 0.4.9 speech windows or whole-take pass. The original contour stays independent.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? VoicedMedianHz { get; set; }
+
     public double? MeanHz { get; set; }
     public double? MedianHz { get; set; }
     public double? MinHz { get; set; }
     public double? MaxHz { get; set; }
     public double? RangeHz { get; set; }
     public double? SdHz { get; set; }
+    /// <summary>Median 1.2 s movement. Null for older recordings and insufficient speech.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double? LocalMovementHz { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasLocalMovementAnalysis { get; set; }
 }
 
 public sealed class Formants
 {
+    /// <summary>
+    /// How the formants were measured: "path" (the ceiling followed the voice, v0.4.0 and later);
+    /// null for takes measured at the fixed 5500/5000 Hz of older versions (<see cref="PathMethod"/>).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Method { get; set; }
+
+    /// <summary>The value of <see cref="Method"/> for the ceiling path.</summary>
+    public const string PathMethod = "path";
+
     public double? F1Hz { get; set; }
     public double? F2Hz { get; set; }
     public double? F3Hz { get; set; }
@@ -57,6 +79,41 @@ public sealed class Formants
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? UsablePct { get; set; }
+
+    /// <summary>
+    /// The formant ceiling (Hz) of most of the take, when the ceiling followed the voice (v0.4.0 and
+    /// later); null for takes analysed with the fixed 5500/5000 Hz choice of older versions.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingHz { get; set; }
+
+    /// <summary>The lowest and highest ceilings (Hz) the take used, and how often it changed (with <see cref="CeilingHz"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingLowestHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CeilingHighestHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? CeilingSwitches { get; set; }
+
+    public const string SupportedSize = "vowel-supported-v2";
+    public const string VowelAdjustedSize = "vowel-adjusted-v1";
+
+    /// <summary>Absent on earlier takes, including the original F3/F4 size measurement.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? SizeMethod { get; set; }
+
+    /// <summary>
+    /// Effective spacing ΔF (Hz) after vowel correction and aggregation over vowel cores,
+    /// and the apparent vocal-tract length it implies, c / 2ΔF (cm): the perceived size of the resonance,
+    /// not the body's. Measured with the ceiling path only (null for older takes).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? DeltaFHz { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? VtlCm { get; set; }
 }
 
 public sealed class VoiceQuality
@@ -75,6 +132,14 @@ public sealed class Intensity
 
 public sealed class Weight
 {
+    /// <summary>Continuous perceived weight, 1 light through 7 heavy. Never derived from the dB field.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? Score { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Estimator { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Status { get; set; }
+
     /// <summary>Corrected H1*–A3* (Iseli–Alwan), dB. Lower = lighter.</summary>
     public double? H1a3cDb { get; set; }
     public double? H1a3Db { get; set; }

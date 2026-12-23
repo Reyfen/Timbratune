@@ -45,30 +45,68 @@ public sealed class SoundFlowAudio : IDisposable
 /// miniaudio's start/stop waits for the audio thread (on Android/AAudio it would otherwise
 /// deadlock with a callback waiting for the same lock, freezing the UI thread).
 /// </summary>
-internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
+internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder, IInputDeviceSelection
 {
+    public string? InputDeviceName { get; set; }
+
+    public string? ActiveInputDevice { get; private set; }
+
+    public IReadOnlyList<AudioInputDevice> InputDevices()
+    {
+        lock (_gate)
+        {
+            engine.UpdateAudioDevicesInfo();
+            var devices = new List<AudioInputDevice>();
+            foreach (var d in engine.CaptureDevices) devices.Add(new AudioInputDevice(d.Name, d.IsDefault));
+            return devices;
+        }
+    }
+
+    /// <summary>The chosen device if it is connected now, else null (the default). The caller holds <c>_gate</c>.</summary>
+    private DeviceInfo? ChosenDevice()
+    {
+        if (string.IsNullOrEmpty(InputDeviceName)) return null;
+        engine.UpdateAudioDevicesInfo();
+        foreach (var d in engine.CaptureDevices)
+            if (d.Name == InputDeviceName) return d;
+        return null;
+    }
+
+    private string? DefaultDeviceName()
+    {
+        foreach (var d in engine.CaptureDevices)
+            if (d.IsDefault) return d.Name;
+        return null;
+    }
+
     private readonly object _gate = new();
     private readonly object _write = new();
     private AudioCaptureDevice? _device;
     private WavWriter? _writer;
 
+    private volatile Exception? _captureFailure;
+    public Exception? CaptureFailure => _captureFailure;
     public bool IsRecording => _device is not null;
 
     public int SampleRate => SoundFlowAudio.SampleRate;
 
     public event SamplesCapturedHandler? SamplesCaptured;
 
-    public void Start()
+    public void Start() => Start(Path.Combine(Path.GetTempPath(), $"timbratune-take-{Guid.NewGuid():N}.wav"));
+
+    public void Start(string path)
     {
         lock (_gate)
         {
             if (_device is not null) return;
-            var path = Path.Combine(Path.GetTempPath(), $"timbratune-take-{Guid.NewGuid():N}.wav");
+            _captureFailure = null;
             var writer = new WavWriter(path, SoundFlowAudio.SampleRate, channels: 1);
             lock (_write) _writer = writer;
             try
             {
-                _device = engine.InitializeCaptureDevice(null, SoundFlowAudio.Format(1));
+                var chosen = ChosenDevice();
+                _device = engine.InitializeCaptureDevice(chosen, SoundFlowAudio.Format(1));
+                ActiveInputDevice = chosen?.Name ?? DefaultDeviceName();
                 _device.OnAudioProcessed += OnSamples;
                 _device.Start();
             }
@@ -86,6 +124,7 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
         {
             var path = _writer?.Path ?? throw new InvalidOperationException("Not recording.");
             Cleanup(deleteFile: false);
+            if (_captureFailure != null) throw new IOException("Recording interrupted. Check free space and recover the audio.", _captureFailure);
             return Task.FromResult(path);
         }
     }
@@ -95,16 +134,32 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
         lock (_gate) Cleanup(deleteFile: true);
     }
 
-    public void Dispose() => Cancel();
+    public void Dispose()
+    {
+        // Shutdown can interrupt recording. Preserve an unfinished file for recovery.
+        lock (_gate) Cleanup(deleteFile: false);
+    }
 
     // Audio thread.
     private void OnSamples(Span<float> samples, Capability capability)
     {
+        // Limited to full scale here, as the WAV can't hold more, so listeners (the live analysis)
+        // see exactly the saved samples (iOS's measurement mode delivers more than full scale).
+        foreach (ref var s in samples)
+            s = Math.Clamp(s, -1f, 1f);
         lock (_write)
         {
-            if (_writer is null) return;
-            _writer.Write(samples);
-            SamplesCaptured?.Invoke(samples);
+            if (_writer is null || _captureFailure != null) return;
+            try
+            {
+                _writer.Write(samples);
+                SamplesCaptured?.Invoke(samples);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A native audio callback must not let a disk error escape.
+                _captureFailure = ex;
+            }
         }
     }
 

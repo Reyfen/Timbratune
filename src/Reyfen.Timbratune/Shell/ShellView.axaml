@@ -16,12 +16,12 @@
     <KeyBinding Gesture="Escape" Command="{Binding CloseOverlayCommand}" />
   </UserControl.KeyBindings>
 
-  <Grid>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <Grid x:Name="SafeContent">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScroll">
       <StackPanel MaxWidth="1140" Margin="24,20,24,40" Spacing="28">
 
         <!-- ========== hero ========== -->
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsLive}">
           <StackPanel Spacing="4">
             <TextBlock Classes="h1" Text="Timbratune" />
             <TextBlock Classes="cap" FontSize="14" Text="finding the sound that feels like you 💗✨" />
@@ -34,7 +34,15 @@
         <rc:RecordPanelView DataContext="{Binding Record}" />
 
         <!-- ========== load error, take switcher ========== -->
-        <tl:TakeSwitcherView DataContext="{Binding Library}" />
+        <Panel>
+          <Panel.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="!IsLive" />
+              <Binding Path="Library.ShowsTop" />
+            </MultiBinding>
+          </Panel.IsVisible>
+          <tl:TakeSwitcherView DataContext="{Binding Library}" />
+        </Panel>
 
         <!-- ========== the take in focus (hidden while a live take is shown) ========== -->
         <Panel IsVisible="{Binding !IsLive}">
