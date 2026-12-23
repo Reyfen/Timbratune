@@ -28,12 +28,12 @@ public sealed class ManagedDecoderProvider : IAudioDecoderProvider
             Task.Run(() =>
             {
                 using var opened = source.Open();
-                using var stream = opened.CanSeek ? opened : Buffered(opened);
+                using var stream = opened.CanSeek ? opened : Buffered(opened, cancellationToken);
                 Span<byte> magic = stackalloc byte[4];
                 stream.ReadExactly(magic);
                 stream.Position = 0;
                 if (magic.SequenceEqual("FORM"u8)) AiffDecoder.Decode(stream, sink, progress, cancellationToken);
-                else Write(WavDecoder.Decode(stream), sink, cancellationToken);
+                else Write(WavDecoder.Open(stream), sink, cancellationToken);
                 progress?.Report(1);
             }, cancellationToken);
 
@@ -41,28 +41,40 @@ public sealed class ManagedDecoderProvider : IAudioDecoderProvider
         {
         }
 
-        private static MemoryStream Buffered(Stream stream)
+        private static FileStream Buffered(Stream stream, CancellationToken token)
         {
-            var copy = new MemoryStream();
-            stream.CopyTo(copy);
-            copy.Position = 0;
-            return copy;
+            var copy = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+                FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536, FileOptions.DeleteOnClose);
+            try
+            {
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = stream.Read(buffer)) != 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                    copy.Write(buffer, 0, n);
+                }
+                copy.Position = 0;
+                return copy;
+            }
+            catch { copy.Dispose(); throw; }
         }
 
-        private static void Write(Sound sound, IPcmSink sink, CancellationToken cancellationToken)
+        private static void Write(WavDecoder.Source source, IPcmSink sink, CancellationToken cancellationToken)
         {
-            var channels = sound.ChannelCount;
-            sink.SetFormat((int)Math.Round(sound.SamplingFrequency), channels);
+            var channels = source.Channels;
+            sink.SetFormat(source.Rate, channels);
             const int block = 8192;
             var buffer = new float[block * channels];
-            for (var f = 0; f < sound.SampleCount; f += block)
+            for (long f = 0; f < source.Frames; f += block)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var n = Math.Min(block, sound.SampleCount - f);
+                var n = (int)Math.Min(block, source.Frames - f);
+                var sound = source.Read(f, n);
                 for (var c = 0; c < channels; c++)
                 {
                     var channel = sound.Channel(c);
-                    for (var i = 0; i < n; i++) buffer[i * channels + c] = (float)channel[f + i];
+                    for (var i = 0; i < n; i++) buffer[i * channels + c] = (float)channel[i];
                 }
                 sink.Write(buffer.AsSpan(0, n * channels));
             }

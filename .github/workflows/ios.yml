@@ -12,10 +12,21 @@ name: iOS
 on:
   workflow_dispatch:
     inputs:
+      engine_run:
+        description: Completed private engine workflow run ID
+        required: true
+        type: string
+      engine_sha256:
+        description: SHA-256 printed by that private build for the device archive
+        required: true
+        type: string
       upload:
         description: Upload to TestFlight
         type: boolean
-        default: true
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -23,13 +34,32 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'Reyfen/Timbratune' && github.ref == 'refs/heads/testflight/0.4.0'
     runs-on: macos-26
     timeout-minutes: 60
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the binary-only handoff
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-engine-arm64
+          path: ${{ runner.temp }}/apple-handoff
+          repository: Reyfen/Timbratune-Engine
+          run-id: ${{ inputs.engine_run }}
+          github-token: ${{ secrets.IOS_ENGINE_ARTIFACT_READ }}
+
+      - name: Verify the framework before installing any signing keys
+        env:
+          TT_ENGINE_SHA256: ${{ inputs.engine_sha256 }}
+        run: |
+          python3 scripts/inject_ios.py "$RUNNER_TEMP/apple-handoff/TimbratuneEngine-ios-arm64.zip" "$TT_ENGINE_SHA256" "$RUNNER_TEMP/framework-check"
+          echo "Verified the ARM64 framework and notices."
 
       - name: Select Xcode
         run: |
@@ -49,7 +79,7 @@ jobs:
           xcrun simctl runtime list || true
           xcodebuild -downloadPlatform iOS
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -84,14 +114,15 @@ jobs:
             mkdir -p "$dir"
             cp "$RUNNER_TEMP/profile.mobileprovision" "$dir/$uuid.mobileprovision"
           done
-          security find-identity -v -p codesigning "$keychain"
+
 
       - name: Install the App Store Connect key
-        if: github.event_name != 'workflow_dispatch' || inputs.upload
+        if: inputs.upload
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_P8 }}
         run: |
+          umask 077
           mkdir -p ~/.appstoreconnect/private_keys
           key=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
           # The .p8 as text, or base64 of it.
@@ -103,21 +134,20 @@ jobs:
 
       - name: Build and upload
         env:
+          TT_ENGINE_ARCHIVE: ${{ runner.temp }}/apple-handoff/TimbratuneEngine-ios-arm64.zip
+          TT_ENGINE_SHA256: ${{ inputs.engine_sha256 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
-          UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
+          UPLOAD: ${{ inputs.upload }}
         run: |
-          args=(--build-number "${{ github.run_number }}")
+          args=(--build-number "$GITHUB_RUN_NUMBER")
           if [ "$UPLOAD" = true ]; then args+=(--upload); fi
-          scripts/build-ios.sh "${args[@]}"
+          bash scripts/build-ios.sh "${args[@]}"
 
-      - uses: actions/upload-artifact@v5
-        with:
-          name: Timbratune-ios-${{ github.run_number }}
-          path: publish/Timbratune-ios/*.ipa
-          if-no-files-found: error
-
-      - name: Remove the signing keychain
+      - name: Remove signing material
         if: always()
-        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/profile.mobileprovision"
+          rm -f "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8

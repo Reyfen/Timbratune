@@ -10,18 +10,18 @@ Xcode, so the build runs on GitHub Actions (`.github/workflows/ios.yml`) and goe
 | Team | `HJJG5KZRGJ` |
 | Profile | `Timbratune AppStore` (App Store distribution) |
 | Home-screen name | Timbratune |
-| Minimum iOS | 15.0, iPhone and iPad, devices only (arm64) |
-| Version | `<Version>` in `Directory.Build.props`; build number = the workflow's run number |
+| Minimum iOS | 15.1 for official builds, 15.0 for community builds. Both support iPhone and iPad (arm64) |
+| Version | First three fields of `<Version>` in `Directory.Build.props`. The build number is the workflow run number. |
 
 ## Building
 
-The workflow runs only when started by hand (Actions › iOS › Run workflow, choosing the branch),
-with or without the upload; pushes and tags don't start it (since v0.3.2). It builds the signed
-`.ipa`, uploads it to App Store Connect, and keeps it as a run artifact. After Apple processes it
-(5–30 min), it shows in TestFlight.
+The community app uses the published 0.3.2 analyzer. Build the iOS project with Xcode 26.0.x, the .NET 10 SDK and the iOS workload. Omit `PrivateEngineDir`.
 
-On a Mac: install Xcode 26.0.x (it matches the iOS 26.0 SDK the project targets) with its iOS platform, the .NET 10 SDK and `dotnet workload install ios`, put the certificate
-in the keychain and the profile in Xcode, then run `scripts/build-ios.sh [--build-number N] [--upload]`.
+For an official TestFlight build on this branch, first run the private device framework builder. Copy the completed run ID and the SHA-256 printed for `TimbratuneEngine-ios-arm64.zip` from its log. In Actions, select **iOS**, then **Run workflow** on `testflight/0.4.0`. Supply those two values. Enable **Upload to TestFlight** to send the signed app to Apple. Upload is off by default.
+
+The runner verifies the binary package before installing the signing material. The final checks cover nested signatures, app version, device families, engine, audio, graphics and licenses. The public workflow retains neither the engine archive nor an IPA artifact. Apple processes uploaded builds before they become available to testers.
+
+On a Mac with the certificate in the keychain and the matching provisioning profile installed, set `TT_ENGINE_ARCHIVE` to the framework ZIP path and `TT_ENGINE_SHA256` to the digest from the private log. Run `bash scripts/build-ios.sh --build-number N`. Add `--upload` only for a TestFlight upload.
 
 ## Secrets (one-time setup)
 
@@ -29,6 +29,7 @@ Repository › Settings › Secrets and variables › Actions › New repository
 
 | Secret | What |
 |---|---|
+| `IOS_ENGINE_ARTIFACT_READ` | Owner-managed read access to Actions artifacts in the private engine repository. No source or write permission is needed. |
 | `IOS_P12_BASE64` | The Apple Distribution certificate (`.p12`), base64 |
 | `IOS_P12_PASSWORD` | Its password |
 | `IOS_PROFILE_BASE64` | `Timbratune AppStore` (`.mobileprovision`), base64 |

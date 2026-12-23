@@ -24,11 +24,10 @@ public sealed class PitchModule : IMetricModule
 
     public static readonly MetricInfo Mean = new()
     {
-        Name = "pitch", Title = "Pitch (avg)", Unit = "Hz", Zones = Domain.Zones.Pitch, Lo = 100, Hi = 260,
-        Take = r => r.Pitch.MeanHz,
+        Name = "pitch", Title = "Pitch", Unit = "Hz", Zones = Domain.Zones.Pitch, Lo = 100, Hi = 260,
+        Take = r => r.Pitch.MedianHz ?? r.Pitch.MeanHz,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "mean_hz",
-        Card = new(r => Domain.Zones.ZoneOf(Domain.Zones.Pitch, r.Pitch.MeanHz) is { } zone
-            ? $"you're in the **{zone.Name}** zone — 165 Hz+ reads feminine to most ears 💕" : ""),
+        Card = new(r => r.Pitch.MedianHz.HasValue ? "Median pitch during voiced speech" : "Pitch across the take"),
         Compare = new(v => v.Pitch.MeanHz, Gendered: true, "where you sit vs. real men's & women's voices · 165 Hz+ reads feminine"),
         Trend = new("pink band = feminine zone (165 Hz+)", "Chart1") { Band = new(FemininePitchHz, 260, "ZoneFem") },
         Chip = new("pitch Hz"),
@@ -44,13 +43,13 @@ public sealed class PitchModule : IMetricModule
 
     public static readonly MetricInfo Variability = new()
     {
-        Name = "pitch_sd", Title = "Pitch variability", Unit = "Hz", Zones = Domain.Zones.PitchSd, Lo = 0, Hi = 60,
-        Take = r => r.Pitch.SdHz,
+        Name = "pitch_sd", Title = "Pitch variability", Unit = "Hz", Zones = Domain.Zones.PitchSd, Lo = 0, Hi = 40,
+        Take = r => r.Pitch.HasLocalMovementAnalysis ? r.Pitch.LocalMovementHz : r.Pitch.SdHz,
         Columns = MetricColumns.Trend, ColumnKey = "pitch_sd_hz",
-        Card = new(_ => "how much your melody moves · ~20–40 Hz is lively, natural speech"),
-        Compare = new(v => v.Pitch.SdHz, Gendered: false, "how much your melody moves · ~20–40 Hz is lively, natural speech"),
-        Trend = new("how much your melody moves · ~20–40 Hz is lively, natural speech", "Chart9"),
-        Live = new("pitch movement over about 2 s", LiveSmoothing.Movement) { Points = i => i.VoicedPitch },
+        Card = new(_ => "Whole-take standard deviation"),
+        Compare = new(v => v.Pitch.SdHz, Gendered: false, "Pitch movement across the take"),
+        Trend = new("Local pitch movement in each interval", "Chart9"),
+        Live = new("Local pitch movement · 1.2 s", LiveSmoothing.Movement) { Points = i => i.VoicedPitch },
         Chip = new("variab Hz"),
     };
 

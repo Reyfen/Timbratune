@@ -4,5 +4,5 @@
              x:Class="Reyfen.Timbratune.Features.Import.ImportStatusView"
              x:DataType="im:ImportStatusViewModel"
              IsVisible="{Binding HasText}">
-  <TextBlock Classes="cap" TextWrapping="Wrap" Text="{Binding Text}" />
+  <TextBlock Margin="0,8,0,0" Classes="cap" TextWrapping="Wrap" Text="{Binding Text}" />
 </UserControl>

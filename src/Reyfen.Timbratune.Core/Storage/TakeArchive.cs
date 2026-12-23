@@ -18,8 +18,13 @@ public static class TakeArchive
     public const string AudioEntry = "take.wav";
     public const string DataEntry = "take.json";
 
+    // A desktop research build can have a newer version than the shared core.
+    private static System.Reflection.Assembly VersionSource =>
+        System.Reflection.Assembly.GetEntryAssembly() is { } entry && entry.GetName().Name == "Reyfen.Timbratune.Desktop"
+            ? entry : typeof(TakeArchive).Assembly;
+
     /// <summary>This build's version ("0.2.1"), written into every take.json.</summary>
-    public static string AppVersion { get; } = typeof(TakeArchive).Assembly
+    public static string AppVersion { get; } = VersionSource
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0] ?? "";
 
@@ -44,17 +49,22 @@ public static class TakeArchive
             RecordedAt = recording.RecordedAt,
             DurationS = recording.DurationS,
             SourceFile = keepSource && !string.IsNullOrEmpty(recording.SourceFile) ? recording.SourceFile : null,
+            RecordedOn = recording.RecordedOn,
         },
         Audio = openAudio is null ? new ExportedAudio() : ReadFormat(openAudio),
-        Analysis = Settings(detail),
+        Analysis = Settings(recording, detail),
         Metrics = Metrics(recording),
+        HasSpeechSummary = detail.Speech != null,
+        LocalMovement = detail.Speech?.Ranges.GetValueOrDefault("pitch_sd"),
     };
 
+    /// <param name="exportedOn">The device exporting it (take.json <c>exported_on</c>).</param>
     public static void Write(Stream target, Recording recording, RecordingDetail detail, TakeSeries series, string wavPath,
-        string? appVersion = null)
+        string? appVersion = null, DeviceDescription? exportedOn = null)
     {
         var export = Describe(recording, detail, wavPath, keepSource: false);
         if (appVersion is not null) export.AppVersion = appVersion;
+        export.ExportedOn = exportedOn;
         export.Detail = WithTrends(detail);
         export.Series = series;
 
@@ -101,14 +111,16 @@ public static class TakeArchive
         return export;
     }
 
-    private static AnalysisSettings Settings(RecordingDetail detail) => new()
+    private static AnalysisSettings Settings(Recording recording, RecordingDetail detail) => new()
     {
         PitchFloorHz = AcousticsAnalysisEngine.PitchFloor,
         PitchCeilingHz = AcousticsAnalysisEngine.PitchCeiling,
         PitchStepS = AcousticsAnalysisEngine.PitchStep,
         IntensityStepS = AcousticsAnalysisEngine.IntensityStep,
         HnrStepS = AcousticsAnalysisEngine.HnrStep,
-        FormantCeilingHz = RawAnalysisAssembler.FormantCeiling,
+        FormantCeilingHz = recording.Formants.CeilingHz ?? RawAnalysisAssembler.FormantCeiling,
+        FormantMethod = recording.Formants.Method ?? "legacy",
+        FormantCeilingsHz = recording.Formants.Method is null ? null : [.. Analysis.Ceilings.FormantCeilings.PathCandidates],
         FormantCount = AcousticsAnalysisEngine.FormantCount,
         FormantWindowS = AcousticsAnalysisEngine.FormantWindow,
         FormantStepS = AcousticsAnalysisEngine.FormantWindow / 4,
@@ -128,6 +140,7 @@ public static class TakeArchive
         Phrases = detail.Phrases,
         Summary = detail.Summary,
         PhraseMetrics = detail.PhraseMetrics,
+        WeightWindows = detail.WeightWindows,
         Trends = AnalysisPostProcessor.TimeTrends(detail),
     };
 

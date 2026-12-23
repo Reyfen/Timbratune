@@ -72,6 +72,8 @@ public sealed class TimbratuneApp : Application
             // 12 detaches it only later), so it is taken out of that window first.
             var view = locator.Build(vm);
             dialogs.Attach(view);
+            // Paint through the camera cutout. ShellView pads just the interactive content.
+            TopLevel.SetAutoSafeAreaPadding(view, false);
             activity.MainViewFactory = () =>
             {
                 if (view.Parent is ContentControl previous) previous.Content = null;

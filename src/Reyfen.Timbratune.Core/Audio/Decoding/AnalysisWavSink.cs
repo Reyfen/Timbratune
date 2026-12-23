@@ -6,9 +6,8 @@ namespace Reyfen.Timbratune.Core.Audio.Decoding;
 /// <summary>
 /// The one place decoded audio is converted for analysis: mixed down to mono and brought to
 /// 44.1 kHz, written as a PCM16 WAV. Audio already at 44.1 kHz streams straight to the file
-/// (mono untouched, other channel counts averaged). Other rates are collected as mono and
-/// resampled in one pass when <see cref="Complete"/> is called, with the Acoustics
-/// <see cref="Resampler"/> (the analysis holds the whole take in memory anyway).
+/// (mono untouched, other channel counts averaged). Other rates use overlapping blocks so resampling
+/// never requires a second, full-length copy of the input.
 /// </summary>
 public sealed class AnalysisWavSink : IPcmSink, IDisposable
 {
@@ -20,8 +19,8 @@ public sealed class AnalysisWavSink : IPcmSink, IDisposable
     private readonly WavWriter _writer;
     private int _rate, _channels;
     private float[]? _mix;                           // a downmixed block
-    private List<float[]>? _chunks;                  // mono at the source rate, waiting for Complete
-    private int _lastChunkLength;
+    private float[]? _pending;
+    private int _used, _guard;
     private bool _completed;
 
     public AnalysisWavSink(Stream target, bool leaveOpen = false) => _writer = new WavWriter(target, SampleRate, 1, leaveOpen);
@@ -38,7 +37,8 @@ public sealed class AnalysisWavSink : IPcmSink, IDisposable
         if (sampleRate <= 0 || channels <= 0) throw new InvalidDataException($"Not a usable audio format ({sampleRate} Hz, {channels} channels).");
         _rate = sampleRate;
         _channels = channels;
-        if (sampleRate != SampleRate) _chunks = [];
+        if (sampleRate > 384000) throw new InvalidDataException("Unsupported sampling frequency.");
+        if (sampleRate != SampleRate) _pending = new float[3 * sampleRate];
     }
 
     public void Write(ReadOnlySpan<float> interleaved)
@@ -47,7 +47,7 @@ public sealed class AnalysisWavSink : IPcmSink, IDisposable
         if (_completed) throw new InvalidOperationException("Already completed.");
         var frames = interleaved.Length / _channels;
         SourceFrames += frames;
-        if (_chunks is null)
+        if (_pending is null)
         {
             if (_channels == 1) _writer.Write(interleaved);
             else
@@ -61,46 +61,45 @@ public sealed class AnalysisWavSink : IPcmSink, IDisposable
         }
         for (var f = 0; f < frames;)
         {
-            if (_chunks.Count == 0 || _lastChunkLength == ChunkFrames)
-            {
-                _chunks.Add(new float[ChunkFrames]);
-                _lastChunkLength = 0;
-            }
-            var n = Math.Min(ChunkFrames - _lastChunkLength, frames - f);
-            var target = _chunks[^1].AsSpan(_lastChunkLength, n);
-            if (_channels == 1) interleaved.Slice(f, n).CopyTo(target);
-            else Downmix(interleaved.Slice(f * _channels, n * _channels), n).CopyTo(target);
-            _lastChunkLength += n;
+            int n = Math.Min(ChunkFrames, Math.Min(_pending.Length - _used, frames - f));
+            var block = interleaved.Slice(f * _channels, n * _channels);
+            (_channels == 1 ? block : Downmix(block, n)).CopyTo(_pending.AsSpan(_used));
+            _used += n;
             f += n;
+            if (_used == _pending.Length) FlushBlock(last: false);
         }
     }
 
-    /// <summary>Finishes the WAV (resampling what was collected); throws if no audio arrived.</summary>
     public void Complete()
     {
         if (_completed) return;
         _completed = true;
         if (SourceFrames == 0) throw new InvalidDataException("No audio could be decoded.");
-        if (_chunks is null) return;
+        if (_pending != null) FlushBlock(last: true);
+    }
 
-        var mono = new double[SourceFrames];
-        var at = 0;
-        foreach (var chunk in _chunks)
-        {
-            var n = (int)Math.Min(chunk.Length, SourceFrames - at);
-            for (var i = 0; i < n; i++) mono[at + i] = chunk[i];
-            at += n;
-        }
-        _chunks = null;
-        var resampled = Resampler.Resample(new Sound(mono, _rate), SampleRate).Channel(0);
+    // Write only whole seconds until EOF, so the two sample clocks never drift.
+    // Keep a second of context on each side of the next seam.
+    private void FlushBlock(bool last)
+    {
+        var mono = new double[_used];
+        for (int i = 0; i < _used; i++) mono[i] = _pending![i];
+        var samples = Resampler.Resample(new Sound(mono, _rate), SampleRate).Channel(0);
+        int start = _guard * SampleRate, stop = last ? samples.Length : 2 * SampleRate;
         var block = new float[ChunkFrames];
-        for (var f = 0; f < resampled.Length; f += ChunkFrames)
+        for (int f = start; f < stop; f += ChunkFrames)
         {
-            var n = Math.Min(ChunkFrames, resampled.Length - f);
-            for (var i = 0; i < n; i++) block[i] = (float)resampled[f + i];
+            int n = Math.Min(ChunkFrames, stop - f);
+            for (int i = 0; i < n; i++) block[i] = (float)samples[f + i];
             _writer.Write(block.AsSpan(0, n));
+            Frames += n;
         }
-        Frames = resampled.Length;
+        if (!last)
+        {
+            _guard = 1;
+            _used -= _rate;
+            _pending!.AsSpan(_rate, _used).CopyTo(_pending);
+        }
     }
 
     /// <summary>Closes the WAV (its header then says how much was written).</summary>

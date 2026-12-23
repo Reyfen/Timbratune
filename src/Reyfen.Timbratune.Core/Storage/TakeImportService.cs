@@ -170,7 +170,7 @@ public sealed class TakeImportService(RecordingStore store, IAnalysisEngine engi
             Span<byte> riff = stackalloc byte[4];
             if (stream.ReadAtLeast(riff, 4, throwOnEndOfStream: false) < 4 || !riff.SequenceEqual("RIFF"u8)) return false;
             stream.Position = 0;
-            WavDecoder.Decode(stream);
+            WavDecoder.Open(stream);
             return true;
         }
         catch (Exception e) when (e is FormatException or EndOfStreamException or NotSupportedException)

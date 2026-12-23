@@ -1,15 +1,11 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <Version>0.3.2</Version>
+    <Version>0.4.0.34</Version>
     <Authors>Reyfen</Authors>
-    <Company>Reyfen</Company>
-    <Product>Timbratune</Product>
-    <Description>Timbratune — Gender Voice Analysis Tool</Description>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 </Project>

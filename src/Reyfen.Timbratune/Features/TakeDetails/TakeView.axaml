@@ -5,9 +5,55 @@
              
              x:Class="Reyfen.Timbratune.Features.TakeDetails.TakeView"
              x:DataType="td:TakeViewModel">
-  <!-- One take: stat cards, resonance, register & phrasing, per-phrase trends.
+  <UserControl.Resources>
+    <DataTemplate x:Key="SummaryCard" x:DataType="td:StatCardViewModel">
+      <Button Classes="card summary" Command="{Binding Open}"
+              IsEnabled="{Binding IsClickable}" ToolTip.Tip="{Binding ToolTip}">
+        <StackPanel Classes="summary-body">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="label" Text="{Binding Title}" />
+            <c:ZonePill Grid.Column="1" Zone="{Binding Zone}" />
+          </Grid>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Classes="value" Text="{Binding ValueText}" />
+            <TextBlock Classes="unit" Text="{Binding Unit}" />
+          </StackPanel>
+          <c:ZoneBar IsVisible="{Binding HasZones}" Zones="{Binding Zones}" Value="{Binding Value}" Range="{Binding Range}"
+                     Lo="{Binding Lo}" Hi="{Binding Hi}" />
+          <TextBlock Classes="sub" c:Markup.Text="{Binding Sub}" />
+          <TextBlock Classes="cap" FontSize="11" Foreground="{DynamicResource InkAccentBrush}"
+                     IsVisible="{Binding IsClickable}" Text="tap to compare ↗" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.summary">
+      <Setter Property="MinHeight" Value="176" />
+    </Style>
+    <Style Selector="StackPanel.summary-body">
+      <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="c|GraphSection:not(.compact) ItemsControl.lead-stats Button.summary">
+      <Setter Property="MinHeight" Value="212" />
+    </Style>
+    <Style Selector="c|GraphSection:not(.compact) ItemsControl.lead-stats TextBlock.value">
+      <Setter Property="FontSize" Value="36" />
+    </Style>
+    <Style Selector="c|GraphSection.compact ItemsControl.extra-stats Button.summary">
+      <Setter Property="MinHeight" Value="132" />
+      <Setter Property="Padding" Value="14,9" />
+    </Style>
+    <Style Selector="c|GraphSection.compact ItemsControl.extra-stats StackPanel.summary-body">
+      <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="c|GraphSection.compact ItemsControl.extra-stats TextBlock.value">
+      <Setter Property="FontSize" Value="24" />
+    </Style>
+  </UserControl.Styles>
+  <!-- One take: stat cards, trends, detail charts, resonance, register & phrasing.
        Used for the take in focus and, while recording, for the live take. -->
-  <StackPanel Spacing="28">
+  <c:GraphSection Spacing="28" FirstCards="{Binding #SummaryCards}" LargeCardHeight="212">
 
     <!-- this take -->
     <StackPanel Spacing="8">
@@ -18,34 +64,88 @@
                    Foreground="{DynamicResource InkSoftBrush}" Text="{Binding When, StringFormat='· {0}'}" />
       </WrapPanel>
       <TextBlock Classes="cap" IsVisible="{Binding !IsLive}" Text="{Binding CompareHint}" />
-      <ItemsControl ItemsSource="{Binding StatCards}" Margin="0,6,0,0">
+      <ItemsControl x:Name="SummaryCards" Classes="lead-stats" ItemsSource="{Binding PrimaryStats}" ItemTemplate="{StaticResource SummaryCard}" Margin="0,6,0,0">
         <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><c:CardGrid MinItemWidth="250" /></ItemsPanelTemplate>
+          <ItemsPanelTemplate><c:CardGrid Classes="graphs primary" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <ItemsControl Classes="extra-stats" ItemsSource="{Binding OtherStats}" ItemTemplate="{StaticResource SummaryCard}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><c:CardGrid Classes="graphs" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- 📈 trends within this take: ~10 slices of whole seconds -->
+    <StackPanel Spacing="8">
+      <WrapPanel>
+        <TextBlock Classes="section" Text="📈 Trends within this take" Margin="0,0,8,0" />
+        <TextBlock Classes="section-sub" Text="· how each measure moves through the take" />
+      </WrapPanel>
+      <TextBlock Classes="cap" Text="{Binding PhraseTrendsHint}" />
+      <ItemsControl ItemsSource="{Binding PrimaryTrends}" IsVisible="{Binding ShowPhraseTrends}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><c:CardGrid Classes="graphs primary" /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="td:StatCardViewModel">
-            <Button Classes="card" MinHeight="176" Command="{Binding Open}"
-                    IsEnabled="{Binding IsClickable}" ToolTip.Tip="{Binding ToolTip}">
-              <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{Binding Title}" />
-                  <c:ZonePill Grid.Column="1" Zone="{Binding Zone}" />
-                </Grid>
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Classes="value" Text="{Binding ValueText}" />
-                  <TextBlock Classes="unit" Text="{Binding Unit}" />
-                </StackPanel>
-                <c:ZoneBar IsVisible="{Binding HasZones}" Zones="{Binding Zones}" Value="{Binding Value}"
-                           Lo="{Binding Lo}" Hi="{Binding Hi}" />
-                <TextBlock Classes="sub" c:Markup.Text="{Binding Sub}" />
-                <TextBlock Classes="cap" FontSize="11" Foreground="{DynamicResource InkAccentBrush}"
-                           IsVisible="{Binding IsClickable}" Text="tap to compare ↗" />
+          <DataTemplate x:DataType="td:TrendViewModel">
+            <Border Classes="card" Padding="10">
+              <Grid RowDefinitions="22,28,Auto,16">
+                <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="1" Classes="cap" Text="{Binding Caption}" FontSize="11" MaxLines="2"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caption}" />
+                <c:LineChart Grid.Row="2" Classes="plot primary" Points="{Binding Points}" Range="{Binding Range}" LineColorKey="{Binding LineColorKey}"
+                             BandFrom="{Binding BandFrom}" BandTo="{Binding BandTo}"
+                             BandColorKey="{Binding BandColorKey}" Bands="{Binding Bands}" />
+                <TextBlock Grid.Row="3" Classes="cap" FontSize="10.5" HorizontalAlignment="Center" Text="seconds →" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding OtherTrends}" IsVisible="{Binding ShowPhraseTrends}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><c:CardGrid Classes="graphs" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="td:TrendViewModel">
+            <Border Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding Title}" />
+                <TextBlock Classes="cap" Text="{Binding Caption}" />
+                <c:LineChart Classes="plot secondary" Margin="0,6,0,0" Points="{Binding Points}" Range="{Binding Range}" LineColorKey="{Binding LineColorKey}"
+                             BandFrom="{Binding BandFrom}" BandTo="{Binding BandTo}"
+                             BandColorKey="{Binding BandColorKey}" Bands="{Binding Bands}" />
+                <TextBlock Classes="cap" FontSize="10.5" HorizontalAlignment="Center" Text="seconds →" />
               </StackPanel>
-            </Button>
+            </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </StackPanel>
+
+    <Border Classes="card" Padding="14,12">
+      <td:FormantGaugeView DataContext="{Binding Size}" />
+    </Border>
+
+    <c:CardGrid Classes="graphs primary">
+      <Border Classes="card" Padding="10" IsVisible="{Binding ShowWeightLine}">
+        <Grid RowDefinitions="22,36,Auto">
+          <TextBlock Classes="label" Text="Vocal weight" />
+          <TextBlock Grid.Row="1" Classes="cap" Text="{Binding WeightLegend}" FontSize="11" MaxLines="2"
+                     TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+          <c:TimelineChart Grid.Row="2" Classes="plot primary" Line="{Binding WeightLine}" Zones="{Binding WeightZones}" Lo="1" Hi="7"
+                           ReferenceValue="{Binding FinalWeight}" Range="{Binding WeightRange}" AxisDuration="{Binding WeightDuration}" />
+        </Grid>
+      </Border>
+      <Border Classes="card" Padding="10" IsVisible="{Binding ShowSavedPitch}">
+        <Grid RowDefinitions="22,36,Auto">
+          <TextBlock Classes="label" Text="Pitch" />
+          <TextBlock Grid.Row="1" Classes="cap" FontSize="11" Text="Dots show where each phrase ended" TextWrapping="Wrap" />
+          <c:ContourChart Grid.Row="2" Classes="plot primary" Detail="{Binding Detail}" />
+        </Grid>
+      </Border>
+    </c:CardGrid>
 
     <!-- ✨ resonance (ResonanceCard.tsx) -->
     <StackPanel Spacing="8">
@@ -55,7 +155,7 @@
       </WrapPanel>
       <Border Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Classes="body" c:Markup.Text="Formants are your voice's **brightness / vocal-tract size**. Think of pitch as _which note_ you sing, and resonance as _the size of the room_ it echoes in. Higher = a smaller, brighter, lighter space (reads feminine). Measured as the **median over your vowel nuclei** (the loud, steady cores of syllables) — not every frame — so consonants and glides don't muddy it." />
+          <TextBlock Classes="body" c:Markup.Text="**Perceived size** estimates how large your resonance sounds from the spacing of F3 and F4 on steady vowels. The cm value is an acoustic estimate. You can change size while keeping pitch and weight similar." />
           <td:FormantGaugeView DataContext="{Binding F2}" />
           <td:FormantGaugeView DataContext="{Binding F3}" />
           <Border Classes="tip">
@@ -78,9 +178,6 @@
       </Border>
       <StackPanel Spacing="14" IsVisible="{Binding HasRegister}">
         <TextBlock Classes="body" c:Markup.Text="{Binding RegisterIntro}" />
-        <Border Classes="card" Padding="10,12" IsVisible="{Binding ShowContour}">
-          <c:ContourChart Detail="{Binding Detail}" />
-        </Border>
         <c:CardGrid MinItemWidth="240">
           <Border Classes="card">
             <StackPanel Spacing="6">
@@ -145,33 +242,5 @@
         </Border>
       </StackPanel>
     </StackPanel>
-
-    <!-- 📈 trends within this take: ~10 slices of whole seconds -->
-    <StackPanel Spacing="8">
-      <WrapPanel>
-        <TextBlock Classes="section" Text="📈 Trends within this take" Margin="0,0,8,0" />
-        <TextBlock Classes="section-sub" Text="· how each measure moves through the take" />
-      </WrapPanel>
-      <TextBlock Classes="cap" Text="{Binding PhraseTrendsHint}" />
-      <ItemsControl ItemsSource="{Binding PhraseTrends}" IsVisible="{Binding ShowPhraseTrends}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><c:CardGrid MinItemWidth="340" /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="td:TrendViewModel">
-            <Border Classes="card">
-              <StackPanel Spacing="4">
-                <TextBlock Classes="label" Text="{Binding Title}" />
-                <TextBlock Classes="cap" Text="{Binding Caption}" />
-                <c:LineChart Margin="0,6,0,0" Points="{Binding Points}" LineColorKey="{Binding LineColorKey}"
-                             BandFrom="{Binding BandFrom}" BandTo="{Binding BandTo}"
-                             BandColorKey="{Binding BandColorKey}" Bands="{Binding Bands}" />
-                <TextBlock Classes="cap" FontSize="10.5" HorizontalAlignment="Center" Text="seconds →" />
-              </StackPanel>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </StackPanel>
-  </StackPanel>
+  </c:GraphSection>
 </UserControl>

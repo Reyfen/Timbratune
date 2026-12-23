@@ -13,6 +13,7 @@ namespace Reyfen.Timbratune.Core.Json;
     ReadCommentHandling = JsonCommentHandling.Skip,
     AllowTrailingCommas = true,
     Converters = [typeof(TrendSliceJsonConverter), typeof(PhraseMetricsJsonConverter)])]
+[JsonSerializable(typeof(Reyfen.Timbratune.Core.Analysis.AnalysisResult))]
 [JsonSerializable(typeof(List<Recording>))]
 [JsonSerializable(typeof(RecordingDetail))]
 [JsonSerializable(typeof(List<ReferenceVoice>))]

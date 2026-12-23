@@ -1,7 +1,7 @@
 namespace Reyfen.Timbratune.Core.Models;
 
 // Mirrors analysis/<id>.series.json: the take's per-frame lists, kept apart from
-// analysis/<id>.json so the dashboard loads as fast as before. Only read for export.
+// analysis/<id>.json so the dashboard loads as fast as before. Older takes can also rebuild display quartiles from these lists.
 
 /// <summary>
 /// The per-frame series of a saved take, as the live graphs define them (see
@@ -10,21 +10,24 @@ namespace Reyfen.Timbratune.Core.Models;
 public sealed class TakeSeries
 {
     /// <summary>What these series hold; bump when a series is added or redefined.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 6;
+    /// <summary>Optional perceived weight alongside the native tracks. Versions 2/3 used raw F3/F4
+    /// size. Versions 4/5 use vowel-adjusted spacing. Versions 6/7 also include locally prominent quieter vowels in the size trace.</summary>
+    public const int WithPerceivedWeight = 7;
 
     public const string Pitch = "pitch", Loudness = "loudness", Hnr = "hnr", F1 = "f1", F2 = "f2", F3 = "f3",
-        Weight = "weight", Jitter = "jitter";
+        Weight = "weight", Jitter = "jitter", Size = "size";
 
     public int Version { get; set; } = CurrentVersion;
 
-    /// <summary>By name: pitch, loudness, hnr, f1, f2, f3, weight, jitter.</summary>
+    /// <summary>By name: pitch, loudness, hnr, f1, f2, f3, weight, jitter, and size (since version 2, takes measured with the ceiling path).</summary>
     public Dictionary<string, FrameSeries> Series { get; set; } = [];
 }
 
 /// <summary>One series: parallel lists of times and values.</summary>
 public sealed class FrameSeries
 {
-    /// <summary>Unit of <see cref="Values"/>: "Hz", "dB" or "%".</summary>
+    /// <summary>Unit of <see cref="Values"/>: "Hz", "cm", "dB" or "%".</summary>
     public string Unit { get; set; } = "";
 
     /// <summary>

@@ -1,0 +1,24 @@
+using Reyfen.Timbratune.Core.Analysis;
+using Reyfen.Timbratune.Core.Analysis.Ceilings;
+using Reyfen.Timbratune.AppleEngine;
+
+namespace Reyfen.Timbratune.iOS;
+
+sealed class AppleAnalysis(bool legacy = false, EngineSession? recording = null) : IAnalysisEngine
+{
+    public bool IsAvailable => EngineSession.VerifyHostExecutable();
+    public string? UnavailableReason => IsAvailable ? null : "The executable could not be verified.";
+    public bool HasPerceivedWeight => !legacy;
+    public ILiveAnalysis StartLive(int rate) => new EngineSession(rate);
+    public IAnalysisEngine WithRecording(ILiveAnalysis? live) => new AppleAnalysis(legacy, (EngineSession?)live);
+    public IAnalysisEngine WithFormantMethod(FormantCeilingMethod method) =>
+        new AppleAnalysis(method == FormantCeilingMethod.Legacy);
+
+    public Task<AnalysisResult> AnalyzeAsync(string wavPath, double registerFloorHz = 130,
+        CancellationToken cancellationToken = default, IProgress<double>? progress = null) =>
+        Task.Run(() =>
+        {
+            using var fileSession = recording == null ? new EngineSession() : null;
+            return (recording ?? fileSession!).AnalyzeFile(wavPath, registerFloorHz, legacy, cancellationToken, progress);
+        }, cancellationToken);
+}

@@ -3,45 +3,75 @@
              xmlns:rc="using:Reyfen.Timbratune.Features.Record"
              x:Class="Reyfen.Timbratune.Features.Record.RecordPanelView"
              x:DataType="rc:RecordViewModel">
-  <!-- The record panel (RecordButton.tsx): label, record / stop, the analysis' progress, errors.
-       The slots (IdleActions, WindowPicker, Footer) are filled by the Shell. -->
-  <Border Classes="card">
-    <StackPanel Spacing="8">
-      <WrapPanel IsVisible="{Binding IsIdle}">
-        <TextBox Classes="label-input" Margin="0,0,10,6" Text="{Binding Label}"
-                 PlaceholderText="untitled take" />
-        <Button Classes="primary" Margin="0,0,10,6" Content="🎙️ record" Command="{Binding StartCommand}" />
-        <ContentControl Content="{Binding IdleActions}" />
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6" VerticalAlignment="Center">
-          <TextBlock Classes="cap" VerticalAlignment="Center" Text="live graphs show:" />
-          <ContentControl Content="{Binding WindowPicker}" />
-        </StackPanel>
-      </WrapPanel>
-      <WrapPanel IsVisible="{Binding IsRecording}">
-        <Button Classes="live" Margin="0,0,12,6" Content="⏹️ stop &amp; analyze" Command="{Binding StopCommand}" />
-        <!-- the time has a fixed width (and equal-width digits) so the controls after it don't shift as it counts -->
-        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,12,6">
-          <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" Text="● recording" />
-          <TextBlock Classes="counter" MinWidth="40" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" Text="{Binding ElapsedText}" />
-        </StackPanel>
-        <ContentControl Content="{Binding WindowPicker}" Margin="0,0,0,6" />
-      </WrapPanel>
-      <!-- wraps on a narrow (phone) screen instead of running off its edge -->
-      <WrapPanel IsVisible="{Binding IsAnalyzing}">
-        <ProgressBar Minimum="0" Maximum="100" Value="{Binding AnalysisProgress}" Width="140" VerticalAlignment="Center"
-                     Margin="0,0,12,4" />
-        <!-- the percentage has a fixed width (and equal-width digits) so the estimate after it doesn't shift -->
-        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,5,4">
-          <TextBlock FontWeight="SemiBold" Text="analyzing…" />
-          <TextBlock Classes="counter" MinWidth="38" TextAlignment="Right" FontWeight="SemiBold" Text="{Binding AnalyzingPercent}" />
-        </StackPanel>
-        <TextBlock Classes="counter" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,4" Text="{Binding AnalyzingEstimate}" />
-      </WrapPanel>
-      <StackPanel Spacing="6" IsVisible="{Binding IsError}">
-        <TextBlock Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Text="{Binding ErrorDetail}" />
-        <Button Classes="danger" Content="try again" Command="{Binding RetryCommand}" />
+  <Border Classes="card" Padding="14">
+    <StackPanel>
+      <StackPanel IsVisible="{Binding ShowRecovery}" Spacing="6" Margin="0,0,0,10">
+        <TextBlock Classes="sub" TextWrapping="Wrap" Text="An unfinished recording is saved on this device." />
+        <Button Content="Recover recording" Command="{Binding RecoverCommand}" />
       </StackPanel>
-      <TextBlock Classes="sub" Foreground="{DynamicResource DangerBrush}" Text="{Binding EngineWarning}"
+      <Grid x:Name="Ready" IsVisible="{Binding IsIdle}" RowSpacing="10" ColumnSpacing="12"
+            RowDefinitions="Auto,Auto" ColumnDefinitions="*" SizeChanged="LayoutReady">
+        <Grid x:Name="Entry" RowSpacing="10" ColumnSpacing="10" RowDefinitions="Auto,Auto">
+          <TextBox Classes="label-input take-name" Text="{Binding Label}" MinWidth="0"
+                   Height="48" VerticalContentAlignment="Center" AutomationProperties.Name="Take name"
+                   PlaceholderText="Take name (optional)" />
+          <Grid x:Name="Actions" Grid.Row="1" ColumnDefinitions="1.25*,*" ColumnSpacing="10">
+            <Button Classes="primary" Padding="8,0" Height="48" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Record" Command="{Binding StartCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Width="16" Height="18" Data="M12,1 A4,4 0 0 1 16,5 V11 A4,4 0 0 1 8,11 V5 A4,4 0 0 1 12,1 Z M4,10 H6 V11 A6,6 0 0 0 18,11 V10 H20 V11 A8,8 0 0 1 13,18.94 V21 H17 V23 H7 V21 H11 V18.94 A8,8 0 0 1 4,11 Z" />
+                <TextBlock Text="Record" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+            </Button>
+            <ContentControl Grid.Column="1" Content="{Binding IdleActions}" HorizontalContentAlignment="Stretch" />
+          </Grid>
+        </Grid>
+        <Grid x:Name="Settings" Grid.Row="1" ColumnSpacing="18" RowSpacing="8" SizeChanged="LayoutSettings">
+          <Grid x:Name="IdleRange" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="cap" Text="Live graphs" VerticalAlignment="Center" />
+            <ContentControl Grid.Column="1" Content="{Binding WindowPicker}" />
+          </Grid>
+          <ContentControl x:Name="SourcePicker" IsVisible="{Binding Microphone.IsVisible}"
+                          Content="{Binding Microphone}" HorizontalContentAlignment="Stretch" />
+        </Grid>
+      </Grid>
+
+      <Grid x:Name="Running" IsVisible="{Binding IsRecording}" SizeChanged="LayoutRunning"
+            RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="10" RowSpacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <Ellipse Width="10" Height="10" Fill="{DynamicResource LiveBrush}" />
+          <TextBlock x:Name="RecordingLabel" Classes="cap" VerticalAlignment="Center" Text="Recording" />
+          <TextBlock Classes="counter" FontWeight="Bold" FontSize="17" VerticalAlignment="Center" Text="{Binding ElapsedText}" />
+        </StackPanel>
+        <Grid x:Name="LiveRange" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="cap" Text="Live graphs" VerticalAlignment="Center" />
+          <ContentControl Grid.Column="1" Content="{Binding WindowPicker}" />
+        </Grid>
+        <Button x:Name="Finish" Grid.Column="1" Classes="live" Height="48" Padding="14,0"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Command="{Binding StopCommand}" AutomationProperties.Name="Stop and analyze">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border CornerRadius="2" Width="12" Height="12" Background="{Binding $parent[Button].Foreground}" />
+            <TextBlock Text="Stop &amp; analyze" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <StackPanel Spacing="10" IsVisible="{Binding IsAnalyzing}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <TextBlock FontWeight="SemiBold" Text="Analyzing…" />
+          <TextBlock Grid.Column="1" Classes="counter cap" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="{Binding AnalyzingEstimate}" />
+          <TextBlock Grid.Column="2" Classes="counter" FontWeight="Bold" Text="{Binding AnalyzingPercent}" />
+        </Grid>
+        <ProgressBar Height="6" Minimum="0" Maximum="100" Value="{Binding AnalysisProgress}" />
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding IsError}">
+        <TextBlock Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Text="{Binding ErrorDetail}" />
+        <Button Classes="danger" Content="{Binding DismissLabel}" Command="{Binding RetryCommand}" />
+      </StackPanel>
+      <TextBlock Classes="sub" Margin="0,8,0,0" Foreground="{DynamicResource DangerBrush}" Text="{Binding EngineWarning}"
                  IsVisible="{Binding EngineWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ContentControl Content="{Binding Footer}" />
     </StackPanel>

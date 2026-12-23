@@ -19,7 +19,7 @@ public sealed class WeightModule : IMetricModule
 
     public static readonly MetricInfo Weight = new()
     {
-        Name = "weight", Title = "Weight", Unit = "dB", Zones = Domain.Zones.Weight, Lo = 0, Hi = 20,
+        Name = "weight", Title = "Weight (spectral)", Unit = "dB", Zones = Domain.Zones.Weight, Lo = 0, Hi = 20,
         Take = r => r.Weight?.H1a3cDb,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "weight_db",
         Card = new(_ => "source spectral tilt (corrected H1*–A3*) — the _thickness_ of the voice itself (separate from " +
@@ -32,7 +32,29 @@ public sealed class WeightModule : IMetricModule
         Live = new("median over about 2 s", LiveSmoothing.Vowel),
     };
 
-    private static readonly IReadOnlyList<MetricInfo> All = MetricInfo.Numbered(Weight);
+    public static readonly MetricInfo Perceived = new()
+    {
+        Name = "perceived_weight", Title = "Vocal weight", Unit = "dB", Lo = 1, Hi = 7,
+        Zones = Domain.Zones.PerceivedWeight, Take = r => r.Weight?.Score,
+        Columns = MetricColumns.Trend,
+        Card = new(r => r.Weight?.Status switch
+        {
+            "unavailable" => "Weight analysis unavailable. Your audio and other measurements are safe.",
+            "short" => "Speak for at least 2 seconds to see a reading.",
+            "quiet" => "No clear voiced speech in this sample.",
+            "sections" => "Average across long sections · 1 light to 7 heavy",
+            "live" => "Up to 2 seconds · 1 light to 7 heavy",
+            _ when r.DurationS < 10 => "Short preview · try 10 seconds or more",
+            "windows" => "Median of voiced readings · 1 light to 7 heavy",
+            _ => "Whole take · 1 light to 7 heavy · 0.4.0.9"
+        }),
+        Compare = new(_ => null, Gendered: false, "Compare takes scored with the same model. Lower scores sound lighter."),
+        Trend = new("weight estimates · lower is lighter", "Chart5"),
+        Live = new("1 light to 7 heavy · recent points can settle", LiveSmoothing.Vowel),
+        Chip = new("weight dB"),
+    };
+
+    private static readonly IReadOnlyList<MetricInfo> All = MetricInfo.Numbered(Weight, Perceived);
 
     public IReadOnlyList<MetricInfo> Metrics => All;
 

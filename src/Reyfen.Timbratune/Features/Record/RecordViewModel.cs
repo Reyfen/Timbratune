@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using Reyfen.Timbratune.Core.Storage.Settings;
 using Reyfen.Timbratune.Shared;
 using Reyfen.Timbratune.Shared.State;
 
@@ -22,15 +23,21 @@ public sealed partial class RecordViewModel : ObservableObject
     private readonly Stopwatch _elapsed = new();
     private readonly Stopwatch _analysisClock = new();
 
-    public RecordViewModel(RecordingManager manager)
+    public RecordViewModel(RecordingManager manager, MicrophonePickerViewModel microphone)
     {
         _manager = manager;
+        Microphone = microphone;
+        HasRecovery = manager.CanRecover;
         _clock = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background,
-            (_, _) => OnPropertyChanged(nameof(ElapsedText)));
+            (_, _) =>
+            {
+                OnPropertyChanged(nameof(ElapsedText));
+                if (IsRecording && _manager.NeedsStop && StopCommand.CanExecute(null)) StopCommand.Execute(null);
+            });
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsRecording), nameof(IsAnalyzing), nameof(IsError))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsRecording), nameof(IsAnalyzing), nameof(IsError), nameof(ShowRecovery))]
     private RecordState _state = RecordState.Idle;
 
     [ObservableProperty] private string _label = "";
@@ -61,6 +68,15 @@ public sealed partial class RecordViewModel : ObservableObject
 
     [ObservableProperty] private string? _errorDetail;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRecovery), nameof(DismissLabel))]
+    private bool _hasRecovery;
+    public bool ShowRecovery => HasRecovery && (IsIdle || IsError);
+    public string DismissLabel => HasRecovery ? "Keep for later" : "Try again";
+
+    /// <summary>The microphone picker (while idle).</summary>
+    public MicrophonePickerViewModel Microphone { get; }
+
     /// <summary>
     /// What the Shell puts in the panel: next to the record button while idle (the Import button),
     /// the live-window choice (while idle and while recording), and at the bottom (what an import is
@@ -77,7 +93,7 @@ public sealed partial class RecordViewModel : ObservableObject
     public bool IsRecording => State == RecordState.Recording;
     public bool IsAnalyzing => State == RecordState.Analyzing;
     public bool IsError => State == RecordState.Error;
-    public string ElapsedText => $"{_elapsed.Elapsed:m\\:ss}";
+    public string ElapsedText => _elapsed.Elapsed.TotalHours >= 1 ? $"{_elapsed.Elapsed:h\\:mm\\:ss}" : $"{_elapsed.Elapsed:m\\:ss}";
 
     /// <summary>Shown under the panel when the analysis engine can't run (recording still works).</summary>
     public string? EngineWarning => _manager.EngineWarning;
@@ -127,6 +143,23 @@ public sealed partial class RecordViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task RecoverAsync()
+    {
+        State = RecordState.Analyzing;
+        ErrorDetail = null;
+        AnalysisProgress = 0;
+        _analysisClock.Restart();
+        try
+        {
+            await _manager.RecoverAsync(Label, new ThrottledProgress(f => AnalysisProgress = Math.Max(AnalysisProgress, 100 * f)));
+            await _manager.FinishAsync();
+            HasRecovery = _manager.CanRecover;
+            State = RecordState.Idle;
+        }
+        catch (Exception ex) { Fail("couldn't recover that take", ex); }
+    }
+
+    [RelayCommand]
     private void Retry()
     {
         ErrorDetail = null;
@@ -137,6 +170,7 @@ public sealed partial class RecordViewModel : ObservableObject
     {
         _clock.Stop();
         _manager.Cancel();
+        HasRecovery = _manager.CanRecover;
         ErrorDetail = $"{what} 🌧️ — {ex.Message}";
         State = RecordState.Error;
     }
@@ -148,6 +182,8 @@ public static class RecordingFeature
     {
         services.AddSingleton<RecordingManager>();
         services.AddSingleton<ILiveSession>(sp => sp.GetRequiredService<RecordingManager>());
+        services.AddSingleton<ISettingKey>(RecordSettings.Microphone);
+        services.AddSingleton<MicrophonePickerViewModel>();
         services.AddSingleton<RecordViewModel>();
         return services;
     }

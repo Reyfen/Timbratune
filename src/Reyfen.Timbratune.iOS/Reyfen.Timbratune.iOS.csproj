@@ -15,7 +15,8 @@
     <ApplicationTitle>Timbratune</ApplicationTitle>
     <!-- CFBundleVersion: must grow with every upload; CI passes its run number. -->
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <!-- The Apple marketing version has three fields. Keep the four-part product ID in the assembly. -->
+    <ApplicationDisplayVersion>$([System.Version]::Parse('$(Version)').ToString(3))</ApplicationDisplayVersion>
     <!-- Devices only: SoundFlow ships miniaudio for ios-arm64, not for the simulator. -->
     <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
     <!-- Everything is compiled ahead of time except SoundFlow, which runs in the interpreter: it
@@ -63,4 +64,22 @@
     <ProjectReference Include="..\Reyfen.Timbratune\Reyfen.Timbratune.csproj" />
     <ProjectReference Include="..\Reyfen.Timbratune.Audio.SoundFlow\Reyfen.Timbratune.Audio.SoundFlow.csproj" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(PrivateEngineDir)' != ''">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);OFFICIAL_ENGINE</DefineConstants>
+    <SupportedOSPlatformVersion>15.1</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' == ''">
+    <Compile Remove="Private/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PrivateEngineDir)' != ''">
+    <NativeReference Include="$(PrivateEngineDir)/TimbratuneEngine.framework">
+      <Kind>Framework</Kind>
+      <SmartLink>false</SmartLink>
+    </NativeReference>
+    <BundleResource Include="$(PrivateEngineDir)/licenses/*.txt" LogicalName="Weight/licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="VerifyAppleFramework" BeforeTargets="PrepareForBuild" Condition="'$(PrivateEngineDir)' != ''">
+    <Error Condition="!Exists('$(PrivateEngineDir)/TimbratuneEngine.framework/TimbratuneEngine')" Text="Missing Timbratune device framework" />
+  </Target>
 </Project>

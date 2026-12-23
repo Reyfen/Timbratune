@@ -16,6 +16,30 @@ public static class WavDecoder
 
     public static Sound Decode(Stream stream)
     {
+        var source = Open(stream);
+        return source.Read(0, checked((int)source.Frames));
+    }
+
+    /// <summary>Read the header once. Ranges refer to sample frames on the caller's open stream.</summary>
+    public sealed class Source(Stream stream, long offset, long frames, int rate, int channels, int bytes, ushort format)
+    {
+        public long Frames { get; } = frames;
+        public int Rate { get; } = rate;
+        public int Channels { get; } = channels;
+
+        public Sound Read(long start, int count)
+        {
+            if (start < 0 || count < 0 || start > Frames - count) throw new ArgumentOutOfRangeException(nameof(start));
+            if (stream.CanSeek) stream.Position = offset + start * Channels * bytes;
+            else if (start != 0) throw new NotSupportedException("Audio stream cannot seek.");
+            var data = new byte[checked(count * Channels * bytes)];
+            stream.ReadExactly(data);
+            return new Sound(Deinterleave(data, count, Channels, bytes, format), Rate);
+        }
+    }
+
+    public static Source Open(Stream stream)
+    {
         using var reader = new BinaryReader(stream, Encoding.ASCII, leaveOpen: true);
         var riff = Tag(reader);
         if (riff is not ("RIFF" or "RF64" or "BW64")) throw new FormatException("Not a RIFF file.");
@@ -41,6 +65,7 @@ public static class WavDecoder
 
             if (id == "fmt ")
             {
+                if (size < 16 || size > 65536) throw new FormatException("Invalid WAVE format size.");
                 var fmt = reader.ReadBytes((int)size);
                 format = BinaryPrimitives.ReadUInt16LittleEndian(fmt);
                 channels = BinaryPrimitives.ReadUInt16LittleEndian(fmt.AsSpan(2));
@@ -51,6 +76,7 @@ public static class WavDecoder
             }
             else if (id == "ds64" && riff != "RIFF")
             {
+                if (size > 65536) throw new FormatException("Invalid ds64 size.");
                 var ds64 = reader.ReadBytes((int)size);
                 if (ds64.Length >= 16) ds64DataSize = BinaryPrimitives.ReadInt64LittleEndian(ds64.AsSpan(8));
                 if ((size & 1) == 1) reader.ReadByte();
@@ -62,9 +88,11 @@ public static class WavDecoder
                 var bytesPerSample = (bits + 7) / 8;
                 var length = size == uint.MaxValue && ds64DataSize is { } big ? big : size;
                 var available = stream.CanSeek ? Math.Min(length, stream.Length - stream.Position) : length;
-                var frames = (int)(available / (channels * (uint)bytesPerSample));
-                var data = reader.ReadBytes(frames * channels * bytesPerSample);
-                return new Sound(Deinterleave(data, frames, channels, bytesPerSample, format), rate);
+                if (available < 0 || rate > int.MaxValue ||
+                    (format == IeeeFloat ? bytesPerSample is not (4 or 8) : bytesPerSample is < 1 or > 4))
+                    throw new FormatException("Invalid WAVE layout.");
+                return new Source(stream, stream.CanSeek ? stream.Position : 0,
+                    available / (channels * bytesPerSample), (int)rate, channels, bytesPerSample, format);
             }
             else
             {

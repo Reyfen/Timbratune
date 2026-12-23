@@ -19,13 +19,14 @@ public sealed class FileReplayRecorder(string wavPath) : IAudioRecorder
     public int SampleRate { get; private set; } = 44100;
     public event SamplesCapturedHandler? SamplesCaptured;
 
-    public void Start()
+    public void Start() => Start(Path.Combine(Path.GetTempPath(), $"timbratune-take-{Guid.NewGuid():N}.wav"));
+
+    public void Start(string path)
     {
         Acoustics.Sound sound;
         using (var stream = File.OpenRead(wavPath)) sound = Acoustics.WavDecoder.Decode(stream);
         SampleRate = (int)Math.Round(sound.SamplingFrequency);
         var samples = sound.ToMono().Select(v => (float)v).ToArray();
-        var path = Path.Combine(Path.GetTempPath(), $"timbratune-take-{Guid.NewGuid():N}.wav");
         _writer = new WavWriter(path, SampleRate);
         _cts = new CancellationTokenSource();
         var token = _cts.Token;

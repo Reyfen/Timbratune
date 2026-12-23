@@ -56,8 +56,6 @@ public sealed partial class AboutViewModel : ObservableObject
     public string? DataFolderHint => _platform.DataFolderHint;
 
     public string CreditsText => AppInfo.CreditsText;
-    public Uri EuphoniaUri => AppInfo.EuphoniaUri;
-    public Uri PraatUri => AppInfo.PraatUri;
 
     /// <summary>Why the folder couldn't be opened; null = nothing to say.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasStatus))] private string? _status;

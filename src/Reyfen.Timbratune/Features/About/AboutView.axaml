@@ -19,13 +19,9 @@
       <TextBlock Classes="footnote" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                  Text="{Binding Status}" IsVisible="{Binding HasStatus}" />
     </StackPanel>
-    <!-- credits: name, version, developer, and where it comes from (links open the browser) -->
+    <!-- Product version, developer and optional decoder credit -->
     <WrapPanel HorizontalAlignment="Center">
       <TextBlock Classes="footnote" Text="{Binding CreditsText}" />
-      <TextBlock Classes="footnote" Text=" · a fork of " />
-      <HyperlinkButton Classes="footlink" Content="Euphonia" NavigateUri="{Binding EuphoniaUri}" />
-      <TextBlock Classes="footnote" Text=" · algorithms inspired by " />
-      <HyperlinkButton Classes="footlink" Content="Praat" NavigateUri="{Binding PraatUri}" />
       <TextBlock Classes="footnote" Text=" · some imports decoded by " IsVisible="{Binding UsesFfmpeg}" />
       <HyperlinkButton Classes="footlink" Content="FFmpeg (LGPL)" NavigateUri="{Binding FfmpegUri}" IsVisible="{Binding UsesFfmpeg}" />
     </WrapPanel>

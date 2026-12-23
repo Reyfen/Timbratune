@@ -4,44 +4,70 @@
              xmlns:c="using:Reyfen.Timbratune.Controls"
              x:Class="Reyfen.Timbratune.Features.LiveMonitor.LiveTimelinesView"
              x:DataType="lm:LiveTimelinesViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="TrainingTimeline" x:DataType="lm:TimelineViewModel">
+      <Border Classes="card" Padding="10">
+        <Grid RowDefinitions="50,Auto">
+          <Grid Classes="cue-header" ColumnDefinitions="*,Auto" RowDefinitions="26,24">
+            <TextBlock Classes="label" Text="{Binding Title}" VerticalAlignment="Center" />
+            <c:ZoneText Grid.Column="1" Classes="live-value" Width="112" Text="{Binding ValueText}" ZoneColor="{Binding ValueZone}" />
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="cap" FontSize="11" Text="{Binding Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+          </Grid>
+          <c:TimelineChart Grid.Row="1" Classes="plot primary" Line="{Binding Line}" Zones="{Binding Zones}"
+                           Lo="{Binding Lo}" Hi="{Binding Hi}" SpeechAxis="{Binding SpeechAxis}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="MetricTimeline" x:DataType="lm:TimelineViewModel">
+      <Border Classes="card" Padding="14,12">
+        <StackPanel Spacing="2">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="label" Text="{Binding Title}" VerticalAlignment="Center" />
+            <c:ZoneText Grid.Column="1" Classes="live-value" Text="{Binding ValueText}" ZoneColor="{Binding ValueZone}" />
+          </Grid>
+          <TextBlock Classes="cap" FontSize="11" Text="{Binding Caption}" />
+          <c:TimelineChart Classes="plot secondary" Margin="0,6,0,0" Line="{Binding Line}" Zones="{Binding Zones}"
+                           Lo="{Binding Lo}" Hi="{Binding Hi}" SpeechAxis="{Binding SpeechAxis}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
   <!-- Live while recording. Every graph is drawn over its metric's zones (same colours
        as the cards): where the current point sits is the feedback. The time axis grows
        in 10-second steps, or slides when a window is chosen. -->
-  <StackPanel Spacing="8">
+  <c:GraphSection Spacing="8" FirstCards="{Binding #LiveCards}">
     <WrapPanel>
       <TextBlock Classes="section" Text="🔴 Live" Margin="0,0,8,0" />
-      <TextBlock Classes="section-sub" Text="· the dot is where you are now; the line is smoothed and settles as you keep talking" />
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="8,0,0,0">
+        <TextBlock Classes="cap" Text="Input" VerticalAlignment="Center" />
+        <ProgressBar Width="94" MinWidth="0" Height="7" Minimum="-60" Maximum="0" Value="{Binding InputLevel, Mode=OneWay}"
+                     Foreground="{DynamicResource InkHeadingBrush}" VerticalAlignment="Center" />
+        <TextBlock Classes="cap" Text="{Binding InputText}" Width="92" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Classes="section-sub" Text="{Binding TimeHint}" />
     </WrapPanel>
 
-    <Border Classes="card" Padding="10,12">
-      <StackPanel Spacing="4">
-        <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,0">
-          <TextBlock Classes="label" Text="Pitch" VerticalAlignment="Center" />
-          <c:ZoneText Grid.Column="1" Classes="live-value" Text="{Binding PitchText}" ZoneColor="{Binding PitchZone}" />
+    <c:CardGrid x:Name="LiveCards" Classes="graphs primary">
+      <ContentControl Content="{Binding SizeChart}" ContentTemplate="{StaticResource TrainingTimeline}" HorizontalContentAlignment="Stretch" />
+      <ContentControl Content="{Binding WeightChart}" ContentTemplate="{StaticResource TrainingTimeline}" HorizontalContentAlignment="Stretch" />
+      <Border Classes="card" Padding="10">
+        <Grid RowDefinitions="50,Auto">
+          <Grid Classes="cue-header" ColumnDefinitions="*,Auto" RowDefinitions="26,24">
+            <TextBlock Classes="label" Text="Pitch" VerticalAlignment="Center" />
+            <c:ZoneText Grid.Column="1" Classes="live-value" Width="112" Text="{Binding PitchText}" ZoneColor="{Binding PitchZone}" />
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="cap" FontSize="11" Text="{Binding WindowPitch}" />
+          </Grid>
+          <c:ContourChart Grid.Row="1" Classes="plot primary" Detail="{Binding Detail}" LiveLine="{Binding PitchLine}" Zones="{Binding PitchZones}"
+                          SpeechAxis="{Binding SpeechAxis}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
         </Grid>
-        <c:ContourChart Detail="{Binding Detail}" LiveLine="{Binding PitchLine}" Zones="{Binding PitchZones}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
-      </StackPanel>
-    </Border>
+      </Border>
+      <ContentControl Content="{Binding VariabilityChart}" ContentTemplate="{StaticResource TrainingTimeline}" HorizontalContentAlignment="Stretch" />
+    </c:CardGrid>
 
-    <ItemsControl ItemsSource="{Binding Timelines}">
+    <ItemsControl ItemsSource="{Binding OtherCharts}" ItemTemplate="{StaticResource MetricTimeline}">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><c:CardGrid MinItemWidth="340" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><c:CardGrid Classes="graphs" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="lm:TimelineViewModel">
-          <Border Classes="card" Padding="14,12">
-            <StackPanel Spacing="2">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="label" Text="{Binding Title}" VerticalAlignment="Center" />
-                <c:ZoneText Grid.Column="1" Classes="live-value" Text="{Binding ValueText}" ZoneColor="{Binding ValueZone}" />
-              </Grid>
-              <TextBlock Classes="cap" FontSize="11" Text="{Binding Caption}" />
-              <c:TimelineChart Margin="0,6,0,0" Line="{Binding Line}" Zones="{Binding Zones}"
-                               Lo="{Binding Lo}" Hi="{Binding Hi}" AxisStart="{Binding AxisStart}" AxisDuration="{Binding AxisDuration}" />
-            </StackPanel>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
     </ItemsControl>
-  </StackPanel>
+  </c:GraphSection>
 </UserControl>

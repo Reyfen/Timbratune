@@ -60,6 +60,7 @@ public sealed partial class TakeLibraryViewModel : ObservableObject
     /// <summary>Newest first, for the switcher and "All recordings".</summary>
     public ObservableCollection<TakeCardViewModel> Items { get; } = [];
 
+    public int? ActiveId => _active.Active?.Id;
     public bool ShowSwitcher => Items.Count > 1;
     public bool NoRecordings => Items.Count == 0;
 
@@ -95,6 +96,7 @@ public sealed partial class TakeLibraryViewModel : ObservableObject
     {
         var active = _active.Active?.Id;
         foreach (var card in Items) card.IsActive = card.Id == active;
+        OnPropertyChanged(nameof(ActiveId));
     }
 }
 

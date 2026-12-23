@@ -7,11 +7,22 @@ namespace Reyfen.Timbratune.Core.Analysis;
 /// </summary>
 public interface IAnalysisEngine
 {
+    bool HasPerceivedWeight => false;
+    ILiveAnalysis StartLive(int rate) => new CommunitySession(rate);
+    IAnalysisEngine WithRecording(ILiveAnalysis? live) => this;
+
     /// <summary>True when the engine can run.</summary>
     bool IsAvailable { get; }
 
     /// <summary>Human-readable reason when <see cref="IsAvailable"/> is false.</summary>
     string? UnavailableReason { get; }
+
+    /// <summary>
+    /// This engine measuring formants with <paramref name="method"/>: a take re-analysed for a
+    /// missing part (e.g. the trend backfill) must keep the method its numbers were made with.
+    /// Engines with one method (the Praat reference: Legacy) return themselves.
+    /// </summary>
+    IAnalysisEngine WithFormantMethod(Ceilings.FormantCeilingMethod method) => this;
 
     /// <param name="progress">Receives the fraction done (0–1) while the analysis runs, when the engine can tell.</param>
     Task<AnalysisResult> AnalyzeAsync(string wavPath, double registerFloorHz = AnalysisPostProcessor.DefaultRegisterFloorHz,

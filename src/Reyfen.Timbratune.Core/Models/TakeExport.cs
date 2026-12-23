@@ -18,6 +18,9 @@ public sealed class TakeExport
     public string AppVersion { get; set; } = "";
     /// <summary>UTC, ISO 8601.</summary>
     public string ExportedAt { get; set; } = "";
+    /// <summary>The device that exported the .tmbr file (null in a take folder's take.json and in older files).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DeviceDescription? ExportedOn { get; set; }
 
     public ExportedTake Take { get; set; } = new();
     public ExportedAudio Audio { get; set; } = new();
@@ -25,6 +28,12 @@ public sealed class TakeExport
 
     /// <summary>The take's metrics: the stat cards, resonance gauges and register cards.</summary>
     public Recording Metrics { get; set; } = new();
+
+    // List display cache. Preserve the legacy raw metric and its export schema.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Quartiles? LocalMovement { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasSpeechSummary { get; set; }
 
     /// <summary>The saved take: 10 ms pitch contour, phrases, register summary, trends (null in a take folder's take.json).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -48,6 +57,9 @@ public sealed class ExportedTake
     /// <summary>The file the take was imported from (kept in take folders, left out of exports).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? SourceFile { get; set; }
+    /// <summary>The device it was recorded on (kept through exports); null for imported audio files and older takes.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DeviceDescription? RecordedOn { get; set; }
 }
 
 public sealed class ExportedAudio
@@ -68,7 +80,14 @@ public sealed class AnalysisSettings
     public double PitchStepS { get; set; }
     public double IntensityStepS { get; set; }
     public double HnrStepS { get; set; }
+    /// <summary>The take's formant ceiling (Hz): with <see cref="FormantMethod"/> "path", the one of most of the take.</summary>
     public double FormantCeilingHz { get; set; }
+    /// <summary>"path" (the ceiling followed the voice, v0.4.0 and later) or "legacy" (5500/5000 Hz); null in older exports.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? FormantMethod { get; set; }
+    /// <summary>The candidate ceilings (Hz) of the path; null otherwise.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<double>? FormantCeilingsHz { get; set; }
     public int FormantCount { get; set; }
     public double FormantWindowS { get; set; }
     public double FormantStepS { get; set; }

@@ -33,6 +33,7 @@ public sealed class WavWriter : IDisposable
         _sampleRate = sampleRate;
         _channels = (short)channels;
         WriteHeader(); // placeholder sizes, patched on dispose
+        _stream.Flush(); // preserve enough information to repair interrupted recordings
     }
 
     /// <summary>The file being written; only for a writer made with a path.</summary>
@@ -45,6 +46,8 @@ public sealed class WavWriter : IDisposable
     /// <summary>Appends float samples (−1..1, interleaved) as PCM16.</summary>
     public void Write(ReadOnlySpan<float> samples)
     {
+        if (_dataBytes + 2L * samples.Length > uint.MaxValue - 36L)
+            throw new IOException("The recording has reached the WAV size limit.");
         Span<byte> buffer = stackalloc byte[4096];
         var i = 0;
         while (i < samples.Length)
@@ -86,10 +89,16 @@ public sealed class WavWriter : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _stream.Position = 0;
-        WriteHeader();
-        if (_leaveOpen) _stream.Flush();
-        else _stream.Dispose();
+        try
+        {
+            _stream.Position = 0;
+            WriteHeader();
+            _stream.Flush();
+        }
+        finally
+        {
+            if (!_leaveOpen) _stream.Dispose();
+        }
     }
 
     private void WriteHeader()
@@ -133,7 +142,7 @@ public static class WaveformPeaks
             while (reader.BaseStream.Position + 8 <= reader.BaseStream.Length)
             {
                 var id = Encoding.ASCII.GetString(reader.ReadBytes(4));
-                var size = reader.ReadInt32();
+                var size = (long)reader.ReadUInt32();
                 if (id == "fmt ")
                 {
                     format = reader.ReadInt16();
@@ -148,10 +157,9 @@ public static class WaveformPeaks
                 {
                     var bytesPerSample = bits / 8;
                     if (bytesPerSample == 0 || channels == 0) return [];
-                    var available = Math.Min(size, (int)(reader.BaseStream.Length - reader.BaseStream.Position));
-                    var data = reader.ReadBytes(available);
-                    var frames = data.Length / (bytesPerSample * channels);
-                    return Bin(data, frames, channels, bytesPerSample, format == 3, bins);
+                    var available = Math.Min(size, reader.BaseStream.Length - reader.BaseStream.Position);
+                    var frames = available / (bytesPerSample * channels);
+                    return Bin(reader.BaseStream, frames, channels, bytesPerSample, format == 3, bins);
                 }
                 else
                 {
@@ -163,14 +171,17 @@ public static class WaveformPeaks
         return [];
     }
 
-    private static float[] Bin(byte[] data, int frames, int channels, int bytesPerSample, bool isFloat, int bins)
+    private static float[] Bin(Stream stream, long frames, int channels, int bytesPerSample, bool isFloat, int bins)
     {
         if (frames == 0 || bins <= 0) return [];
         var peaks = new float[bins];
         var frameBytes = bytesPerSample * channels;
-        for (var f = 0; f < frames; f++)
+        var block = Math.Max(1, 65536 / frameBytes);
+        var data = new byte[block * frameBytes];
+        for (long f = 0; f < frames; f++)
         {
-            var o = f * frameBytes; // first channel is enough for a preview
+            var o = (int)(f % block) * frameBytes;
+            if (o == 0) stream.ReadExactly(data.AsSpan(0, (int)Math.Min(block, frames - f) * frameBytes)); // first channel is enough for a preview
             float v = bytesPerSample switch
             {
                 2 => BinaryPrimitives.ReadInt16LittleEndian(data.AsSpan(o)) / 32768f,
