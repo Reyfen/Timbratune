@@ -12,9 +12,10 @@ Xcode, so the build runs on GitHub Actions (`.github/workflows/ios.yml`) and goe
 | Home-screen name | Timbratune |
 | Minimum iOS | 15.1 for official builds, 15.0 for community builds. Both support iPhone and iPad (arm64) |
 | Apple version | Three fields from `Directory.Build.props`. The independent Apple build counter is the workflow run number. |
-| In-app and exported version | Branch builds use the verified framework revision as the fourth number. A release tag or `--release` keeps the public three-part version. |
+| In-app version | The footer uses the four-part build number, including the revision from the verified engine framework. Use `AppInfo.VersionText` for the same label in Settings. |
+| Export version | A branch build writes the four-part version to `app_version`. A release tag or `--release` writes the three-part public version. |
 
-For example, TestFlight can list 0.4.0 (33) while the app and a newly exported `.tmbr` show 0.4.0.37. The export field `app_version` identifies the writer. It cannot identify which engine originally analyzed an older recording. Select the release build before App Store submission because promoting an existing TestFlight binary does not change its embedded version.
+For a build with engine 0.4.0.38, the app shows `v0.4.0.38` while Apple lists `0.4.0` and a separate build counter. The export identifies the app that wrote the file. An older take may have been analyzed by an earlier engine. Select the release build before App Store submission because promoting an existing TestFlight binary does not change its embedded version.
 
 ## Building
 

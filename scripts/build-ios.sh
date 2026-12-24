@@ -45,11 +45,11 @@ trap 'rm -rf -- "$engine_stage"' EXIT
 : "${TT_ENGINE_ARCHIVE:?Set the path to the device framework archive}"
 : "${TT_ENGINE_SHA256:?Set the expected SHA-256 digest from the private build}"
 engine_version="$(python3 "$root/scripts/inject_ios.py" "$TT_ENGINE_ARCHIVE" "$TT_ENGINE_SHA256" "$engine_stage/apple" "$version")"
-# Keep the signed app's marketing version at three fields. The shared UI and
-# .tmbr exporter read the product version of the Core assembly.
+# The footer uses the verified file revision. The .tmbr exporter uses the product
+# version and the signed app always has a three-part marketing version.
 product_version="$engine_version"
 if [ "$release" = true ]; then product_version="$version"; fi
-echo "App and export version $product_version, engine $engine_version"
+echo "In-app version $engine_version, export version $product_version"
 out="$root/publish/Timbratune-ios"
 rm -rf "$out"
 dotnet publish "$root/src/Reyfen.Timbratune.iOS/Reyfen.Timbratune.iOS.csproj" -c Release \
