@@ -7,7 +7,18 @@ import sys
 import zipfile
 
 
-def unpack(archive, expected, target):
+def internal_version(meta, marketing):
+    # The framework revision is assigned by the engine build. The Apple upload
+    # counter belongs to the app and must never be used as the engine revision.
+    if not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', marketing) or meta.get('CFBundleShortVersionString') != marketing:
+        raise ValueError('Framework does not match the app release')
+    revision = meta.get('CFBundleVersion')
+    if not isinstance(revision, str) or not re.fullmatch(r'[1-9][0-9]{0,4}', revision) or int(revision) > 65534:
+        raise ValueError('Expected a positive engine build revision')
+    return f'{marketing}.{revision}'
+
+
+def unpack(archive, expected, target, marketing=None):
     if not re.fullmatch('[a-fA-F0-9]{64}',expected) or hashlib.sha256(archive.read_bytes()).hexdigest()!=expected.lower():
         raise ValueError('iOS engine digest mismatch')
     framework='TimbratuneEngine.framework/'
@@ -23,6 +34,7 @@ def unpack(archive, expected, target):
                 meta.get('CFBundleSupportedPlatforms'),meta.get('MinimumOSVersion')) != (
                 'pl.eleanorakagner.timbratune.engine','TimbratuneEngine','FMWK',['iPhoneOS'],'15.1'):
             raise ValueError('Incorrect framework metadata')
+        version = internal_version(meta, marketing) if marketing is not None else None
         data=z.read(binary)
         if data[:8]!=bytes.fromhex('cffaedfe0c000001') or data[12:16]!=bytes.fromhex('06000000'):
             raise ValueError('Expected an ARM64 Mach-O dynamic library')
@@ -34,7 +46,12 @@ def unpack(archive, expected, target):
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(z.read(name))
             dest.chmod(0o755 if name==binary else 0o644)
+        return version
 
 
 if __name__=='__main__':
-    unpack(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3]))
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit('Expected ARCHIVE SHA256 DIRECTORY [MARKETING_VERSION]')
+    version = unpack(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), *sys.argv[4:])
+    if version is not None:
+        print(version)
