@@ -53,6 +53,10 @@ internal static class IosAudioSession
         return $"{gain} · input {input} · {session.SampleRate:0} Hz";
     }
 
+    // Pitch match listens while the reference player is available. Measurement
+    // mode attenuates speaker output, so keep normal playback for this session.
+    public static void EnterMonitoring() => SetMode(AVAudioSessionMode.Default);
+
     /// <summary>After the microphone closed: back to the default mode, for playback.</summary>
     public static void LeaveRecording() => SetMode(AVAudioSessionMode.Default);
 
@@ -100,11 +104,17 @@ internal sealed class IosRecorder : IAudioRecorder
         _peak = 0;
         _samples = 0;
         _clipped = 0;
-        AudioReport.Write("record · " + IosAudioSession.EnterRecording(out var gainSettable));
         try
         {
-            if (monitor) _inner.StartMonitoring();
-            else if (target == null) _inner.Start();
+            if (monitor)
+            {
+                IosAudioSession.EnterMonitoring();
+                _inner.StartMonitoring();
+                return;
+            }
+
+            AudioReport.Write("record · " + IosAudioSession.EnterRecording(out var gainSettable));
+            if (target == null) _inner.Start();
             else _inner.Start(target);
             // Not settable before the microphone opened (the route may still have been changing): once more.
             if (!gainSettable)

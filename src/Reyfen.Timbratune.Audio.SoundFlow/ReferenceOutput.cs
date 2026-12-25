@@ -36,8 +36,10 @@ internal sealed class ReferenceOutput(AudioEngine engine, AudioFormat format) : 
             }
             table[i] = (float)sample;
         }
-        var factor = .105f / table.Max(x => Math.Abs(x));
-        for (var i = 0; i < Length; i++) table[i] *= factor;
+        // Normalize each band-limited table to full scale. Linear interpolation and
+        // the attack/release envelope stay within that peak. The OS controls volume.
+        var peak = table.Max(x => Math.Abs(x));
+        for (var i = 0; i < Length; i++) table[i] /= peak;
         table[Length] = table[0];
         return table;
     }
