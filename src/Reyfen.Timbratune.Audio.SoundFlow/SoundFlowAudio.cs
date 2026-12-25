@@ -25,7 +25,7 @@ public sealed class SoundFlowAudio : IDisposable
     internal MiniAudioEngine Engine { get; }
 
     public IAudioRecorder CreateRecorder() => new SoundFlowRecorder(Engine);
-    public IAudioPlayer CreatePlayer(Func<bool>? useSpeakerTone = null) => new SoundFlowPlayer(Engine, useSpeakerTone);
+    public IAudioPlayer CreatePlayer(Func<double>? speakerVolume = null) => new SoundFlowPlayer(Engine, speakerVolume);
 
     public void Dispose() => Engine.Dispose();
 
@@ -198,7 +198,7 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
 /// One playback device + one SoundPlayer at a time. Playing a new clip stops
 /// the previous one — the "only one player plays" rule from WaveformPlayer.tsx.
 /// </summary>
-internal sealed class SoundFlowPlayer(MiniAudioEngine engine, Func<bool>? useSpeakerTone) : IAudioPlayer, IReferencePlayer
+internal sealed class SoundFlowPlayer(MiniAudioEngine engine, Func<double>? speakerVolume) : IAudioPlayer, IReferencePlayer
 {
     private readonly object _gate = new();
     private AudioPlaybackDevice? _device;
@@ -220,7 +220,7 @@ internal sealed class SoundFlowPlayer(MiniAudioEngine engine, Func<bool>? useSpe
                 _device.Start();
             }
             // Building the first audio device/table can outlive a short press.
-            if (!held.IsCancellationRequested) _reference.Hold(frequency, tone, useSpeakerTone?.Invoke() == true);
+            if (!held.IsCancellationRequested) _reference.Hold(frequency, tone, speakerVolume, held);
             if (held.IsCancellationRequested) _reference.Release();
         }
     }

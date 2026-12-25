@@ -47,8 +47,24 @@ internal static class ReferenceWave
             }
         }
         if (tone == ReferenceTone.BlendedBuzz) Blend(spectrum, midi);
-        if (speaker) ShapeForSpeaker(spectrum, hz, tone);
-        return Render(spectrum);
+        if (!speaker) return Render(spectrum);
+
+        ShapeForSpeaker(spectrum, hz, tone);
+        var profile = SpeakerProfile.For(tone, midi);
+        for (int j = 1; j < spectrum.Length; j++)
+        {
+            double f = hz * (j + 1);
+            double band = Math.Min(1, Math.Min(f / 700, 1100 / f));
+            double phase = Math.PI / 8 * profile.Phase * j * (j + 1);
+            spectrum[j] *= Complex.FromPolarCoordinates(1 + profile.Boost * band * band, phase);
+        }
+        if (profile.Drive > 0) Compress(spectrum, profile.Drive);
+
+        var loud = Render(spectrum);
+        var aligned = new float[Length + 1];
+        for (int i = 0; i <= Length; i++)
+            aligned[i] = (float)(profile.Scale * loud[(i + profile.Shift) % Length]);
+        return aligned;
     }
 
     // Small speakers lose much of the fundamental. Reinforce the low mids, then
@@ -70,6 +86,11 @@ internal static class ReferenceWave
                 spectrum[j] *= .88 * spectrum[0].Magnitude / spectrum[j].Magnitude;
         }
 
+        Compress(spectrum, drive);
+    }
+
+    private static void Compress(Complex[] spectrum, double drive)
+    {
         var cycle = Render(spectrum);
         for (int i = 0; i < Length; i++)
             cycle[i] = (float)Math.Tanh(drive * cycle[i]);
