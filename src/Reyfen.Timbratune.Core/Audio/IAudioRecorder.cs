@@ -81,7 +81,7 @@ public interface IAudioPlayer : IDisposable
 
 
 /// <summary>Persisted device preference. Keep indices stable.</summary>
-// Values are persisted as the Settings dropdown index. Append new tones.
+// Stable identifiers stored in device settings, independent of display order.
 public enum ReferenceTone { Ah = 0, BlendedBuzz = 1, BrightBuzz = 2, Wooo = 3 }
 
 /// <summary>One isolated pitch standard at a time, using the existing output device.</summary>

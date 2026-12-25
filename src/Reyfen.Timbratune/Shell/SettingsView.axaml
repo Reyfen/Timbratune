@@ -35,10 +35,10 @@
               <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="Pitch match tone"/>
               <ComboBox Grid.Column="1" Classes="pill" MinWidth="150" MinHeight="36"
                         AutomationProperties.Name="Pitch match tone" SelectedIndex="{Binding Pitch.ToneIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="Wooo vowel"/>
                 <ComboBoxItem Content="Ahhh vowel"/>
                 <ComboBoxItem Content="Blended buzz"/>
                 <ComboBoxItem Content="Bright buzz"/>
-                <ComboBoxItem Content="Wooo vowel"/>
               </ComboBox>
             </Grid>
           </StackPanel>

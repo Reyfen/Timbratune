@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Media;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
@@ -36,6 +37,33 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
 
     public AndroidApp(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer)
     {
+    }
+
+    // Called on the playback worker for each note, outside the audio callback.
+    // Leave external outputs and uncertain routes on the original reference sound.
+    private bool UseSpeakerTone()
+    {
+        try
+        {
+            if (GetSystemService(AudioService) is not AudioManager manager) return false;
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                using var builder = new AudioAttributes.Builder();
+                builder.SetUsage(AudioUsageKind.Media);
+                builder.SetContentType(AudioContentType.Music);
+                using var media = builder.Build();
+                if (media is null) return false;
+                var routes = manager.GetAudioDevicesForAttributes(media);
+                return routes is { Count: > 0 } && routes.All(d =>
+                    d.Type is AudioDeviceType.BuiltinSpeaker or AudioDeviceType.BuiltinSpeakerSafe);
+            }
+
+            // Older versions expose the available outputs, not the current media route.
+            var outputs = manager.GetDevices(GetDevicesTargets.Outputs);
+            return outputs is not null && outputs.Any(d => d.Type == AudioDeviceType.BuiltinSpeaker)
+                && outputs.All(d => d.Type is AudioDeviceType.BuiltinSpeaker or AudioDeviceType.BuiltinEarpiece);
+        }
+        catch (Java.Lang.RuntimeException) { return false; }
     }
 
     public override void OnCreate()
@@ -79,7 +107,7 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
         services.AddSingleton<IAudioDecoderProvider>(sp => new MiniaudioDecoderProvider(sp.GetRequiredService<SoundFlowAudio>));
         services.AddSingleton<IAudioDecoderProvider, MediaCodecDecoderProvider>();
         services.AddSingleton<IAudioRecorder>(sp => fakeMic is not null ? new FileReplayRecorder(fakeMic) : sp.GetRequiredService<SoundFlowAudio>().CreateRecorder());
-        services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SoundFlowAudio>().CreatePlayer());
+        services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SoundFlowAudio>().CreatePlayer(UseSpeakerTone));
 #if FRAME_TRIAL
         services.AddSingleton<IPermissions, ReplayPermissions>();
 #else

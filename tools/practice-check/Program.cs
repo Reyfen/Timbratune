@@ -268,12 +268,17 @@ internal static class Program
                     var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
                         Avalonia.Automation.AutomationProperties.GetName(b) == "Pitch match tone");
                     var toneSettings = provider.GetRequiredService<Reyfen.Timbratune.Core.Storage.Settings.ISettings>();
-                    if (picker.SelectedIndex != 0 || picker.ItemCount != 4) throw new Exception("Tone defaults");
+                    if (picker.SelectedIndex != 0 || picker.ItemCount != 4 ||
+                        toneSettings.Get(PitchMatchViewModel.ToneKey) != (int)ReferenceTone.Wooo ||
+                        !picker.Items.OfType<ComboBoxItem>().Select(item => item.Content?.ToString())
+                            .SequenceEqual(new[] { "Wooo vowel", "Ahhh vowel", "Blended buzz", "Bright buzz" }))
+                        throw new Exception("Tone order or default");
+                    var expectedTones = new[] { ReferenceTone.Wooo, ReferenceTone.Ah, ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz };
                     foreach (var choice in new[] { 1, 2, 3, 0 })
                     {
                         picker.SelectedIndex = choice;
                         await Task.Delay(60);
-                        if (vm.Pitch.ToneIndex != choice || toneSettings.Get(PitchMatchViewModel.ToneKey) != choice)
+                        if (vm.Pitch.ToneIndex != choice || toneSettings.Get(PitchMatchViewModel.ToneKey) != (int)expectedTones[choice])
                             throw new Exception("Tone preference");
                     }
                     Console.WriteLine("Passed tone selector default and all device settings");
@@ -291,7 +296,13 @@ internal static class Program
                     Console.WriteLine("Passed theme popup Escape");
                     window.Width=1152; window.Height=648;
                     vm.Library.Open();
-                    await Task.Delay(260);
+                    // The resized library may need several frames to realize the card.
+                    for (int attempt=0; attempt<50; attempt++)
+                    {
+                        await Task.Delay(60);
+                        if (window.GetVisualDescendants().OfType<SavedCard>().Any(c =>
+                            c.DataContext is TakeCardViewModel { Id: 8 } && c.Bounds.Width>0)) break;
+                    }
                     var current = vm.Library.ActiveId;
                     var inactive = window.GetVisualDescendants().OfType<SavedCard>()
                         .First(c=>((TakeCardViewModel)c.DataContext!).Id==8);
@@ -415,8 +426,12 @@ internal static class Program
                     var key = window.GetVisualDescendants().OfType<Button>().Single(b=>b.Tag is 55);
                     var note = key.TranslatePoint(new Point(10,10),window)!.Value;
                     window.MouseDown(note,MouseButton.Left);
+                    // Wait for the analysis clock to advance past the pre-hold speech.
+                    double beforeHold = vm.Pitch.Time;
+                    for (int attempt=0; attempt<30 && vm.Pitch.Time < beforeHold+.2; attempt++)
+                        await Task.Delay(50);
                     await Shot("held",260);
-                    if (output.LastTone != ReferenceTone.Ah) throw new Exception("Default reference tone");
+                    if (output.LastTone != ReferenceTone.Wooo) throw new Exception("Default reference tone");
                     if (!vm.Pitch.Held || vm.Pitch.Detected!="G3" || Math.Abs(output.Reference-196)>.1 ||
                         vm.Pitch.Trace.Any(p=>p.T > vm.Pitch.Time-.12 && double.IsFinite(p.Value))) throw new Exception("Reference excluded");
                     window.MouseUp(note,MouseButton.Left);
@@ -429,9 +444,9 @@ internal static class Program
                         await Shot("pads-"+layout.Low,90);
                         if (vm.Pitch.Target<layout.Low || vm.Pitch.Target>layout.High) throw new Exception("Target");
                     }
-                    foreach (var tone in new[] { ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Wooo, ReferenceTone.Ah })
+                    foreach (var tone in new[] { ReferenceTone.Ah, ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Wooo })
                     {
-                        vm.Pitch.ToneIndex = (int)tone;
+                        vm.Pitch.ToneIndex = Array.IndexOf(expectedTones, tone);
                         vm.Pitch.ToneIndex = -1;
                         vm.Pitch.Hold(52);
                         await Task.Delay(150);

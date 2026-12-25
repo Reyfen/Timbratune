@@ -8,21 +8,21 @@ namespace Reyfen.Timbratune.Audio.SoundFlow;
 internal static class ReferenceWave
 {
     internal const int Length = 2048;
-    private static readonly ConcurrentDictionary<(int Midi, ReferenceTone Tone), float[]> Cache = new();
+    private static readonly ConcurrentDictionary<(int Midi, ReferenceTone Tone, bool Speaker), float[]> Cache = new();
     private static readonly double[] Sin = Enumerable.Range(0, Length).Select(i => Math.Sin(Math.Tau * i / Length)).ToArray();
     private static readonly double[] Mix = [.35, .85, .65, 1.90, 3.00];
     private static readonly double[] Cosine = [0,1,-.3524,.5823,-.1798,-.3798,0,.059,0,-.0325,0,.0037,0,-.0302,0,.0064,-.0126,.1232,.018,.1254,.0038,.0588,-.0064,.0358,-.0135,.0314,0,-.0072,0,-.0899,0,-.0409,0,.0372,0,-.059,0,.0006,0,.0086,0,.0208,0,0,0,.0081,0,.0155,0,.0069];
     private static readonly double[] Sine = [0,0,.0292,.6192,.2898,-.3649,0,-.1821,0,-.0208,0,.0295,0,-.0428,0,.1274,-.0133,-.1441,.0059,.0118,.0166,.0445,.0144,.0917,-.0082,.0441,0,.0277,0,-.0657,0,-.0264,0,-.012,0,-.1238,0,.019,0,.0017,0,.0041,0,0,0,-.002,0,.0051,0,.008];
 
-    internal static float[] For(double hz, ReferenceTone tone)
+    internal static float[] For(double hz, ReferenceTone tone, bool speaker = false)
     {
         // The pad layouts select semitones. Keep the actual oscillator frequency independent.
         int midi = (int)Math.Round(69 + 12 * Math.Log2(hz / 440));
         if (midi is < 0 or > 127) throw new ArgumentOutOfRangeException(nameof(hz));
-        return Cache.GetOrAdd((midi, tone), static key => Build(key.Midi, key.Tone));
+        return Cache.GetOrAdd((midi, tone, speaker), static key => Build(key.Midi, key.Tone, key.Speaker));
     }
 
-    private static float[] Build(int midi, ReferenceTone tone)
+    private static float[] Build(int midi, ReferenceTone tone, bool speaker)
     {
         double hz = 440 * Math.Pow(2, (midi - 69) / 12d);
         var spectrum = new Complex[(int)(10500 / hz)];
@@ -47,7 +47,50 @@ internal static class ReferenceWave
             }
         }
         if (tone == ReferenceTone.BlendedBuzz) Blend(spectrum, midi);
+        if (speaker) ShapeForSpeaker(spectrum, hz, tone);
+        return Render(spectrum);
+    }
 
+    // Small speakers lose much of the fundamental. Reinforce the low mids, then
+    // reduce the peak-to-average ratio once per cached cycle, never in the callback.
+    private static void ShapeForSpeaker(Complex[] spectrum, double hz, ReferenceTone tone)
+    {
+        var (boost, drive) = tone switch
+        {
+            ReferenceTone.Wooo => (2.35, 1.5),
+            ReferenceTone.Ah => (1.65, 1.7),
+            _ => (1.1, 1.8)
+        };
+        for (int j = 1; j < spectrum.Length; j++)
+        {
+            double f = hz * (j + 1);
+            double band = Math.Min(1, Math.Min(f / 575, 1100 / f));
+            spectrum[j] *= 1 + boost * band * band;
+            if (tone == ReferenceTone.Wooo && spectrum[j].Magnitude > .88 * spectrum[0].Magnitude)
+                spectrum[j] *= .88 * spectrum[0].Magnitude / spectrum[j].Magnitude;
+        }
+
+        var cycle = Render(spectrum);
+        for (int i = 0; i < Length; i++)
+            cycle[i] = (float)Math.Tanh(drive * cycle[i]);
+
+        // Project the shaped waveform back onto just the original harmonic
+        // frequencies below 10.5 kHz. This also removes any DC offset.
+        for (int j = 0; j < spectrum.Length; j++)
+        {
+            double real = 0, imaginary = 0;
+            for (int i = 0; i < Length; i++)
+            {
+                int k = i * (j + 1);
+                real += cycle[i] * Sin[(k + Length / 4) % Length];
+                imaginary -= cycle[i] * Sin[k % Length];
+            }
+            spectrum[j] = new Complex(real, imaginary) * (2d / Length);
+        }
+    }
+
+    private static float[] Render(Complex[] spectrum)
+    {
         // A single cycle with a repeated endpoint for linear interpolation.
         var table = new float[Length + 1];
         for (int i = 0; i < Length; i++)

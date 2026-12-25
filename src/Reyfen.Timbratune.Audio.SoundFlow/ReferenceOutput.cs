@@ -13,15 +13,14 @@ internal sealed class ReferenceOutput(AudioEngine engine, AudioFormat format) : 
     private Tone? _playing;
     private double _phase, _gain;
 
-    public void Hold(double hz, ReferenceTone tone)
+    public void Hold(double hz, ReferenceTone tone, bool speaker = false)
     {
         var (attack, release) = tone switch
         {
-            ReferenceTone.Ah => (28, 95),
-            ReferenceTone.Wooo => (45, 100),
+            ReferenceTone.Ah or ReferenceTone.Wooo => (28, 95),
             _ => (9, 50)
         };
-        _requested = new Tone(hz * ReferenceWave.Length / Rate, ReferenceWave.For(hz, tone),
+        _requested = new Tone(hz * ReferenceWave.Length / Rate, ReferenceWave.For(hz, tone, speaker),
             1000d / (attack * Rate), Math.Exp(-6660d / (release * Rate)));
     }
     public void Release() => _requested = null;
