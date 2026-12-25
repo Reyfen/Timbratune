@@ -124,7 +124,7 @@ public sealed class PitchMatchManager(IAudioRecorder input, IAudioPlayer output,
         }
     }
 
-    public async Task<bool> PlayAsync(double frequency)
+    public async Task<bool> PlayAsync(double frequency, ReferenceTone tone)
     {
         Reset(true);
         var id = ++_tone;
@@ -138,7 +138,7 @@ public sealed class PitchMatchManager(IAudioRecorder input, IAudioPlayer output,
             if (id != _tone) return false;
             await Task.Run(() =>
             {
-                if (!token.IsCancellationRequested) reference.StartReference(frequency, token);
+                if (!token.IsCancellationRequested) reference.StartReference(frequency, tone, token);
             });
             if (id != _tone)
             {

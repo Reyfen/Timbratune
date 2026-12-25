@@ -80,10 +80,13 @@ public interface IAudioPlayer : IDisposable
 }
 
 
+/// <summary>Persisted device preference. Keep indices stable.</summary>
+public enum ReferenceTone { Ah = 0, BlendedBuzz = 1, BrightBuzz = 2 }
+
 /// <summary>One isolated pitch standard at a time, using the existing output device.</summary>
 public interface IReferencePlayer
 {
-    void StartReference(double frequency, CancellationToken held);
+    void StartReference(double frequency, ReferenceTone tone, CancellationToken held);
     void ReleaseReference();
     void EndPractice();
 }

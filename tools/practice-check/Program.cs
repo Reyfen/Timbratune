@@ -201,6 +201,18 @@ internal static class Program
                     vm.ThemeIndex = 2;
                     vm.Overlays.Push(new SettingsPage());
                     await Shot("small-settings");
+                    var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
+                        Avalonia.Automation.AutomationProperties.GetName(b) == "Pitch match tone");
+                    var toneSettings = provider.GetRequiredService<Reyfen.Timbratune.Core.Storage.Settings.ISettings>();
+                    if (picker.SelectedIndex != 0 || picker.ItemCount != 3) throw new Exception("Tone defaults");
+                    foreach (var choice in new[] { 1, 2, 0 })
+                    {
+                        picker.SelectedIndex = choice;
+                        await Task.Delay(60);
+                        if (vm.Pitch.ToneIndex != choice || toneSettings.Get(PitchMatchViewModel.ToneKey) != choice)
+                            throw new Exception("Tone preference");
+                    }
+                    Console.WriteLine("Passed tone selector default and all device settings");
                     var menu = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
                         Avalonia.Automation.AutomationProperties.GetName(b) == "Theme");
                     menu.Focus();
@@ -340,6 +352,7 @@ internal static class Program
                     var note = key.TranslatePoint(new Point(10,10),window)!.Value;
                     window.MouseDown(note,MouseButton.Left);
                     await Shot("held",260);
+                    if (output.LastTone != ReferenceTone.Ah) throw new Exception("Default reference tone");
                     if (!vm.Pitch.Held || vm.Pitch.Detected!="G3" || Math.Abs(output.Reference-196)>.1 ||
                         vm.Pitch.Trace.Any(p=>p.T > vm.Pitch.Time-.12 && double.IsFinite(p.Value))) throw new Exception("Reference excluded");
                     window.MouseUp(note,MouseButton.Left);
@@ -351,6 +364,15 @@ internal static class Program
                         vm.Pitch.Choose(layout);
                         await Shot("pads-"+layout.Low,90);
                         if (vm.Pitch.Target<layout.Low || vm.Pitch.Target>layout.High) throw new Exception("Target");
+                    }
+                    foreach (var tone in new[] { ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Ah })
+                    {
+                        vm.Pitch.ToneIndex = (int)tone;
+                        vm.Pitch.ToneIndex = -1;
+                        vm.Pitch.Hold(52);
+                        await Task.Delay(150);
+                        if (output.LastTone != tone) throw new Exception("Reference tone selection");
+                        vm.Pitch.Release();
                     }
                     vm.Pitch.Hold(52);
                     vm.Navigation.Visit(Destination.Read);
@@ -790,7 +812,12 @@ internal static class Program
     private sealed class NoPlayer : IAudioPlayer, IReferencePlayer
     {
         public double Reference { get; private set; }
-        public void StartReference(double frequency, CancellationToken held) => Reference=frequency;
+        public ReferenceTone? LastTone { get; private set; }
+        public void StartReference(double frequency, ReferenceTone tone, CancellationToken held)
+        {
+            LastTone = tone;
+            Reference = frequency;
+        }
         public void ReleaseReference() => Reference=0;
         public void EndPractice() => Reference=0;
         public string? CurrentPath { get; private set; }

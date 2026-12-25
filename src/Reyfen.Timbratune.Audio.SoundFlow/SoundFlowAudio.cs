@@ -205,7 +205,7 @@ internal sealed class SoundFlowPlayer(MiniAudioEngine engine) : IAudioPlayer, IR
     private SoundPlayer? _player;
     private volatile ReferenceOutput? _reference;
 
-    public void StartReference(double frequency, CancellationToken held)
+    public void StartReference(double frequency, ReferenceTone tone, CancellationToken held)
     {
         lock (_gate)
         {
@@ -220,7 +220,7 @@ internal sealed class SoundFlowPlayer(MiniAudioEngine engine) : IAudioPlayer, IR
                 _device.Start();
             }
             // Building the first audio device/table can outlive a short press.
-            if (!held.IsCancellationRequested) _reference.Hold(frequency);
+            if (!held.IsCancellationRequested) _reference.Hold(frequency, tone);
             if (held.IsCancellationRequested) _reference.Release();
         }
     }
