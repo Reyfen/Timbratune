@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Reyfen.Timbratune.Core.Analysis;
+using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Storage.Settings;
 using Reyfen.Timbratune.Shared.Navigation;
 
@@ -42,6 +43,10 @@ public sealed partial class PitchMatchViewModel : ObservableObject
     };
     public static readonly SettingKey<int> RangeKey = new("pitchMatch.range", 0, SettingScope.Device, SettingsJson.Default.Int32);
     public static readonly SettingKey<int> TargetKey = new("pitchMatch.target", 55, SettingScope.Device, SettingsJson.Default.Int32);
+    // Keep in SettingsView order. Saved preferences use stable tone IDs.
+    private static readonly ReferenceTone[] ToneOrder =
+        [ReferenceTone.Wooo, ReferenceTone.Ah, ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz];
+    public static readonly SettingKey<int> ToneKey = new("pitchMatch.tone", (int)ReferenceTone.Wooo, SettingScope.Device, SettingsJson.Default.Int32);
     private readonly PitchMatchManager _manager;
     private readonly ISettings _settings;
     private readonly IOverlayHost _host;
@@ -60,9 +65,23 @@ public sealed partial class PitchMatchViewModel : ObservableObject
         _manager = manager;
         _settings = settings;
         _host = host;
+        var tone = settings.Get(ToneKey);
+        _toneIndex = Math.Max(0, Array.IndexOf(ToneOrder, (ReferenceTone)tone));
         _layout = Layouts[Math.Clamp(settings.Get(RangeKey), 0, Layouts.Length - 1)];
         _target = Math.Clamp(settings.Get(TargetKey), Layout.Low, Layout.High);
         _timer.Tick += (_, _) => Tick();
+    }
+
+    private int _toneIndex;
+    public int ToneIndex
+    {
+        get => _toneIndex;
+        set
+        {
+            // Ignore the temporary deselection when the settings view closes.
+            if ((uint)value < ToneOrder.Length && SetProperty(ref _toneIndex, value))
+                _settings.Set(ToneKey, (int)ToneOrder[value]);
+        }
     }
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(RangeLabel))] private PitchLayout _layout;
@@ -122,7 +141,7 @@ public sealed partial class PitchMatchViewModel : ObservableObject
         Held = true;
         Display(Hertz(midi));
         Changed?.Invoke();
-        if (!await _manager.PlayAsync(Hertz(midi)) && Active && Held && Target == midi)
+        if (!await _manager.PlayAsync(Hertz(midi), ToneOrder[ToneIndex]) && Active && Held && Target == midi)
             Status = "Reference audio unavailable";
     }
     private bool IsInRange(int midi) => midi >= Layout.Low && midi <= Layout.High;
@@ -178,6 +197,7 @@ public static class PitchMatchFeature
     {
         services.AddSingleton<ISettingKey>(PitchMatchViewModel.RangeKey);
         services.AddSingleton<ISettingKey>(PitchMatchViewModel.TargetKey);
+        services.AddSingleton<ISettingKey>(PitchMatchViewModel.ToneKey);
         services.AddSingleton<PitchMatchManager>();
         services.AddSingleton<PitchMatchViewModel>();
         return services;

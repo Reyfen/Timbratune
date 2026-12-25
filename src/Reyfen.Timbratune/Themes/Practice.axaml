@@ -106,14 +106,25 @@
   <Style Selector="ComboBox.pill /template/ Border#PopupBorder">
     <Setter Property="Background" Value="{DynamicResource PMenu}" />
     <Setter Property="CornerRadius" Value="15" />
-    <Setter Property="Padding" Value="4" />
+    <!-- Fluent already reserves four vertical units around the list. -->
+    <Setter Property="Padding" Value="4,0" />
     <Setter Property="BorderBrush" Value="{DynamicResource PEdge}" />
   </Style>
   <Style Selector="ComboBox.pill ComboBoxItem">
     <Setter Property="MinHeight" Value="44" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="8,4" />
     <Setter Property="FontSize" Value="14" />
+  </Style>
+  <!-- The global TextBlock foreground otherwise overrides the selected row's ink. -->
+  <Style Selector="ComboBox.pill ComboBoxItem TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
+  </Style>
+  <Style Selector="ComboBox.pill ComboBoxItem:selected TextBlock">
+    <Setter Property="Foreground" Value="#140C1D" />
   </Style>
   <Style Selector="ComboBox.pill ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="#F093C2" />

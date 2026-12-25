@@ -1,67 +1,97 @@
+using Reyfen.Timbratune.Core.Audio;
 using SoundFlow.Abstracts;
 using SoundFlow.Structs;
 
 namespace Reyfen.Timbratune.Audio.SoundFlow;
 
-/// <summary>Replays the owner's single-note reference from Practice.html. No audio files or recording.</summary>
+/// <summary>One isolated pitch at a time. Wavetables are built off the audio callback.</summary>
 internal sealed class ReferenceOutput(AudioEngine engine, AudioFormat format) : SoundComponent(engine, format)
 {
-    private static readonly double[] Cosine = [0,1,-.3524,.5823,-.1798,-.3798,0,.059,0,-.0325,0,.0037,0,-.0302,0,.0064,-.0126,.1232,.018,.1254,.0038,.0588,-.0064,.0358,-.0135,.0314,0,-.0072,0,-.0899,0,-.0409,0,.0372,0,-.059,0,.0006,0,.0086,0,.0208,0,0,0,.0081,0,.0155,0,.0069];
-    private static readonly double[] Sine = [0,0,.0292,.6192,.2898,-.3649,0,-.1821,0,-.0208,0,.0295,0,-.0428,0,.1274,-.0133,-.1441,.0059,.0118,.0166,.0445,.0144,.0917,-.0082,.0441,0,.0277,0,-.0657,0,-.0264,0,-.012,0,-.1238,0,.019,0,.0017,0,.0041,0,0,0,-.002,0,.0051,0,.008];
-    private const int Length = 2048;
     private const double Rate = SoundFlowAudio.SampleRate;
-    private sealed record Tone(double Step, float[] Table);
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, float[]> Tables = new();
+    private sealed class Tone(double step, float[] clean, float[] speaker, double rise, double decay)
+    {
+        public readonly double Step = step, Rise = rise, Decay = decay;
+        public readonly float[] Clean = clean, Speaker = speaker;
+        public volatile float Mix;
+    }
     private volatile Tone? _requested;
     private Tone? _playing;
-    private double _phase, _gain;
+    private double _phase, _gain, _mix;
 
-    public void Hold(double hz)
+    // Interpolate through the middle of the volume range. Reserve the full
+    // fitted profile for the last few steps of the media slider.
+    internal static float SpeakerMix(double volume) => volume switch
     {
-        var count = Math.Min(Cosine.Length, 1 + (int)(Math.Min(10500, Rate * .46) / hz));
-        _requested = new Tone(hz * Length / Rate, Tables.GetOrAdd(count, MakeTable));
+        <= .60 => 0,
+        < .80 => (float)(.45 * (volume - .60) / .20),
+        < .95 => (float)(.45 + .55 * (volume - .80) / .15),
+        >= .95 => 1,
+        _ => 0
+    };
+
+    public void Hold(double hz, ReferenceTone tone, Func<double>? speakerVolume = null, CancellationToken held = default)
+    {
+        var (attack, release) = tone switch
+        {
+            ReferenceTone.Ah or ReferenceTone.Wooo => (28, 95),
+            _ => (9, 50)
+        };
+        var clean = ReferenceWave.For(hz, tone);
+        var speaker = speakerVolume == null ? clean : ReferenceWave.For(hz, tone, true);
+        var note = new Tone(hz * ReferenceWave.Length / Rate, clean, speaker,
+            1000d / (attack * Rate), Math.Exp(-6660d / (release * Rate)))
+        {
+            Mix = SpeakerMix(speakerVolume?.Invoke() ?? 0)
+        };
+        if (held.IsCancellationRequested) return;
+        _requested = note;
+        if (speakerVolume != null && held.CanBeCanceled)
+            _ = FollowVolumeAsync(note, speakerVolume, held);
+    }
+
+    private async Task FollowVolumeAsync(Tone note, Func<double> read, CancellationToken held)
+    {
+        try
+        {
+            while (_requested == note)
+            {
+                await Task.Delay(250, held).ConfigureAwait(false);
+                if (_requested != note || held.IsCancellationRequested) return;
+                note.Mix = SpeakerMix(read());
+            }
+        }
+        catch (OperationCanceledException) when (held.IsCancellationRequested) { }
     }
     public void Release() => _requested = null;
-
-    private static float[] MakeTable(int count)
-    {
-        var table = new float[Length + 1];
-        for (var i = 0; i < Length; i++)
-        {
-            double sample = 0;
-            for (var j = 1; j < count; j++)
-            {
-                var angle = 2 * Math.PI * i * j / Length;
-                sample += Cosine[j] * Math.Cos(angle) + Sine[j] * Math.Sin(angle);
-            }
-            table[i] = (float)sample;
-        }
-        var factor = .105f / table.Max(x => Math.Abs(x));
-        for (var i = 0; i < Length; i++) table[i] *= factor;
-        table[Length] = table[0];
-        return table;
-    }
 
     protected override void GenerateAudio(Span<float> buffer, int channels)
     {
         var requested = _requested;
-        var decay = Math.Exp(-1 / (.009 * Rate));
+        double target = requested?.Mix ?? _mix;
         for (int i = 0; i < buffer.Length; i += channels)
         {
             if (_playing != requested && _gain < .0013)
             {
                 _playing = requested;
                 _phase = _gain = 0;
+                _mix = target;
             }
             if (_playing == null) { buffer[i..].Clear(); return; }
-            _gain = requested == _playing ? Math.Min(1, _gain + 1 / (.012 * Rate)) :
-                requested == null ? _gain * decay : Math.Max(0, _gain - 1 / (.004 * Rate));
+            _gain = requested == _playing ? Math.Min(1, _gain + _playing.Rise) :
+                requested == null ? _gain * _playing.Decay : Math.Max(0, _gain - 1 / (.004 * Rate));
             var index = (int)_phase;
-            var t = _playing.Table;
-            var v = (float)(_gain * (t[index] + (_phase-index) * (t[index+1]-t[index])));
+            // A 40 ms ramp across the aligned cycles avoids an abrupt timbre change.
+            const double step = 1 / (.04 * Rate);
+            _mix += Math.Clamp(target - _mix, -step, step);
+            var a = _playing.Clean;
+            var b = _playing.Speaker;
+            double fraction = _phase - index;
+            double original = a[index] + fraction * (a[index+1] - a[index]);
+            double boosted = b[index] + fraction * (b[index+1] - b[index]);
+            var v = (float)(_gain * (original + _mix * (boosted - original)));
             for (int ch = 0; ch < channels; ch++) buffer[i+ch] = v;
             _phase += _playing.Step;
-            if (_phase >= Length) _phase -= Length;
+            if (_phase >= ReferenceWave.Length) _phase -= ReferenceWave.Length;
         }
     }
 }

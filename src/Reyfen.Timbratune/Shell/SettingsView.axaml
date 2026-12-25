@@ -22,13 +22,26 @@
       <StackPanel Spacing="12" Margin="0,14">
         <TextBlock Classes="practiceHint" Text="Practice" FontWeight="SemiBold"/>
         <Border Background="{DynamicResource PSurface}" CornerRadius="18" Padding="14">
-          <Panel>
-            <rc:MicrophonePickerView DataContext="{Binding Record.Microphone}"/>
-            <Grid ColumnDefinitions="*,Auto" MinHeight="36" IsVisible="{Binding !Record.Microphone.IsVisible}">
-              <TextBlock Text="Microphone" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Classes="practiceHint" Text="Default"/>
+          <StackPanel Spacing="13">
+            <Panel>
+              <rc:MicrophonePickerView DataContext="{Binding Record.Microphone}"/>
+              <Grid ColumnDefinitions="*,Auto" MinHeight="36" IsVisible="{Binding !Record.Microphone.IsVisible}">
+                <TextBlock Text="Microphone" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Classes="practiceHint" Text="Default"/>
+              </Grid>
+            </Panel>
+            <Border Height="1" Background="{DynamicResource PRule}"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="Pitch match tone"/>
+              <ComboBox Grid.Column="1" Classes="pill" MinWidth="150" MinHeight="36"
+                        AutomationProperties.Name="Pitch match tone" SelectedIndex="{Binding Pitch.ToneIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="Wooo vowel"/>
+                <ComboBoxItem Content="Ahhh vowel"/>
+                <ComboBoxItem Content="Blended buzz"/>
+                <ComboBoxItem Content="Bright buzz"/>
+              </ComboBox>
             </Grid>
-          </Panel>
+          </StackPanel>
         </Border>
         <TextBlock Classes="practiceHint" Text="On this device" Margin="0,8,0,0" FontWeight="SemiBold"/>
         <Border Background="{DynamicResource PSurface}" CornerRadius="18" Padding="14">

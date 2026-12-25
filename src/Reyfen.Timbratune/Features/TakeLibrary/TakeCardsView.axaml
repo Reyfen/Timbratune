@@ -6,7 +6,7 @@
     <Style Selector="ComboBox.view /template/ Popup#PART_Popup"><Setter Property="Placement" Value="BottomEdgeAlignedRight"/></Style>
     <Style Selector="ComboBox.compact"><Setter Property="Padding" Value="11,0,2,0"/></Style>
     <Style Selector="ComboBox.compact TextBlock.density"><Setter Property="IsVisible" Value="False"/></Style>
-    <Style Selector="ComboBox.view /template/ Border#PopupBorder"><Setter Property="MinWidth" Value="157"/></Style>
+    <Style Selector="ComboBox.compact /template/ Border#PopupBorder"><Setter Property="MinWidth" Value="150"/></Style>
   </UserControl.Styles>
   <Grid x:Name="Page" RowDefinitions="Auto,Auto,*,Auto" Margin="17,10,17,14">
     <Grid ColumnDefinitions="*,Auto,44" ColumnSpacing="5">

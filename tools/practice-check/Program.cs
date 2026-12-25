@@ -86,6 +86,70 @@ internal static class Program
             try
             {
                 var vm = provider.GetRequiredService<ShellViewModel>();
+                if (args.Contains("menus"))
+                {
+                    var mic = vm.Record.Microphone;
+                    mic.Options.Add(new(null,"System default"));
+                    mic.Options.Add(new("USB","USB microphone with a very long device name"));
+                    mic.Selected = mic.Options[0];
+                    mic.IsVisible = true;
+                    foreach (var (w,h) in new[]{(393, 770), (1152,648), (320,560), (844,335)})
+                    foreach (var dark in new[]{true,false})
+                    {
+                        Application.Current!.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+                        var prefix = $"{w}-{(dark?"dark":"light")}";
+                        var host = new Window { Width=w,Height=h,ShowActivated=false,ShowInTaskbar=false };
+                        host.Show();
+                        int menus = 0;
+                        foreach (var page in new Control[] {
+                            new SettingsView {DataContext=vm},
+                            new TakeCardsView {DataContext=vm.Library},
+                            new ReviewView {DataContext=new Review(vm.Overlays,"Share","Choose format",true,_=>Task.CompletedTask)},
+                            new Reyfen.Timbratune.Features.LiveMonitor.LiveWindowPickerView {DataContext=vm.LiveMonitor}
+                        })
+                        {
+                            host.Content=page;
+                            await Task.Delay(150);
+                            foreach(var box in page.GetVisualDescendants().OfType<ComboBox>().Where(b=>b.IsEffectivelyVisible).ToArray())
+                            {
+                                string name=Avalonia.Automation.AutomationProperties.GetName(box)!.Replace(" ","-");
+                                box.BringIntoView();
+                                await Task.Delay(40);
+                                box.IsDropDownOpen=true;
+                                await Task.Delay(130);
+                                var rows=box.GetRealizedContainers().OfType<ComboBoxItem>().ToArray();
+                                if(rows.Length==0)throw new Exception("No menu items for "+name);
+                                var menu=rows[0].GetVisualAncestors().OfType<Border>().First(b=>b.Name=="PopupBorder");
+                                menus++;
+                                if (!box.Classes.Contains("compact") && Math.Abs(menu.Bounds.Width-box.Bounds.Width)>1)
+                                    throw new Exception($"Popup width differs for {name}");
+                                using var png=new RenderTargetBitmap(new PixelSize((int)menu.Bounds.Width,(int)menu.Bounds.Height));
+                                png.Render(menu);png.Save(Path.Combine(root,prefix+"-"+name+".png"),new PngBitmapEncoderOptions());
+                                Console.WriteLine($"{prefix} {name} field={box.Bounds.Size} popup={menu.Bounds.Size} count={rows.Length}/{box.ItemCount}");
+                                foreach(var row in rows)
+                                {
+                                    foreach(var text in row.GetVisualDescendants().OfType<TextBlock>().Where(b=>b.IsEffectivelyVisible))
+                                    {
+                                        var y=text.TranslatePoint(new Point(0,text.Bounds.Height/2),row)!.Value.Y-row.Bounds.Height/2;
+                                        if (Math.Abs(y)>1 || text.Bounds.Height>text.TextLayout.Height+1.5)
+                                            throw new Exception($"Uncentered {name} item {text.Text}");
+                                        if (row.IsSelected && (text.Foreground is not Avalonia.Media.ISolidColorBrush ink ||
+                                            ink.Color != Avalonia.Media.Color.Parse("#140C1D")))
+                                            throw new Exception($"Selected row contrast for {name}");
+                                        Console.WriteLine($"  {text.Text} center={y:F1} selected={row.IsSelected} color={text.Foreground} size={text.Bounds.Size}");
+                                    }
+                                }
+                                box.IsDropDownOpen=false;
+                                await Task.Delay(30);
+                            }
+                        }
+                        if (menus != 6) throw new Exception($"Expected six dropdowns, found {menus}");
+                        host.Close();
+                    }
+                    exit=0;
+                    return;
+                }
+
                 async Task Shot(string name, int ms = 130)
                 {
                     await Task.Delay(ms);
@@ -201,6 +265,23 @@ internal static class Program
                     vm.ThemeIndex = 2;
                     vm.Overlays.Push(new SettingsPage());
                     await Shot("small-settings");
+                    var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
+                        Avalonia.Automation.AutomationProperties.GetName(b) == "Pitch match tone");
+                    var toneSettings = provider.GetRequiredService<Reyfen.Timbratune.Core.Storage.Settings.ISettings>();
+                    if (picker.SelectedIndex != 0 || picker.ItemCount != 4 ||
+                        toneSettings.Get(PitchMatchViewModel.ToneKey) != (int)ReferenceTone.Wooo ||
+                        !picker.Items.OfType<ComboBoxItem>().Select(item => item.Content?.ToString())
+                            .SequenceEqual(new[] { "Wooo vowel", "Ahhh vowel", "Blended buzz", "Bright buzz" }))
+                        throw new Exception("Tone order or default");
+                    var expectedTones = new[] { ReferenceTone.Wooo, ReferenceTone.Ah, ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz };
+                    foreach (var choice in new[] { 1, 2, 3, 0 })
+                    {
+                        picker.SelectedIndex = choice;
+                        await Task.Delay(60);
+                        if (vm.Pitch.ToneIndex != choice || toneSettings.Get(PitchMatchViewModel.ToneKey) != (int)expectedTones[choice])
+                            throw new Exception("Tone preference");
+                    }
+                    Console.WriteLine("Passed tone selector default and all device settings");
                     var menu = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
                         Avalonia.Automation.AutomationProperties.GetName(b) == "Theme");
                     menu.Focus();
@@ -215,7 +296,13 @@ internal static class Program
                     Console.WriteLine("Passed theme popup Escape");
                     window.Width=1152; window.Height=648;
                     vm.Library.Open();
-                    await Task.Delay(260);
+                    // The resized library may need several frames to realize the card.
+                    for (int attempt=0; attempt<50; attempt++)
+                    {
+                        await Task.Delay(60);
+                        if (window.GetVisualDescendants().OfType<SavedCard>().Any(c =>
+                            c.DataContext is TakeCardViewModel { Id: 8 } && c.Bounds.Width>0)) break;
+                    }
                     var current = vm.Library.ActiveId;
                     var inactive = window.GetVisualDescendants().OfType<SavedCard>()
                         .First(c=>((TakeCardViewModel)c.DataContext!).Id==8);
@@ -339,7 +426,12 @@ internal static class Program
                     var key = window.GetVisualDescendants().OfType<Button>().Single(b=>b.Tag is 55);
                     var note = key.TranslatePoint(new Point(10,10),window)!.Value;
                     window.MouseDown(note,MouseButton.Left);
+                    // Wait for the analysis clock to advance past the pre-hold speech.
+                    double beforeHold = vm.Pitch.Time;
+                    for (int attempt=0; attempt<30 && vm.Pitch.Time < beforeHold+.2; attempt++)
+                        await Task.Delay(50);
                     await Shot("held",260);
+                    if (output.LastTone != ReferenceTone.Wooo) throw new Exception("Default reference tone");
                     if (!vm.Pitch.Held || vm.Pitch.Detected!="G3" || Math.Abs(output.Reference-196)>.1 ||
                         vm.Pitch.Trace.Any(p=>p.T > vm.Pitch.Time-.12 && double.IsFinite(p.Value))) throw new Exception("Reference excluded");
                     window.MouseUp(note,MouseButton.Left);
@@ -351,6 +443,15 @@ internal static class Program
                         vm.Pitch.Choose(layout);
                         await Shot("pads-"+layout.Low,90);
                         if (vm.Pitch.Target<layout.Low || vm.Pitch.Target>layout.High) throw new Exception("Target");
+                    }
+                    foreach (var tone in new[] { ReferenceTone.Ah, ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Wooo })
+                    {
+                        vm.Pitch.ToneIndex = Array.IndexOf(expectedTones, tone);
+                        vm.Pitch.ToneIndex = -1;
+                        vm.Pitch.Hold(52);
+                        await Task.Delay(150);
+                        if (output.LastTone != tone) throw new Exception("Reference tone selection");
+                        vm.Pitch.Release();
                     }
                     vm.Pitch.Hold(52);
                     vm.Navigation.Visit(Destination.Read);
@@ -790,7 +891,12 @@ internal static class Program
     private sealed class NoPlayer : IAudioPlayer, IReferencePlayer
     {
         public double Reference { get; private set; }
-        public void StartReference(double frequency, CancellationToken held) => Reference=frequency;
+        public ReferenceTone? LastTone { get; private set; }
+        public void StartReference(double frequency, ReferenceTone tone, CancellationToken held)
+        {
+            LastTone = tone;
+            Reference = frequency;
+        }
         public void ReleaseReference() => Reference=0;
         public void EndPractice() => Reference=0;
         public string? CurrentPath { get; private set; }

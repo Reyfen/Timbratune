@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Media;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
@@ -36,6 +37,43 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
 
     public AndroidApp(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer)
     {
+    }
+
+    // Called off the audio thread only while a reference is held. Never set device volume.
+    private double SpeakerVolume()
+    {
+        try
+        {
+            if (GetSystemService(AudioService) is not AudioManager manager) return 0;
+            const global::Android.Media.Stream stream = global::Android.Media.Stream.Music;
+            int maximum = manager.GetStreamMaxVolume(stream);
+            if (maximum <= 0) return 0;
+            double volume = (double)manager.GetStreamVolume(stream) / maximum;
+            return volume > .60 && UsesSpeaker(manager) ? volume : 0;
+        }
+        catch (Java.Lang.RuntimeException) { return 0; }
+    }
+
+    private static bool UsesSpeaker(AudioManager manager)
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            using var builder = new AudioAttributes.Builder();
+            builder.SetUsage(AudioUsageKind.Media);
+            builder.SetContentType(AudioContentType.Music);
+            using var media = builder.Build();
+            if (media is null) return false;
+            var routes = manager.GetAudioDevicesForAttributes(media);
+            if (routes is not { Count: > 0 }) return false;
+            foreach (var route in routes)
+                if (route.Type is not (AudioDeviceType.BuiltinSpeaker or AudioDeviceType.BuiltinSpeakerSafe)) return false;
+            return true;
+        }
+
+        // Older versions expose the available outputs, not the current media route.
+        var outputs = manager.GetDevices(GetDevicesTargets.Outputs);
+        return outputs is not null && outputs.Any(d => d.Type == AudioDeviceType.BuiltinSpeaker)
+            && outputs.All(d => d.Type is AudioDeviceType.BuiltinSpeaker or AudioDeviceType.BuiltinEarpiece);
     }
 
     public override void OnCreate()
@@ -79,7 +117,7 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
         services.AddSingleton<IAudioDecoderProvider>(sp => new MiniaudioDecoderProvider(sp.GetRequiredService<SoundFlowAudio>));
         services.AddSingleton<IAudioDecoderProvider, MediaCodecDecoderProvider>();
         services.AddSingleton<IAudioRecorder>(sp => fakeMic is not null ? new FileReplayRecorder(fakeMic) : sp.GetRequiredService<SoundFlowAudio>().CreateRecorder());
-        services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SoundFlowAudio>().CreatePlayer());
+        services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SoundFlowAudio>().CreatePlayer(SpeakerVolume));
 #if FRAME_TRIAL
         services.AddSingleton<IPermissions, ReplayPermissions>();
 #else
