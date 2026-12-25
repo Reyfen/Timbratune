@@ -86,6 +86,70 @@ internal static class Program
             try
             {
                 var vm = provider.GetRequiredService<ShellViewModel>();
+                if (args.Contains("menus"))
+                {
+                    var mic = vm.Record.Microphone;
+                    mic.Options.Add(new(null,"System default"));
+                    mic.Options.Add(new("USB","USB microphone with a very long device name"));
+                    mic.Selected = mic.Options[0];
+                    mic.IsVisible = true;
+                    foreach (var (w,h) in new[]{(393, 770), (1152,648), (320,560), (844,335)})
+                    foreach (var dark in new[]{true,false})
+                    {
+                        Application.Current!.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+                        var prefix = $"{w}-{(dark?"dark":"light")}";
+                        var host = new Window { Width=w,Height=h,ShowActivated=false,ShowInTaskbar=false };
+                        host.Show();
+                        int menus = 0;
+                        foreach (var page in new Control[] {
+                            new SettingsView {DataContext=vm},
+                            new TakeCardsView {DataContext=vm.Library},
+                            new ReviewView {DataContext=new Review(vm.Overlays,"Share","Choose format",true,_=>Task.CompletedTask)},
+                            new Reyfen.Timbratune.Features.LiveMonitor.LiveWindowPickerView {DataContext=vm.LiveMonitor}
+                        })
+                        {
+                            host.Content=page;
+                            await Task.Delay(150);
+                            foreach(var box in page.GetVisualDescendants().OfType<ComboBox>().Where(b=>b.IsEffectivelyVisible).ToArray())
+                            {
+                                string name=Avalonia.Automation.AutomationProperties.GetName(box)!.Replace(" ","-");
+                                box.BringIntoView();
+                                await Task.Delay(40);
+                                box.IsDropDownOpen=true;
+                                await Task.Delay(130);
+                                var rows=box.GetRealizedContainers().OfType<ComboBoxItem>().ToArray();
+                                if(rows.Length==0)throw new Exception("No menu items for "+name);
+                                var menu=rows[0].GetVisualAncestors().OfType<Border>().First(b=>b.Name=="PopupBorder");
+                                menus++;
+                                if (!box.Classes.Contains("compact") && Math.Abs(menu.Bounds.Width-box.Bounds.Width)>1)
+                                    throw new Exception($"Popup width differs for {name}");
+                                using var png=new RenderTargetBitmap(new PixelSize((int)menu.Bounds.Width,(int)menu.Bounds.Height));
+                                png.Render(menu);png.Save(Path.Combine(root,prefix+"-"+name+".png"),new PngBitmapEncoderOptions());
+                                Console.WriteLine($"{prefix} {name} field={box.Bounds.Size} popup={menu.Bounds.Size} count={rows.Length}/{box.ItemCount}");
+                                foreach(var row in rows)
+                                {
+                                    foreach(var text in row.GetVisualDescendants().OfType<TextBlock>().Where(b=>b.IsEffectivelyVisible))
+                                    {
+                                        var y=text.TranslatePoint(new Point(0,text.Bounds.Height/2),row)!.Value.Y-row.Bounds.Height/2;
+                                        if (Math.Abs(y)>1 || text.Bounds.Height>text.TextLayout.Height+1.5)
+                                            throw new Exception($"Uncentered {name} item {text.Text}");
+                                        if (row.IsSelected && (text.Foreground is not Avalonia.Media.ISolidColorBrush ink ||
+                                            ink.Color != Avalonia.Media.Color.Parse("#140C1D")))
+                                            throw new Exception($"Selected row contrast for {name}");
+                                        Console.WriteLine($"  {text.Text} center={y:F1} selected={row.IsSelected} color={text.Foreground} size={text.Bounds.Size}");
+                                    }
+                                }
+                                box.IsDropDownOpen=false;
+                                await Task.Delay(30);
+                            }
+                        }
+                        if (menus != 6) throw new Exception($"Expected six dropdowns, found {menus}");
+                        host.Close();
+                    }
+                    exit=0;
+                    return;
+                }
+
                 async Task Shot(string name, int ms = 130)
                 {
                     await Task.Delay(ms);
@@ -204,8 +268,8 @@ internal static class Program
                     var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b =>
                         Avalonia.Automation.AutomationProperties.GetName(b) == "Pitch match tone");
                     var toneSettings = provider.GetRequiredService<Reyfen.Timbratune.Core.Storage.Settings.ISettings>();
-                    if (picker.SelectedIndex != 0 || picker.ItemCount != 3) throw new Exception("Tone defaults");
-                    foreach (var choice in new[] { 1, 2, 0 })
+                    if (picker.SelectedIndex != 0 || picker.ItemCount != 4) throw new Exception("Tone defaults");
+                    foreach (var choice in new[] { 1, 2, 3, 0 })
                     {
                         picker.SelectedIndex = choice;
                         await Task.Delay(60);
@@ -365,7 +429,7 @@ internal static class Program
                         await Shot("pads-"+layout.Low,90);
                         if (vm.Pitch.Target<layout.Low || vm.Pitch.Target>layout.High) throw new Exception("Target");
                     }
-                    foreach (var tone in new[] { ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Ah })
+                    foreach (var tone in new[] { ReferenceTone.BlendedBuzz, ReferenceTone.BrightBuzz, ReferenceTone.Wooo, ReferenceTone.Ah })
                     {
                         vm.Pitch.ToneIndex = (int)tone;
                         vm.Pitch.ToneIndex = -1;

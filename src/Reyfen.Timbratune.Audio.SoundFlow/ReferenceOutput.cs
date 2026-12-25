@@ -15,7 +15,12 @@ internal sealed class ReferenceOutput(AudioEngine engine, AudioFormat format) : 
 
     public void Hold(double hz, ReferenceTone tone)
     {
-        var (attack, release) = tone == ReferenceTone.Ah ? (28, 95) : (9, 50);
+        var (attack, release) = tone switch
+        {
+            ReferenceTone.Ah => (28, 95),
+            ReferenceTone.Wooo => (45, 100),
+            _ => (9, 50)
+        };
         _requested = new Tone(hz * ReferenceWave.Length / Rate, ReferenceWave.For(hz, tone),
             1000d / (attack * Rate), Math.Exp(-6660d / (release * Rate)));
     }

@@ -29,11 +29,15 @@ internal static class ReferenceWave
         for (int i = 0; i < spectrum.Length; i++)
         {
             int h = i + 1;
-            if (tone == ReferenceTone.Ah)
+            if (tone is ReferenceTone.Ah or ReferenceTone.Wooo)
             {
                 double f = hz * h;
                 double Bump(double center, double width) => Math.Exp(-.5 * Math.Pow((f - center) / width, 2));
-                var amplitude = (1 + 4.1 * Bump(740, 125) + 2.5 * Bump(1210, 145) + 1.9 * Bump(2530, 190)) / Math.Pow(h, 1.55);
+                // Rounded /u/ has lower resonances and less energy in the upper harmonics.
+                // Keep the fundamental clear even when a harmonic lands on the first peak.
+                var amplitude = tone == ReferenceTone.Wooo
+                    ? (1 + 2.25 * Bump(310, 80) + 1.65 * Bump(850, 110) + .42 * Bump(2250, 160)) / Math.Pow(h, 1.85)
+                    : (1 + 4.1 * Bump(740, 125) + 2.5 * Bump(1210, 145) + 1.9 * Bump(2530, 190)) / Math.Pow(h, 1.55);
                 spectrum[i] = new Complex(0, -amplitude);
             }
             else if (h < Cosine.Length)
