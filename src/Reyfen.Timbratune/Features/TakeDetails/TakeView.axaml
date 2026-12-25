@@ -51,7 +51,7 @@
       <Setter Property="FontSize" Value="24" />
     </Style>
   </UserControl.Styles>
-  <!-- One take: stat cards, trends, detail charts, resonance, register & phrasing.
+  <!-- One take: stat cards, trends, resonance, register & phrasing.
        Used for the take in focus and, while recording, for the live take. -->
   <c:GraphSection Spacing="28" FirstCards="{Binding #SummaryCards}" LargeCardHeight="212">
 
@@ -123,29 +123,6 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </StackPanel>
-
-    <Border Classes="card" Padding="14,12">
-      <td:FormantGaugeView DataContext="{Binding Size}" />
-    </Border>
-
-    <c:CardGrid Classes="graphs primary">
-      <Border Classes="card" Padding="10" IsVisible="{Binding ShowWeightLine}">
-        <Grid RowDefinitions="22,36,Auto">
-          <TextBlock Classes="label" Text="Vocal weight" />
-          <TextBlock Grid.Row="1" Classes="cap" Text="{Binding WeightLegend}" FontSize="11" MaxLines="2"
-                     TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-          <c:TimelineChart Grid.Row="2" Classes="plot primary" Line="{Binding WeightLine}" Zones="{Binding WeightZones}" Lo="1" Hi="7"
-                           ReferenceValue="{Binding FinalWeight}" Range="{Binding WeightRange}" AxisDuration="{Binding WeightDuration}" />
-        </Grid>
-      </Border>
-      <Border Classes="card" Padding="10" IsVisible="{Binding ShowSavedPitch}">
-        <Grid RowDefinitions="22,36,Auto">
-          <TextBlock Classes="label" Text="Pitch" />
-          <TextBlock Grid.Row="1" Classes="cap" FontSize="11" Text="Dots show where each phrase ended" TextWrapping="Wrap" />
-          <c:ContourChart Grid.Row="2" Classes="plot primary" Detail="{Binding Detail}" />
-        </Grid>
-      </Border>
-    </c:CardGrid>
 
     <!-- ✨ resonance (ResonanceCard.tsx) -->
     <StackPanel Spacing="8">

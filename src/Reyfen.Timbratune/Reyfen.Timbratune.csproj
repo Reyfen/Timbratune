@@ -19,6 +19,7 @@
     <ProjectReference Include="..\Reyfen.Timbratune.Core\Reyfen.Timbratune.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Features/Read/Presets.json" LogicalName="Timbratune.Presets.json" />
     <AvaloniaResource Include="Assets\icon.ico" />
   </ItemGroup>
   <ItemGroup Condition="'$(TimbratuneReferenceVoices)' == 'true'">

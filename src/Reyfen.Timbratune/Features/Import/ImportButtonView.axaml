@@ -3,7 +3,7 @@
              xmlns:im="using:Reyfen.Timbratune.Features.Import"
              x:Class="Reyfen.Timbratune.Features.Import.ImportButtonView"
              x:DataType="im:ImportViewModel">
-  <Button Classes="outline" Height="48" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+  <Button Classes="practice importPractice" Height="34" CornerRadius="17" FontSize="14" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
           VerticalContentAlignment="Center" Padding="6,0" AutomationProperties.Name="Import"
           ToolTip.Tip="Add audio (.wav, .mp3, .flac) or Timbratune files (.tmbr)"
           Command="{Binding ImportCommand}" IsEnabled="{Binding !IsImporting}">

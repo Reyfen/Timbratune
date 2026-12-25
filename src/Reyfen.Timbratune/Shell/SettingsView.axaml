@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Reyfen.Timbratune.Controls"
+             xmlns:sh="using:Reyfen.Timbratune.Shell"
+             xmlns:ab="using:Reyfen.Timbratune.Features.About"
+             xmlns:cs="using:Reyfen.Timbratune.Features.CheatSheet"
+             xmlns:lm="using:Reyfen.Timbratune.Features.LiveMonitor"
+             xmlns:rc="using:Reyfen.Timbratune.Features.Record"
+             xmlns:td="using:Reyfen.Timbratune.Features.TakeDetails"
+             xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
+             x:Class="Reyfen.Timbratune.Shell.SettingsView"
+             x:DataType="sh:ShellViewModel"
+             Background="{DynamicResource PracticeBackground}">
+  <Grid MaxWidth="634" Margin="17,10,17,12" RowDefinitions="Auto,*">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Classes="practiceHeader" Text="Settings"/>
+      <Button Classes="practice" Grid.Column="1" Command="{Binding CloseOverlayCommand}" AutomationProperties.Name="Close settings">
+        <c:PracticeIcon Glyph="close"/>
+      </Button>
+    </Grid>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="12" Margin="0,14">
+        <TextBlock Classes="practiceHint" Text="Practice" FontWeight="SemiBold"/>
+        <Border Background="{DynamicResource PSurface}" CornerRadius="18" Padding="14">
+          <Panel>
+            <rc:MicrophonePickerView DataContext="{Binding Record.Microphone}"/>
+            <Grid ColumnDefinitions="*,Auto" MinHeight="36" IsVisible="{Binding !Record.Microphone.IsVisible}">
+              <TextBlock Text="Microphone" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Classes="practiceHint" Text="Default"/>
+            </Grid>
+          </Panel>
+        </Border>
+        <TextBlock Classes="practiceHint" Text="On this device" Margin="0,8,0,0" FontWeight="SemiBold"/>
+        <Border Background="{DynamicResource PSurface}" CornerRadius="18" Padding="14">
+          <StackPanel Spacing="13">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Theme" VerticalAlignment="Center"/>
+              <ComboBox Grid.Column="1" Width="150" Height="36" Classes="pill" AutomationProperties.Name="Theme" SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}">
+                <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="device" Width="18" Height="18"/><TextBlock VerticalAlignment="Center" Text="Device"/></StackPanel></ComboBoxItem>
+                <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="moon" Width="18" Height="18"/><TextBlock VerticalAlignment="Center" Text="Dark"/></StackPanel></ComboBoxItem>
+                <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="sun" Width="18" Height="18"/><TextBlock VerticalAlignment="Center" Text="Bright"/></StackPanel></ComboBoxItem>
+              </ComboBox>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource PRule}"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="4">
+                <TextBlock Text="Saved takes"/>
+                <TextBlock Classes="practiceHint" Text="{Binding Library.Usage}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="practice outlinePractice" Content="Open" Click="OpenTakes"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="practiceHint" Text="About" FontWeight="SemiBold" Margin="0,16,0,0"/>
+        <ab:AboutView DataContext="{Binding About}"/>
+        <WrapPanel HorizontalAlignment="Center">
+          <HyperlinkButton Classes="footlink" Padding="8,7" NavigateUri="https://reyfen-org.github.io/Timbratune/index" Content="Website"/>
+          <HyperlinkButton Classes="footlink" Padding="8,7" NavigateUri="https://reyfen-org.github.io/Timbratune/privacy" Content="Privacy"/>
+          <HyperlinkButton Classes="footlink" Padding="8,7" NavigateUri="https://reyfen-org.github.io/Timbratune/terms" Content="Terms"/>
+          <HyperlinkButton Classes="footlink" Padding="8,7" NavigateUri="https://reyfen-org.github.io/Timbratune/support" Content="Support"/>
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -3,7 +3,7 @@
 # and with --upload sends it to TestFlight. .github/workflows/ios.yml runs this; it works on any
 # Mac whose keychain holds the distribution certificate and that has the profile installed.
 #
-#   scripts/build-ios.sh [--build-number N] [--upload]
+#   scripts/build-ios.sh [--build-number N] [--upload] [--release]
 #
 # Environment:
 #   IOS_CODESIGN_KEY      signing identity (default: the first "Apple Distribution" one found)
@@ -16,10 +16,13 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 build_number=1
 upload=false
+release=false
+if [ "${GITHUB_REF_TYPE:-}" = tag ]; then release=true; fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --build-number) build_number="$2"; shift 2 ;;
     --upload) upload=true; shift ;;
+    --release) release=true; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -41,11 +44,17 @@ engine_stage="$(mktemp -d)"
 trap 'rm -rf -- "$engine_stage"' EXIT
 : "${TT_ENGINE_ARCHIVE:?Set the path to the device framework archive}"
 : "${TT_ENGINE_SHA256:?Set the expected SHA-256 digest from the private build}"
-python3 "$root/scripts/inject_ios.py" "$TT_ENGINE_ARCHIVE" "$TT_ENGINE_SHA256" "$engine_stage/apple"
+engine_version="$(python3 "$root/scripts/inject_ios.py" "$TT_ENGINE_ARCHIVE" "$TT_ENGINE_SHA256" "$engine_stage/apple" "$version")"
+# The footer uses the verified file revision. The .tmbr exporter uses the product
+# version and the signed app always has a three-part marketing version.
+product_version="$engine_version"
+if [ "$release" = true ]; then product_version="$version"; fi
+echo "In-app version $engine_version, export version $product_version"
 out="$root/publish/Timbratune-ios"
 rm -rf "$out"
 dotnet publish "$root/src/Reyfen.Timbratune.iOS/Reyfen.Timbratune.iOS.csproj" -c Release \
   -p:PrivateEngineDir="$engine_stage/apple" \
+  -p:Version="$product_version" -p:FileVersion="$engine_version" \
   -p:BuildIpa=true \
   -p:ApplicationVersion="$build_number" \
   -p:CodesignKey="$key" \
@@ -59,7 +68,7 @@ mv "$ipa" "$final"
 find "$out" -mindepth 1 -not -name "$(basename "$final")" -exec rm -rf {} + 2>/dev/null || true
 echo "Built $final"
 # Require the signed framework, exclude all loose neural resources and symbols.
-python3 - "$final" "$version" "$build_number" <<'PY'
+python3 - "$final" "$version" "$build_number" "$engine_version" <<'PY'
 import sys, zipfile, plistlib
 with zipfile.ZipFile(sys.argv[1]) as ipa:
     names=ipa.namelist()
@@ -75,6 +84,8 @@ with zipfile.ZipFile(sys.argv[1]) as ipa:
         framework=root+'Frameworks/'+name+'.framework/'
         assert ipa.getinfo(framework+name).file_size>0, name
     assert root+'Frameworks/TimbratuneEngine.framework/_CodeSignature/CodeResources' in names
+    engine=plistlib.loads(ipa.read(root+'Frameworks/TimbratuneEngine.framework/Info.plist'))
+    assert engine['CFBundleShortVersionString']+'.'+engine['CFBundleVersion']==sys.argv[4]
     for name in ('world.txt','onnxruntime.txt','onnxruntime-third-party.txt'):
         assert ipa.getinfo(root+'Weight/licenses/'+name).file_size>0, name
     assert b'@rpath/libSkiaSharp.framework/libSkiaSharp' in ipa.read(root+'SkiaSharp.dll')

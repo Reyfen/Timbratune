@@ -10,6 +10,49 @@
   -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
+      <Color x:Key="PracticeSurfaceColor">#FFFAFD</Color>
+      <Color x:Key="PracticeSecondaryColor">#F1E8FA</Color>
+      <Color x:Key="PracticeRuleColor">#DDCFE8</Color>
+      <Color x:Key="PracticeTextColor">#463552</Color>
+      <Color x:Key="PracticeMutedColor">#70597E</Color>
+      <Color x:Key="PracticeTitleColor">#784B93</Color>
+      <Color x:Key="PracticeLilacColor">#724796</Color>
+      <Color x:Key="PracticeAccentColor">#983E73</Color>
+      <Color x:Key="PracticeTraceColor">#B14A85</Color>
+      <Color x:Key="PracticeNavColor">#FFFAFD</Color>
+      <Color x:Key="PracticeTabColor">#FFCEE6</Color>
+      <Color x:Key="PracticeSelectedColor">#802954</Color>
+      <Color x:Key="PracticeMarkerColor">#432F57</Color>
+      <Color x:Key="PracticeRimColor">#FFFAFD</Color>
+      <Color x:Key="PracticeDividerColor">#D3C4DB</Color>
+      <Color x:Key="PracticeFieldColor">#FFFFFF</Color>
+      <Color x:Key="PracticeMenuColor">#FFFAFD</Color>
+      <Color x:Key="PracticeEdgeColor">#E5D7E5</Color>
+      <Color x:Key="PracticeFieldInkColor">#45334D</Color>
+      <Color x:Key="PracticeActiveColor">#FFAFD2</Color>
+      <Color x:Key="PracticeActiveInkColor">#281B31</Color>
+      <Color x:Key="PracticeHoverColor">#FFF0F7</Color>
+      <Color x:Key="PracticeHoverEdgeColor">#E9A1C6</Color>
+      <Color x:Key="PracticeMultiColor">#FFDEEE</Color>
+      <Color x:Key="PracticeMultiEdgeColor">#AC427B</Color>
+      <Color x:Key="PracticeWarnBgColor">#FFF1F4</Color>
+      <Color x:Key="PracticeWarnColor">#A02144</Color>
+      <Color x:Key="PracticeWarnEdgeColor">#CC5070</Color>
+      <Color x:Key="PracticeWarnHoverColor">#FFE2E9</Color>
+      <Color x:Key="PracticeWarnPressColor">#FFCFDD</Color>
+      <Color x:Key="PracticeEntryColor">#FFFAFD</Color>
+      <Color x:Key="PracticeEntryEdgeColor">#E0CFDC</Color>
+      <Color x:Key="PracticeNameEdgeColor">#CCBACB</Color>
+      <Color x:Key="PracticeImportColor">#F4EAF8</Color>
+      <Color x:Key="PracticeWaveColor">#9F84B2</Color>
+      <Color x:Key="PracticeMeterColor">#FFFAFD</Color>
+      <Color x:Key="PracticeOutsideColor">#C9BDDC</Color>
+      <Color x:Key="PracticePaperColor">#F5F0FF</Color>
+      <LinearGradientBrush x:Key="PracticeBackground" StartPoint="37%,0%" EndPoint="63%,100%">
+        <GradientStop Color="#FFD9EA" Offset="0"/>
+        <GradientStop Color="#F5F0FF" Offset="0.48"/>
+        <GradientStop Color="#E4DBFF" Offset="1"/>
+      </LinearGradientBrush>
       <Color x:Key="BgColor">#f5f0ff</Color>
       <Color x:Key="BgGlow1Color">#ffd9ea</Color>
       <Color x:Key="BgGlow2Color">#e4dbff</Color>
@@ -71,6 +114,49 @@
       <Color x:Key="ZoneStrongTextColor">#e8509e</Color>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
+      <Color x:Key="PracticeSurfaceColor">#241E32</Color>
+      <Color x:Key="PracticeSecondaryColor">#322A44</Color>
+      <Color x:Key="PracticeRuleColor">#453952</Color>
+      <Color x:Key="PracticeTextColor">#F4EDF9</Color>
+      <Color x:Key="PracticeMutedColor">#C1B2D1</Color>
+      <Color x:Key="PracticeTitleColor">#DFA9EC</Color>
+      <Color x:Key="PracticeLilacColor">#C9B4FF</Color>
+      <Color x:Key="PracticeAccentColor">#F5A1CC</Color>
+      <Color x:Key="PracticeTraceColor">#F6A4D0</Color>
+      <Color x:Key="PracticeNavColor">#201B2D</Color>
+      <Color x:Key="PracticeTabColor">#452A42</Color>
+      <Color x:Key="PracticeSelectedColor">#F5A1CC</Color>
+      <Color x:Key="PracticeMarkerColor">#FBF9FF</Color>
+      <Color x:Key="PracticeRimColor">#110E19</Color>
+      <Color x:Key="PracticeDividerColor">#5F576E</Color>
+      <Color x:Key="PracticeFieldColor">#3D334F</Color>
+      <Color x:Key="PracticeMenuColor">#221B2E</Color>
+      <Color x:Key="PracticeEdgeColor">#453C50</Color>
+      <Color x:Key="PracticeFieldInkColor">#F4EDF9</Color>
+      <Color x:Key="PracticeActiveColor">#322A44</Color>
+      <Color x:Key="PracticeActiveInkColor">#C9B4FF</Color>
+      <Color x:Key="PracticeHoverColor">#322A44</Color>
+      <Color x:Key="PracticeHoverEdgeColor">#C9B4FF</Color>
+      <Color x:Key="PracticeMultiColor">#322A44</Color>
+      <Color x:Key="PracticeMultiEdgeColor">#C9B4FF</Color>
+      <Color x:Key="PracticeWarnBgColor">#432F44</Color>
+      <Color x:Key="PracticeWarnColor">#FFACB4</Color>
+      <Color x:Key="PracticeWarnEdgeColor">#804255</Color>
+      <Color x:Key="PracticeWarnHoverColor">#553247</Color>
+      <Color x:Key="PracticeWarnPressColor">#73465C</Color>
+      <Color x:Key="PracticeEntryColor">#211B2E</Color>
+      <Color x:Key="PracticeEntryEdgeColor">#554B64</Color>
+      <Color x:Key="PracticeNameEdgeColor">#A79BB8</Color>
+      <Color x:Key="PracticeImportColor">#3D334F</Color>
+      <Color x:Key="PracticeWaveColor">#917EA7</Color>
+      <Color x:Key="PracticeMeterColor">#2B243B</Color>
+      <Color x:Key="PracticeOutsideColor">#B3A9C6</Color>
+      <Color x:Key="PracticePaperColor">#171421</Color>
+      <LinearGradientBrush x:Key="PracticeBackground" StartPoint="37%,0%" EndPoint="63%,100%">
+        <GradientStop Color="#2C2039" Offset="0"/>
+        <GradientStop Color="#1D192B" Offset="0.31"/>
+        <GradientStop Color="#171421" Offset="0.69"/>
+      </LinearGradientBrush>
       <Color x:Key="BgColor">#14131f</Color>
       <Color x:Key="BgGlow1Color">#2c1f38</Color>
       <Color x:Key="BgGlow2Color">#221f3d</Color>
@@ -132,6 +218,45 @@
       <Color x:Key="ZoneStrongTextColor">#eeb0cd</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
+  <SolidColorBrush x:Key="PSurface" Color="{DynamicResource PracticeSurfaceColor}" />
+  <SolidColorBrush x:Key="PSecondary" Color="{DynamicResource PracticeSecondaryColor}" />
+  <SolidColorBrush x:Key="PRule" Color="{DynamicResource PracticeRuleColor}" />
+  <SolidColorBrush x:Key="PText" Color="{DynamicResource PracticeTextColor}" />
+  <SolidColorBrush x:Key="PMuted" Color="{DynamicResource PracticeMutedColor}" />
+  <SolidColorBrush x:Key="PTitle" Color="{DynamicResource PracticeTitleColor}" />
+  <SolidColorBrush x:Key="PLilac" Color="{DynamicResource PracticeLilacColor}" />
+  <SolidColorBrush x:Key="PAccent" Color="{DynamicResource PracticeAccentColor}" />
+  <SolidColorBrush x:Key="PTrace" Color="{DynamicResource PracticeTraceColor}" />
+  <SolidColorBrush x:Key="PNav" Color="{DynamicResource PracticeNavColor}" />
+  <SolidColorBrush x:Key="PTab" Color="{DynamicResource PracticeTabColor}" />
+  <SolidColorBrush x:Key="PSelected" Color="{DynamicResource PracticeSelectedColor}" />
+  <SolidColorBrush x:Key="PMarker" Color="{DynamicResource PracticeMarkerColor}" />
+  <SolidColorBrush x:Key="PRim" Color="{DynamicResource PracticeRimColor}" />
+  <SolidColorBrush x:Key="PDivider" Color="{DynamicResource PracticeDividerColor}" />
+  <SolidColorBrush x:Key="PField" Color="{DynamicResource PracticeFieldColor}" />
+  <SolidColorBrush x:Key="PMenu" Color="{DynamicResource PracticeMenuColor}" />
+  <SolidColorBrush x:Key="PEdge" Color="{DynamicResource PracticeEdgeColor}" />
+  <SolidColorBrush x:Key="PFieldInk" Color="{DynamicResource PracticeFieldInkColor}" />
+  <SolidColorBrush x:Key="PActive" Color="{DynamicResource PracticeActiveColor}" />
+  <SolidColorBrush x:Key="PActiveInk" Color="{DynamicResource PracticeActiveInkColor}" />
+  <SolidColorBrush x:Key="PHover" Color="{DynamicResource PracticeHoverColor}" />
+  <SolidColorBrush x:Key="PHoverEdge" Color="{DynamicResource PracticeHoverEdgeColor}" />
+  <SolidColorBrush x:Key="PMulti" Color="{DynamicResource PracticeMultiColor}" />
+  <SolidColorBrush x:Key="PMultiEdge" Color="{DynamicResource PracticeMultiEdgeColor}" />
+  <SolidColorBrush x:Key="PWarnBg" Color="{DynamicResource PracticeWarnBgColor}" />
+  <SolidColorBrush x:Key="PWarn" Color="{DynamicResource PracticeWarnColor}" />
+  <SolidColorBrush x:Key="PWarnEdge" Color="{DynamicResource PracticeWarnEdgeColor}" />
+  <SolidColorBrush x:Key="PWarnHover" Color="{DynamicResource PracticeWarnHoverColor}" />
+  <SolidColorBrush x:Key="PWarnPress" Color="{DynamicResource PracticeWarnPressColor}" />
+  <SolidColorBrush x:Key="PEntry" Color="{DynamicResource PracticeEntryColor}" />
+  <SolidColorBrush x:Key="PEntryEdge" Color="{DynamicResource PracticeEntryEdgeColor}" />
+  <SolidColorBrush x:Key="PNameEdge" Color="{DynamicResource PracticeNameEdgeColor}" />
+  <SolidColorBrush x:Key="PImport" Color="{DynamicResource PracticeImportColor}" />
+  <SolidColorBrush x:Key="PWave" Color="{DynamicResource PracticeWaveColor}" />
+  <SolidColorBrush x:Key="PMeter" Color="{DynamicResource PracticeMeterColor}" />
+  <SolidColorBrush x:Key="POutside" Color="{DynamicResource PracticeOutsideColor}" />
+  <SolidColorBrush x:Key="PPaper" Color="{DynamicResource PracticePaperColor}" />
+
 
   <SolidColorBrush x:Key="BgBrush" Color="{DynamicResource BgColor}" />
   <SolidColorBrush x:Key="CardBrush" Color="{DynamicResource CardColor}" />

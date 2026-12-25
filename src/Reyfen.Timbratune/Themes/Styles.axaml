@@ -301,16 +301,16 @@
 
   <!-- footer credits: small faint text with inline links -->
   <Style Selector="TextBlock.footnote">
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Foreground" Value="{DynamicResource InkFaintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PMuted}" />
   </Style>
   <Style Selector="HyperlinkButton.footlink">
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PAccent}" />
   </Style>
 
   <!-- pill dropdown, matching the pill buttons and the label input -->

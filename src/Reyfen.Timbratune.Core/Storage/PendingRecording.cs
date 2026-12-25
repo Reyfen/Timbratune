@@ -1,4 +1,5 @@
 using Reyfen.Timbratune.Core.Audio;
+using Reyfen.Timbratune.Core.Json;
 using Reyfen.Timbratune.Core.Models;
 
 namespace Reyfen.Timbratune.Core.Storage;
@@ -7,9 +8,16 @@ public sealed partial class RecordingStore
 {
     private string PendingRoot => Path.Combine(Paths.Root, "pending");
 
-    public string BeginCapture()
+    public string BeginCapture(ReadingSnapshot? reading = null)
     {
         var dir = Directory.CreateDirectory(Path.Combine(PendingRoot, Guid.NewGuid().ToString("N")));
+        // Preserve the passage even if analysis fails or the app closes mid-take.
+        // CommitCapture replaces this stub with the full take.json in the same folder.
+        if (reading != null)
+        {
+            using var stream = File.Create(Path.Combine(dir.FullName, TakeJson));
+            TimbratuneJson.WriteExport(stream, new TakeExport { Take = new ExportedTake { Reading = reading } });
+        }
         return Path.Combine(dir.FullName, AudioName);
     }
 
@@ -65,9 +73,17 @@ public sealed partial class RecordingStore
     public Recording CommitCapture(string wav, Recording entry, RecordingDetail detail, TakeSeries? series)
     {
         var dir = CaptureFolder(wav);
+        var metadata = Path.Combine(dir, TakeJson);
+        if (File.Exists(metadata) && !File.GetAttributes(metadata).HasFlag(FileAttributes.ReparsePoint))
+        {
+            using var input = File.OpenRead(metadata);
+            entry.Reading = TimbratuneJson.ReadExport(input)?.Take?.Reading;
+            if (entry.Reading is { } passage) entry.Label = passage.Title;
+        }
         if (_storage is not FileSystemTakeStorage files)
         {
             var added = Add(entry, detail, wav, series);
+            File.Delete(metadata);
             File.Delete(wav);
             Directory.Delete(dir);
             return added;

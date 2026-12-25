@@ -109,9 +109,11 @@ public sealed class MetricScale : ThemedControl
         using (ctx.PushClip(new RoundedRect(new Rect(SideInset, bandTop, w, BandH), 10)))
         {
             ctx.FillRectangle(B("LineSoft"), new Rect(SideInset, bandTop, w, BandH));
+            bool pitch = ReferenceEquals(Zones, Core.Domain.Zones.Pitch) && Lo < Shared.PracticeMetrics.PitchPadLowerEdge;
+            if (pitch) ctx.FillRectangle(B("PracticeOutside"), new Rect(SideInset, bandTop, w, BandH));
             foreach (var z in Zones ?? [])
             {
-                var left = Math.Clamp((z.From - Lo) / span * 100, 0, 100);
+                var left = Math.Clamp(((pitch ? Math.Max(Shared.PracticeMetrics.PitchPadLowerEdge, z.From) : z.From) - Lo) / span * 100, 0, 100);
                 var right = Math.Clamp((z.To - Lo) / span * 100, 0, 100);
                 if (right <= left) continue;
                 var rect = new Rect(X(left), bandTop, X(right) - X(left), BandH);

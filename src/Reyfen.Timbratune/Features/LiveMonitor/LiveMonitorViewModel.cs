@@ -26,6 +26,8 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     private long _chartsApplied;
     private LiveChartHistory _history = new();
     private Action? _pendingFrame;
+    public volatile bool Reading;
+    public event Action<Shared.MeterReading[]>? MetersReady;
 
     public LiveMonitorViewModel(ILiveSession session, ISettings settings, MetricRegistry registry, IAnalysisEngine engine)
     {
@@ -74,7 +76,22 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     private void OnSnapshot(LiveSnapshot snapshot)
     {
         LiveTimelinesViewModel.Frame frame;
-        using (Perf.Measure("live.compute")) frame = _history.Compute(snapshot, _lines, Window);
+        // Resizing can change which presentation is active during this update.
+        var compact = Reading;
+        using (Perf.Measure("live.compute")) frame = _history.Compute(snapshot, _lines, compact ? 10 : Window);
+        if (compact)
+        {
+            var meters = new Shared.MeterReading[4];
+            meters[2] = Shared.MeterReading.From(frame.PitchLine, frame.Elapsed);
+            for (int i = 0; i < _lines.Count; i++)
+            {
+                int index = _lines[i].Info.Name switch { "size" => 0, "perceived_weight" => 1, "pitch_sd" => 3, _ => -1 };
+                if (index >= 0) meters[index] = Shared.MeterReading.From(frame.Lines[i], frame.Elapsed);
+            }
+            if (Interlocked.Exchange(ref _pendingFrame, () => MetersReady?.Invoke(meters)) == null)
+                Dispatcher.UIThread.Post(() => Interlocked.Exchange(ref _pendingFrame, null)?.Invoke());
+            return;
+        }
         // A blocked dispatcher must never accumulate an unbounded queue of old frames.
         if (Interlocked.Exchange(ref _pendingFrame, () => Apply(snapshot, frame)) == null)
             Dispatcher.UIThread.Post(() => Interlocked.Exchange(ref _pendingFrame, null)?.Invoke());
@@ -105,12 +122,47 @@ public static class LiveMonitorSettings
         LiveWindowOption.All.FirstOrDefault(o => (o.Seconds ?? 0) == seconds) ?? LiveWindowOption.All[0];
 }
 
+// Use the very same moving contour as the recording screen, including revisions
+// to the recent past and the seams between rolling engine segments.
+internal sealed class LivePitchSession(ILiveAnalysis engine, int rate) : ILivePitchSession
+{
+    private readonly LiveChartHistory _history = new();
+
+    private long _nextFull;
+    public void Append(ReadOnlySpan<float> samples) => engine.AppendCaptured(samples);
+
+    public PitchFrame Update()
+    {
+        // The recording screen also refreshes the full phrase boundaries once a second.
+        bool full = engine.SampleCount >= _nextFull;
+        if (full) _nextFull = (long)engine.SampleCount + rate;
+        var frame = _history.Compute(engine.Update(full: full), [], 10);
+        var line = frame.PitchLine;
+        for (int i = line.Count - 1; i >= 0; i--)
+        {
+            if (!double.IsFinite(line[i].Value)) continue;
+            // Keep the display clear during a pause, even if an old phrase is still on screen.
+            if (frame.Elapsed - line[i].T > .3) break;
+            return new PitchFrame(frame.Elapsed, line, line[i].Value);
+        }
+        return new PitchFrame(frame.Elapsed, line, null);
+    }
+
+    public void Dispose() => engine.Dispose();
+}
+
 public static class LiveMonitorFeature
 {
     public static IServiceCollection AddLiveMonitorFeature(this IServiceCollection services)
     {
         services.AddSingleton<ISettingKey>(LiveMonitorSettings.WindowSeconds);
         services.AddSingleton<LiveMonitorViewModel>();
+        services.AddSingleton<Func<int, ILivePitchSession>>(sp => rate =>
+        {
+            var engine = sp.GetRequiredService<IAnalysisEngine>();
+            var live = engine is IPitchPreview preview ? preview.StartPitch(rate) : engine.StartLive(rate);
+            return new LivePitchSession(live, rate);
+        });
         return services;
     }
 }

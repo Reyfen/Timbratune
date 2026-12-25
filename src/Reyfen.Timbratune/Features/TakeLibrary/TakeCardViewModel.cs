@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Reyfen.Timbratune.Core.Domain;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
@@ -13,7 +14,7 @@ namespace Reyfen.Timbratune.Features.TakeLibrary;
 /// <summary>A chip on a take's card: the value, and what it is ("pitch Hz").</summary>
 public sealed record TakeChip(string Value, string Label);
 
-/// <summary>One card under "All recordings" (RecordingCard.tsx + its WaveformPlayer).</summary>
+/// <summary>One saved take, including its on-demand waveform and speech readings.</summary>
 public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
 {
     private readonly PlaybackService _playback;
@@ -37,10 +38,81 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         _actions = actions;
         _select = select;
         _playback.PropertyChanged += OnPlaybackChanged;
-        if (AudioPath is not null) _ = LoadPeaksAsync(AudioPath, loadPeaks);
+        _loadPeaks = loadPeaks;
     }
 
     public Recording Recording { get; }
+    private readonly Func<string, Task<float[]>> _loadPeaks;
+    private static readonly SemaphoreSlim Reads = new(2);
+    private bool _speechLoaded, _loading, _visible;
+    public TakeLibraryViewModel? Library { get; init; }
+    public Func<Recording, Task<SpeechSummary?>>? LoadSpeech { get; init; }
+    public IReadOnlyList<MetricInfo> Primary { get; init; } = [];
+    [ObservableProperty] private bool _selecting;
+    [ObservableProperty] private bool _checked;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Full), nameof(Detailed))] private int _density;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Metadata))] private long _bytes;
+    [ObservableProperty] private double?[] _readings = new double?[4];
+    public bool Full => Density == 0;
+    public bool Detailed => Density < 2;
+    public string Heading => $"#{Id} · {Label}";
+    public string Metadata
+    {
+        get
+        {
+            string stamp = Recording.Date;
+            if (DateTimeOffset.TryParse(Recording.RecordedAt, out var time))
+            {
+                var local = time.LocalDateTime;
+                var day = local.Date == DateTime.Today ? "Today" : local.Date == DateTime.Today.AddDays(-1)
+                    ? "Yesterday" : local.ToShortDateString();
+                stamp = $"{day} · {local:t}";
+            }
+            return $"{stamp} · {Bytes / 1e6:0.##} MB";
+        }
+    }
+    public string Duration => Recording.DurationS is double seconds && double.IsFinite(seconds) && seconds is >= 0 and < 1e9
+        ? Clock(TimeSpan.FromSeconds(seconds)) : "—";
+    private static string Clock(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
+    public string Elapsed => Clock(IsCurrent ? _playback.Position : TimeSpan.Zero);
+
+    partial void OnDensityChanged(int value)
+    {
+        if (value != 0) Peaks = null;
+        if (_visible) Show(true);
+    }
+
+    public void Show(bool visible)
+    {
+        _visible = visible;
+        if (!visible) { Peaks = null; return; }
+        if (Detailed && !_loading) _ = LoadVisibleAsync();
+    }
+
+    private async Task LoadVisibleAsync()
+    {
+        _loading = true;
+        await Reads.WaitAsync();
+        try
+        {
+            if (!_visible || !Detailed) return;
+            if (!_speechLoaded)
+            {
+                SpeechSummary? speech = null;
+                try { if (LoadSpeech != null) speech = await LoadSpeech(Recording); }
+                catch (Exception) { /* Legacy takes can lack readable detail. */ }
+                Readings = Primary.Select(m => Shared.PracticeMetrics.Reported(m, Recording, speech)).ToArray();
+                _speechLoaded = true;
+            }
+            if (_visible && Full && Peaks == null && AudioPath != null)
+            {
+                var peaks = await _loadPeaks(AudioPath);
+                if (_visible && Full) Peaks = peaks;
+            }
+        }
+        catch (Exception) { Peaks = null; }
+        finally { Reads.Release(); _loading = false; }
+    }
     public int Id => Recording.Id;
     public string Label => Recording.Label;
     public string PickerText => $"#{Recording.Id} · {Recording.Label}{(IsLatest ? " 🌟" : "")}";
@@ -120,13 +192,11 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
 
     [RelayCommand] private void AskDelete() => _actions.OpenDelete(Id);
 
-    private async Task LoadPeaksAsync(string path, Func<string, Task<float[]>> loadPeaks)
-    {
-        Peaks = await loadPeaks(path);
-    }
-
     private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is PlaybackService service && service.CurrentPath != AudioPath && !_wasCurrent) return;
+        _wasCurrent = IsCurrent;
+        OnPropertyChanged(nameof(Elapsed));
         OnPropertyChanged(nameof(IsCurrent));
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(PlayGlyph));
@@ -134,5 +204,10 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TimeText));
     }
 
-    public void Dispose() => _playback.PropertyChanged -= OnPlaybackChanged;
+    private bool _wasCurrent;
+    public void Dispose()
+    {
+        _visible = false;
+        _playback.PropertyChanged -= OnPlaybackChanged;
+    }
 }

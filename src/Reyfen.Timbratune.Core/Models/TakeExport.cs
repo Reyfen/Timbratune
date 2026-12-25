@@ -44,8 +44,14 @@ public sealed class TakeExport
     public TakeSeries? Series { get; set; }
 }
 
+/// <summary>Exact text at record time. Independent of a rename or later edits to the library.</summary>
+public sealed record ReadingSnapshot(string Title, string Text);
+
 public sealed class ExportedTake
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReadingSnapshot? Reading { get; set; }
+
     public int Id { get; set; }
     public string? Label { get; set; }
     public string? Note { get; set; }

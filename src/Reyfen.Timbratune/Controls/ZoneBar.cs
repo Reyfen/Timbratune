@@ -82,6 +82,8 @@ public sealed class ZoneBar : ThemedControl
                 var width = (end - start) / span * w;
                 if (width > 0) ctx.FillRectangle(new SolidColorBrush(ZoneColor(z.Color)), new Rect(left, barTop, width, BarHeight));
             }
+            if (ReferenceEquals(zones, Core.Domain.Zones.Pitch) && low < Shared.PracticeMetrics.PitchPadLowerEdge)
+                ctx.FillRectangle(B("PracticeOutside"), new Rect(0, barTop, (Shared.PracticeMetrics.PitchPadLowerEdge - low) / span * w, BarHeight));
         }
 
         if (q != null && q.P75 > q.P25)

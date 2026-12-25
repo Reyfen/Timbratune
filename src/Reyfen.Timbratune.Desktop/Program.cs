@@ -18,6 +18,15 @@ namespace Reyfen.Timbratune.Desktop;
 
 internal static class Program
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll", ExactSpelling = true)]
+    private static extern int SystemParametersInfoW(uint action, uint param, out int value, uint flags);
+
+    private static bool ReduceMotion()
+    {
+        const uint SpiGetClientAreaAnimation = 0x1042;
+        return SystemParametersInfoW(SpiGetClientAreaAnimation, 0, out var enabled, 0) != 0 && enabled == 0;
+    }
+
     [STAThread]
     public static int Main(string[] args)
     {
@@ -33,6 +42,7 @@ internal static class Program
 #endif
         if (args.Length > 0 && args[0] == "--import")
             return ImportAsync(services, args[1..]).GetAwaiter().GetResult();
+        if (OperatingSystem.IsWindows()) Motion.DesktopPreference = ReduceMotion;
         return BuildAvaloniaApp(() => new TimbratuneApp(services)).StartWithClassicDesktopLifetime(args);
     }
 

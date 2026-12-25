@@ -13,6 +13,8 @@ using Reyfen.Timbratune.Diagnostics;
 using Reyfen.Timbratune.Features.About;
 using Reyfen.Timbratune.Features.CheatSheet;
 using Reyfen.Timbratune.Features.Import;
+using Reyfen.Timbratune.Features.Read;
+using Reyfen.Timbratune.Features.PitchMatch;
 using Reyfen.Timbratune.Features.LiveMonitor;
 using Reyfen.Timbratune.Features.MetricCompare;
 using Reyfen.Timbratune.Features.Record;
@@ -110,10 +112,14 @@ public static class CompositionRoot
         services.AddTakeLibraryFeature();
         services.AddTakeDetailsFeature();
         services.AddRecordingFeature();
+        services.TryAddSingleton<PassageStore>();
+        services.AddReadFeature();
+        services.AddPitchMatchFeature();
         services.AddLiveMonitorFeature();
 
         // Shell
         services.AddSetting(ShellSettings.Theme);
+        services.AddSingleton<PracticeNavigation>();
         services.TryAddSingleton<ViewLocator>();
         services.TryAddSingleton<ShellViewModel>();
         return services;

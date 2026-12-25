@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Reyfen.Timbratune.Controls" xmlns:r="using:Reyfen.Timbratune.Features.Read"
+    x:Class="Reyfen.Timbratune.Features.Read.ReadView" x:DataType="r:ReadViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="0">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding !Live}" Margin="0,0,0,12" ColumnSpacing="6" IsEnabled="{Binding !Navigation.Locked}">
+      <Button Classes="practice outlinePractice" Command="{Binding TextsCommand}" IsEnabled="{Binding Ready}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:PracticeIcon Glyph="library" Width="18" Height="18"/>
+          <TextBlock Text="Texts" Foreground="{Binding $parent[Button].Foreground}"/>
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Classes="practice" Classes.chosen="{Binding Sizing}" Command="{Binding ResizeCommand}"
+              FontSize="18" Content="Aa" AutomationProperties.Name="Text size"/>
+      <Button Grid.Column="3" Classes="practice" Command="{Binding EditCommand}" IsEnabled="{Binding HasText}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:PracticeIcon Glyph="edit" Width="18" Height="18"/>
+          <TextBlock Text="Edit" Foreground="{Binding $parent[Button].Foreground}"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+    <Panel Grid.Row="1">
+      <Border IsVisible="{Binding Sizing}" Background="{DynamicResource PMeter}" Height="85" CornerRadius="17" Padding="16,0" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <TextBlock Text="A" FontSize="15" VerticalAlignment="Center"/>
+          <Panel Grid.Column="1" Height="44">
+            <Slider x:Name="Scale" Minimum="0" Maximum="6" TickFrequency="1" SmallChange="1" LargeChange="1"
+                    IsSnapToTickEnabled="True" Value="{Binding Step, Mode=TwoWay}"
+                    Height="44" Opacity="0" AutomationProperties.Name="Reading text size"/>
+            <r:SizeRail IsHitTestVisible="False" Step="{Binding Step}" Focused="{Binding #Scale.IsFocused}"/>
+          </Panel>
+          <TextBlock Text="A" Grid.Column="2" FontSize="31" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <c:ReadStrip Meters="{Binding Meters}" IsVisible="{Binding ShowMeters}" Height="85" Margin="0,0,0,12"/>
+    </Panel>
+    <ScrollViewer Grid.Row="2" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="PassagePanel" Margin="4,4,10,12">
+        <TextBlock x:Name="Title" Text="{Binding Current.Title}" FontWeight="SemiBold" Foreground="{DynamicResource PTitle}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="Body" Text="{Binding Current.Body}" TextWrapping="Wrap" Foreground="{DynamicResource PText}"/>
+        <TextBlock Classes="practiceHint" Text="Choose a passage in Texts." IsVisible="{Binding !HasText}"/>
+        <TextBlock TextWrapping="Wrap" Text="{Binding Error}" Foreground="{DynamicResource PWarn}"/>
+      </StackPanel>
+    </ScrollViewer>
+    <TextBlock Grid.Row="3" Text="{Binding RecordingError}" Foreground="{DynamicResource PWarn}" TextWrapping="Wrap"/>
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,10,0,0" ColumnSpacing="4">
+      <Panel IsVisible="{Binding !Live}">
+        <TextBlock Classes="practiceHint" IsVisible="{Binding !HasSaved}" Text="Microphone off"/>
+        <Panel IsVisible="{Binding HasSaved}" VerticalAlignment="Center" IsHitTestVisible="False">
+          <c:SaveCheck x:Name="Check" Width="22" Height="22" HorizontalAlignment="Left"/>
+          <StackPanel x:Name="Confirmation" Spacing="1" AutomationProperties.LiveSetting="Polite">
+            <TextBlock Text="{Binding Saved}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource PText}"/>
+            <TextBlock Text="Saved to Analysis" FontSize="12" Foreground="{DynamicResource PMuted}"/>
+          </StackPanel>
+        </Panel>
+      </Panel>
+      <StackPanel IsVisible="{Binding Live}" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+        <Ellipse Width="10" Height="10" Fill="{DynamicResource LiveBrush}"/>
+        <TextBlock Classes="counter" Text="{Binding Clock}" FontSize="15" FontWeight="SemiBold"/>
+      </StackPanel>
+      <Button Grid.Column="1" Height="48" MinWidth="132" CornerRadius="24" Command="{Binding CaptureCommand}"
+              Classes="practice main" IsVisible="{Binding !Live}" IsEnabled="{Binding HasText}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="mic" Width="18" Height="18"/><TextBlock Text="Record" Foreground="{Binding $parent[Button].Foreground}"/></StackPanel>
+      </Button>
+      <Button Grid.Column="1" Height="48" CornerRadius="24" Command="{Binding CaptureCommand}" Classes="practice destructive"
+              IsVisible="{Binding Live}" IsEnabled="{Binding !Processing}" Padding="15,0">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:PracticeIcon Glyph="stop" Width="18" Height="18"/>
+          <TextBlock Text="Stop &amp; analyze" Foreground="White" IsVisible="{Binding !Processing}"/>
+          <TextBlock Text="Analyzing…" Foreground="White" IsVisible="{Binding Processing}"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

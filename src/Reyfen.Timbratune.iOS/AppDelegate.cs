@@ -19,6 +19,18 @@ namespace Reyfen.Timbratune.iOS;
 [Register("AppDelegate")]
 public sealed class AppDelegate : AvaloniaAppDelegate<TimbratuneApp>
 {
+    public override void OnResignActivation(UIKit.UIApplication application)
+    {
+        Shared.Motion.Pause();
+        base.OnResignActivation(application);
+    }
+    public override void OnActivated(UIKit.UIApplication application)
+    {
+        base.OnActivated(application);
+        Shared.Motion.Reduced = UIKit.UIAccessibility.IsReduceMotionEnabled;
+        Shared.Motion.Resume();
+    }
+
     // Lives as long as the process.
     private ServiceProvider? _services;
 

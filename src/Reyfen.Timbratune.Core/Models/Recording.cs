@@ -7,6 +7,10 @@ namespace Reyfen.Timbratune.Core.Models;
 
 public sealed class Recording
 {
+    // Serialized once under take.reading, never duplicated in the metrics payload.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ReadingSnapshot? Reading { get; set; }
+
     public int Id { get; set; }
     public string Label { get; set; } = "";
     public string Note { get; set; } = "";

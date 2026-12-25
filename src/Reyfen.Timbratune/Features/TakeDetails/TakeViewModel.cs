@@ -30,16 +30,6 @@ public sealed partial class TakeViewModel : ObservableObject
     {
         _isLatest = isLatest;
         IsLive = liveElapsed is not null;
-        if (!IsLive && detail?.WeightWindows is { } trace && r.Weight?.Score is { } final)
-        {
-            WeightLine = trace.T.Zip(trace.Values, (t, v) => new TimedValue(t, v ?? double.NaN)).ToArray();
-            FinalWeight = final;
-            WeightDuration = detail.DurationS;
-            WeightRange = detail.Speech?.Ranges.GetValueOrDefault("perceived_weight");
-            WeightLegend = WeightRange is { Count: >= 4 }
-                ? "Dashed lines show P25, P50 and P75 of the readings"
-                : $"Live readings · saved score {final:0.00} dB";
-        }
         CompareHint = AppInfo.CompareHint(flags.ReferenceVoices);
         var hint = CompareHint;
         if (!IsLive && detail?.Speech?.Ranges.Count > 0)
@@ -72,14 +62,6 @@ public sealed partial class TakeViewModel : ObservableObject
             string low = "← deeper / larger tract", string high = "brighter / smaller tract →") =>
             new(name, description, metric, registry.Id(metric), openMetric, hint, !IsLive) { LowCaption = low, HighCaption = high };
     }
-
-    public IReadOnlyList<TimedValue> WeightLine { get; } = [];
-    public IReadOnlyList<Zone> WeightZones => Zones.PerceivedWeight;
-    public Quartiles? WeightRange { get; }
-    public double? FinalWeight { get; }
-    public double WeightDuration { get; }
-    public string WeightLegend { get; } = "";
-    public bool ShowWeightLine => WeightLine.Count > 0;
 
     /// <summary>Shows another state of the take (while recording: the take so far).</summary>
     public void Update(Recording r, RecordingDetail? detail, double? liveElapsed = null)
@@ -190,8 +172,6 @@ public sealed partial class TakeViewModel : ObservableObject
 
     /// <summary>What tapping a metric card offers (depends on whether reference voices are built in).</summary>
     public string CompareHint { get; }
-    /// <summary>The register section's contour; live, it's shown above the cards with zone bands instead.</summary>
-    public bool ShowSavedPitch => !IsLive && HasRegister;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasWhen))] private string _title = "";
 
     /// <summary>When the take was recorded, in the device's date and time format (empty while live).</summary>
@@ -225,7 +205,6 @@ public sealed partial class TakeViewModel : ObservableObject
     [ObservableProperty] private RecordingDetail? _detail;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoRegister))]
-    [NotifyPropertyChangedFor(nameof(ShowSavedPitch))]
     private bool _hasRegister;
     public bool NoRegister => !HasRegister;
     [ObservableProperty] private string _registerIntro = "";
@@ -303,19 +282,17 @@ public sealed partial class StatCardViewModel(
     public void Update(Recording take, SpeechSummary? speech = null)
     {
         Range = speech?.Ranges.GetValueOrDefault(metric.Name);
-        Value = Range?.P50 ?? metric.Take?.Invoke(take);
+        Value = Shared.PracticeMetrics.Reported(metric, take, speech);
         Sub = metric.Card?.Sub(take) ?? "";
         if (speech == null) return;
         if (metric.Name == "pitch_sd")
         {
-            Value = Range?.P50;
             Sub = speech.Rising + speech.Falling + speech.Level > 0
                 ? $"Endings · ↑ {speech.Rising} rising · ↓ {speech.Falling} falling · {speech.Level} level"
                 : Range == null ? "More voiced speech needed" : "Local pitch movement · 1.2 s windows";
         }
         else if (metric.Name == "loudness")
         {
-            Value = Range?.P50;
             Sub = Range == null ? "No voiced speech" : "During voiced speech only";
         }
         else if (metric.Name == "size" && Range != null && take.Formants.VtlCm is double estimate)
@@ -355,7 +332,7 @@ public sealed partial class GaugeViewModel(
     public void Update(Recording take, SpeechSummary? speech = null)
     {
         Range = speech?.Ranges.GetValueOrDefault(metric.Name);
-        Value = Range?.P50 ?? metric.Take?.Invoke(take);
+        Value = Shared.PracticeMetrics.Reported(metric, take, speech);
     }
 
     public void Open()

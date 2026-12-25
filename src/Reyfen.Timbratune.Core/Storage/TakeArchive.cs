@@ -50,6 +50,7 @@ public static class TakeArchive
             DurationS = recording.DurationS,
             SourceFile = keepSource && !string.IsNullOrEmpty(recording.SourceFile) ? recording.SourceFile : null,
             RecordedOn = recording.RecordedOn,
+            Reading = recording.Reading,
         },
         Audio = openAudio is null ? new ExportedAudio() : ReadFormat(openAudio),
         Analysis = Settings(recording, detail),

@@ -3,23 +3,12 @@
              xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
              x:Class="Reyfen.Timbratune.Features.TakeLibrary.TakeSwitcherView"
              x:DataType="tl:TakeLibraryViewModel">
-  <UserControl.Styles>
-    <Style Selector="Button.pick">
-      <Setter Property="Margin" Value="0" />
-      <Setter Property="MinWidth" Value="48" />
-      <Setter Property="Height" Value="40" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-  </UserControl.Styles>
-  <StackPanel Spacing="8">
-    <TextBlock Foreground="{DynamicResource DangerBrush}" Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" />
-    <WrapPanel x:Name="Strip" IsVisible="{Binding ShowSwitcher}" ItemSpacing="8" LineSpacing="8">
-      <Border x:Name="Viewing" Height="40">
-        <TextBlock Classes="cap" VerticalAlignment="Center" Text="viewing:" />
-      </Border>
-      <Button x:Name="More" Classes="pick" Width="48" FontWeight="Bold" Padding="4,0"
-              Content="…" IsVisible="False" Click="Toggle" />
+  <StackPanel Spacing="6">
+    <TextBlock Foreground="{DynamicResource DangerBrush}" Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}"/>
+    <WrapPanel x:Name="Strip" ItemSpacing="6" LineSpacing="6">
+      <TextBlock x:Name="Viewing" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource PMuted}" Text="Viewing:"/>
+      <Button x:Name="Saved" Classes="practice" Height="22" Padding="2,0" FontSize="13" FontWeight="Bold"
+              Foreground="{DynamicResource PLilac}" Content="Saved takes" Click="OpenSaved"/>
     </WrapPanel>
   </StackPanel>
 </UserControl>

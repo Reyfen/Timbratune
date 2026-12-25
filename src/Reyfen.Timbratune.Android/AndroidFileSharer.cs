@@ -13,7 +13,10 @@ internal sealed class AndroidFileSharer(Func<Activity?> currentActivity) : IFile
     // Shared files stay a while (the receiving app may still be uploading one), then go.
     private static readonly TimeSpan KeepFor = TimeSpan.FromHours(1);
 
-    public async Task ShareAsync(string title, string fileName, string mimeType, Func<Stream, Task> write)
+    public Task ShareAsync(string title, string fileName, string mimeType, Func<Stream, Task> write) =>
+        ShareManyAsync(title, mimeType, [new ShareFile(fileName, write)]);
+
+    public async Task ShareManyAsync(string title, string mimeType, IReadOnlyList<ShareFile> files)
     {
         var activity = currentActivity() ?? throw new InvalidOperationException("the app isn't in front");
         var dir = Path.Combine(activity.CacheDir!.AbsolutePath, "share");
@@ -21,16 +24,23 @@ internal sealed class AndroidFileSharer(Func<Activity?> currentActivity) : IFile
         foreach (var old in Directory.EnumerateFiles(dir))
             if (DateTime.UtcNow - File.GetLastWriteTimeUtc(old) > KeepFor) File.Delete(old);
 
-        var path = Path.Combine(dir, fileName);
-        await using (var target = File.Create(path))
-            await write(target);
-
-        var uri = AndroidX.Core.Content.FileProvider.GetUriForFile(activity, ShareFileProvider.AuthorityOf(activity), new Java.IO.File(path))!;
-        var send = new Intent(Intent.ActionSend);
+        var paths = new List<string>();
+        foreach (var file in files)
+        {
+            var path = Path.Combine(dir, Path.GetFileName(file.Name));
+            await using (var target = File.Create(path))
+                await file.Write(target);
+            paths.Add(path);
+        }
+        var uris = paths.Select(path => AndroidX.Core.Content.FileProvider.GetUriForFile(
+            activity, ShareFileProvider.AuthorityOf(activity), new Java.IO.File(path))!).ToArray();
+        var send = new Intent(uris.Length == 1 ? Intent.ActionSend : Intent.ActionSendMultiple);
         send.SetType(mimeType);
-        send.PutExtra(Intent.ExtraStream, uri);
-        // ClipData too: that's what carries the read permission to the app picked in the chooser.
-        send.ClipData = ClipData.NewRawUri(fileName, uri);
+        if (uris.Length == 1) send.PutExtra(Intent.ExtraStream, uris[0]);
+        else send.PutParcelableArrayListExtra(Intent.ExtraStream, uris.Cast<global::Android.OS.IParcelable>().ToList());
+        var clip = ClipData.NewRawUri(files[0].Name, uris[0])!;
+        foreach (var uri in uris.Skip(1)) clip.AddItem(new ClipData.Item(uri));
+        send.ClipData = clip;
         send.AddFlags(ActivityFlags.GrantReadUriPermission);
         (currentActivity() ?? activity).StartActivity(Intent.CreateChooser(send, title));
     }

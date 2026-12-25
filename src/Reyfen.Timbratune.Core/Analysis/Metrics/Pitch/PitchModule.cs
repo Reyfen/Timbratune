@@ -24,7 +24,7 @@ public sealed class PitchModule : IMetricModule
 
     public static readonly MetricInfo Mean = new()
     {
-        Name = "pitch", Title = "Pitch", Unit = "Hz", Zones = Domain.Zones.Pitch, Lo = 100, Hi = 260,
+        Name = "pitch", Title = "Pitch", Unit = "Hz", Zones = Domain.Zones.Pitch, Lo = 75, Hi = 260,
         Take = r => r.Pitch.MedianHz ?? r.Pitch.MeanHz,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "mean_hz",
         Card = new(r => r.Pitch.MedianHz.HasValue ? "Median pitch during voiced speech" : "Pitch across the take"),

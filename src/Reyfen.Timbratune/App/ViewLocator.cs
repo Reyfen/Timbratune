@@ -20,6 +20,13 @@ public sealed class ViewLocator : IDataTemplate
 {
     private readonly Dictionary<Type, Func<Control>> _views = new()
     {
+        [typeof(Shared.Navigation.Review)] = () => new Controls.ReviewView(),
+        [typeof(Features.TakeLibrary.TakeLibraryViewModel)] = () => new Features.TakeLibrary.TakeCardsView(),
+        [typeof(Features.Read.TextLibraryViewModel)] = () => new Features.Read.TextLibraryView(),
+        [typeof(Features.Read.EditorViewModel)] = () => new Features.Read.EditorView(),
+        [typeof(Features.Read.ReadViewModel)] = () => new Features.Read.ReadView(),
+        [typeof(Features.PitchMatch.PitchMatchViewModel)] = () => new Features.PitchMatch.PitchMatchView(),
+        [typeof(Features.PitchMatch.PitchRangeViewModel)] = () => new Features.PitchMatch.PitchRangeView(),
         [typeof(ShellViewModel)] = () => new ShellView(),
         [typeof(TakeViewModel)] = () => new TakeView(),
         [typeof(LiveTimelinesViewModel)] = () => new LiveTimelinesView(),

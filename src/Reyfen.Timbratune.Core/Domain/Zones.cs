@@ -22,7 +22,7 @@ public static class Zones
 {
     public static readonly IReadOnlyList<Zone> Pitch =
     [
-        new(100, 145, ZoneColorKey.Masc, "masc"),
+        new(75, 145, ZoneColorKey.Masc, "masc"),
         new(145, 165, ZoneColorKey.Neutral, "neutral"),
         new(165, 260, ZoneColorKey.Fem, "fem"),
     ];
@@ -124,7 +124,9 @@ public static class Zones
         return zones[^1];
     }
 
-    /// <summary>zones.ts fmt(): "—" for null, else the number (unrounded) plus unit.</summary>
+    /// <summary>zones.ts fmt(): "—" for null, else the number (up to two decimals) plus unit.</summary>
     public static string Fmt(double? v, string unit = "") =>
-        v is { } value ? value.ToString(CultureInfo.InvariantCulture) + unit : "—";
+        v is { } value && double.IsFinite(value)
+            ? (Math.Abs(value) < .005 ? 0 : value).ToString("0.##", CultureInfo.CurrentCulture) + unit
+            : "—";
 }

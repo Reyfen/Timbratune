@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:n="using:Reyfen.Timbratune.Shared.Navigation" x:Class="Reyfen.Timbratune.Controls.ReviewView" x:DataType="n:Review">
+  <Grid Background="{DynamicResource ScrimBrush}">
+    <Border Background="{DynamicResource PSurface}" CornerRadius="24" MaxWidth="420" Padding="20"
+            VerticalAlignment="Center" Margin="14" IsEnabled="{Binding !Busy}">
+      <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="12">
+        <TextBlock Classes="practiceHeader" Text="{Binding Title}" TextWrapping="Wrap"/>
+        <ScrollViewer Grid.Row="1" MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
+          <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="{DynamicResource PText}"/>
+        </ScrollViewer>
+        <ComboBox Grid.Row="2" Classes="pill" HorizontalAlignment="Stretch" Height="36" IsVisible="{Binding Sharing}"
+                  SelectedIndex="{Binding Format, Mode=TwoWay}" AutomationProperties.Name="Share format">
+          <ComboBoxItem Content="Audio files (.wav)"/><ComboBoxItem Content="Timbratune takes (.tmbr)"/>
+        </ComboBox>
+        <TextBlock Grid.Row="3" Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource PWarn}"/>
+        <Grid Grid.Row="4" ColumnDefinitions="*,*" ColumnSpacing="9">
+          <Button x:Name="Cancel" Classes="practice outlinePractice" Command="{Binding CancelCommand}" Content="Cancel" HorizontalAlignment="Stretch"/>
+          <Button Grid.Column="1" Classes="practice main" Classes.destructive="{Binding !Sharing}" Command="{Binding ConfirmCommand}"
+                  Content="{Binding ActionName}" HorizontalAlignment="Stretch"/>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

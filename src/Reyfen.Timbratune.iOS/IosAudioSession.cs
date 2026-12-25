@@ -93,7 +93,8 @@ internal sealed class IosRecorder : IAudioRecorder
     public void Start() => StartCore(null);
     public void Start(string target) => StartCore(target);
 
-    private void StartCore(string? target)
+    public void StartMonitoring() => StartCore(null, true);
+    private void StartCore(string? target, bool monitor = false)
     {
         if (_inner.IsRecording) return;
         _peak = 0;
@@ -102,7 +103,8 @@ internal sealed class IosRecorder : IAudioRecorder
         AudioReport.Write("record · " + IosAudioSession.EnterRecording(out var gainSettable));
         try
         {
-            if (target == null) _inner.Start();
+            if (monitor) _inner.StartMonitoring();
+            else if (target == null) _inner.Start();
             else _inner.Start(target);
             // Not settable before the microphone opened (the route may still have been changing): once more.
             if (!gainSettable)

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Reyfen.Timbratune.Controls" xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
+    x:Class="Reyfen.Timbratune.Features.TakeLibrary.SavedCard" x:DataType="tl:TakeCardViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.paper">
+      <Setter Property="Background" Value="{DynamicResource PSurface}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="UserControl:pointerover Border.paper">
+      <Setter Property="Background" Value="{DynamicResource PHover}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PHoverEdge}"/>
+    </Style>
+    <Style Selector="Border.paper.selected, UserControl:pointerover Border.paper.selected">
+      <Setter Property="Background" Value="{DynamicResource PMulti}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PMultiEdge}"/>
+    </Style>
+    <Style Selector="Border.box.selected">
+      <Setter Property="Background" Value="{DynamicResource PMultiEdge}"/>
+    </Style>
+    <Style Selector="Button.unavailable"><Setter Property="Opacity" Value=".38"/></Style>
+    <Style Selector="Grid.player.select"><Setter Property="Opacity" Value="0.45"/></Style>
+    <Style Selector="TextBlock.time.select"><Setter Property="Margin" Value="0,0,28,0"/></Style>
+    <Style Selector="Button.hit:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.hit:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Border Classes="paper" Classes.selected="{Binding Checked}" BorderThickness="1.5" CornerRadius="20"/>
+    <c:HoldButton x:Name="Hit" Classes="hit" Background="Transparent" BorderThickness="0" CornerRadius="20"
+                  AutomationProperties.Name="{Binding Heading}" ToolTip.Tip="{Binding Heading}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+    <StackPanel Margin="0,16,0,15">
+      <Grid x:Name="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsHitTestVisible="False">
+        <TextBlock x:Name="TakeHeading" Text="{Binding Heading}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                   MaxLines="1" Height="24" FontSize="16" LineHeight="24" FontWeight="SemiBold" Foreground="{DynamicResource PText}"/>
+        <TextBlock Grid.Column="1" Classes="counter time" Classes.select="{Binding Selecting}" Text="{Binding Duration}" FontSize="15" FontWeight="Bold"
+                   LineHeight="24" Foreground="{DynamicResource PText}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,3,0,0" Text="{Binding Metadata}" FontSize="12" LineHeight="18"
+                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PMuted}"/>
+      </Grid>
+      <c:MeasurementGrid Margin="0,14,0,0" Height="70" Readings="{Binding Readings}" IsVisible="{Binding Detailed}" IsHitTestVisible="False"/>
+      <Grid x:Name="Player" Background="Transparent" Classes="player" Classes.select="{Binding Selecting}" ColumnDefinitions="44,*,Auto"
+            ColumnSpacing="7" IsVisible="{Binding Full}" IsHitTestVisible="{Binding !Selecting}" IsEnabled="{Binding !Selecting}">
+        <Button Width="44" Height="44" Padding="0" Classes="practice" Classes.unavailable="{Binding !HasAudio}" IsEnabled="{Binding HasAudio}" Command="{Binding PlayPauseCommand}"
+                AutomationProperties.Name="Play or pause">
+          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource PSecondary}">
+            <Panel VerticalAlignment="Center" HorizontalAlignment="Center">
+              <c:PracticeIcon Glyph="play" Width="16" Height="16" IsVisible="{Binding !IsPlaying}" Foreground="{DynamicResource PLilac}"/>
+              <c:PracticeIcon Glyph="pause" Width="16" Height="16" IsVisible="{Binding IsPlaying}" Foreground="{DynamicResource PLilac}"/>
+            </Panel>
+          </Border>
+        </Button>
+        <TextBlock Grid.Column="1" Text="Audio unavailable" Classes="practiceHint" IsVisible="{Binding !HasAudio}"/>
+        <c:WaveformView Grid.Column="1" Height="44" IsEnabled="{Binding HasAudio}" IsVisible="{Binding HasAudio}" Peaks="{Binding Peaks}" Progress="{Binding Progress}"
+                        SeekCommand="{Binding SeekCommand}" AutomationProperties.Name="Seek in take"/>
+        <TextBlock Grid.Column="2" Classes="counter" FontSize="12" VerticalAlignment="Center" Text="{Binding Elapsed}" Foreground="{DynamicResource PMuted}"/>
+      </Grid>
+      <TextBlock Margin="14,4" Text="{Binding ExportStatus}" IsVisible="{Binding HasExportStatus}" TextWrapping="Wrap"/>
+    </StackPanel>
+    <Grid x:Name="Tools" VerticalAlignment="Top" Height="44" HorizontalAlignment="Right" Margin="0,6,0,0">
+      <Button x:Name="Pencil" Classes="practice" Width="44" Padding="0" IsVisible="{Binding !Selecting}"
+              AutomationProperties.Name="Rename" Command="{Binding StartRenameCommand}">
+        <c:PracticeIcon Glyph="edit" Width="17" Height="17" Foreground="{DynamicResource PLilac}"/>
+      </Button>
+      <Border Classes="box" Classes.selected="{Binding Checked}" IsVisible="{Binding Selecting}" HorizontalAlignment="Right"
+              IsHitTestVisible="False" BorderBrush="{DynamicResource PMultiEdge}" BorderThickness="1.5" Width="20" Height="20" CornerRadius="6">
+        <c:PracticeIcon Glyph="check" Width="16" Height="16" IsVisible="{Binding Checked}" Foreground="{DynamicResource PSurface}"/>
+      </Border>
+    </Grid>
+  </Panel>
+</UserControl>

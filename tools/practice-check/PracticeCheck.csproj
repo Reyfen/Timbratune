@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless"/>
+    <PackageReference Include="Avalonia.Desktop"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+    <ProjectReference Include="../../src/Reyfen.Timbratune/Reyfen.Timbratune.csproj"/>
+  </ItemGroup>
+  <PropertyGroup Condition="'$(PracticeEngineDir)' != ''">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);PRACTICE_NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PracticeEngineDir)' != ''">
+    <Compile Include="../../src/Reyfen.Timbratune.Desktop/Private/*.cs" />
+    <Content Include="$(PracticeEngineDir)/TimbratuneEngine.dll;$(PracticeEngineDir)/tt23.dll;$(PracticeEngineDir)/onnxruntime.dll"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

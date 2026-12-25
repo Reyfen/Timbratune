@@ -4,5 +4,5 @@
              x:Class="Reyfen.Timbratune.Features.LiveMonitor.LiveWindowPickerView"
              x:DataType="lm:LiveMonitorViewModel">
   <!-- "whole take / last 10 s / …": how much of the take the live graphs show. -->
-  <ComboBox Classes="pill" ItemsSource="{Binding WindowOptions}" SelectedItem="{Binding LiveWindow}" Width="150" Height="48" AutomationProperties.Name="Live graph time range" />
+  <ComboBox Classes="pill" ItemsSource="{Binding WindowOptions}" SelectedItem="{Binding LiveWindow}" Width="150" Height="36" AutomationProperties.Name="Live graph time range" />
 </UserControl>

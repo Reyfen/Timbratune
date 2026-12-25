@@ -1,25 +1,68 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Reyfen.Timbratune.Controls"
-             xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
-             x:Class="Reyfen.Timbratune.Features.TakeLibrary.TakeCardsView"
-             x:DataType="tl:TakeLibraryViewModel">
-  <!-- 📖 all recordings: one card per take, newest first. -->
-  <StackPanel Spacing="8">
-    <TextBlock Classes="section" Text="📖 All recordings" />
-    <Border Classes="card" IsVisible="{Binding NoRecordings}">
-      <TextBlock Classes="cap" TextAlignment="Center"
-                 Text="no recordings yet 💗&#10;record your first take above, or import one!" />
-    </Border>
-    <ItemsControl ItemsSource="{Binding Items}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><c:CardGrid MinItemWidth="340" /></ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="tl:TakeCardViewModel">
-          <tl:TakeCardView />
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-  </StackPanel>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Reyfen.Timbratune.Controls" xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
+    x:Class="Reyfen.Timbratune.Features.TakeLibrary.TakeCardsView" x:DataType="tl:TakeLibraryViewModel"
+    Background="{DynamicResource PracticeBackground}">
+  <UserControl.Styles>
+    <Style Selector="ComboBox.view /template/ Popup#PART_Popup"><Setter Property="Placement" Value="BottomEdgeAlignedRight"/></Style>
+    <Style Selector="ComboBox.compact"><Setter Property="Padding" Value="11,0,2,0"/></Style>
+    <Style Selector="ComboBox.compact TextBlock.density"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="ComboBox.view /template/ Border#PopupBorder"><Setter Property="MinWidth" Value="157"/></Style>
+  </UserControl.Styles>
+  <Grid x:Name="Page" RowDefinitions="Auto,Auto,*,Auto" Margin="17,10,17,14">
+    <Grid ColumnDefinitions="*,Auto,44" ColumnSpacing="5">
+      <TextBlock Classes="practiceHeader" Text="Saved takes" TextWrapping="Wrap"/>
+      <ComboBox Grid.Column="1" x:Name="Density" Classes="pill view" ItemsSource="{x:Static tl:CardStyle.Choices}" MinWidth="0" SelectedIndex="{Binding Density, Mode=TwoWay}" Height="36"
+                FontSize="13" AutomationProperties.Name="Card view">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="tl:CardStyle">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:PracticeIcon Glyph="{Binding Icon}" Width="17" Height="17"/>
+              <TextBlock VerticalAlignment="Center" Text="{Binding Label}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+        <ComboBox.SelectionBoxItemTemplate>
+          <DataTemplate x:DataType="tl:CardStyle">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:PracticeIcon Glyph="{Binding Icon}" Width="17" Height="17"/>
+              <TextBlock Classes="density" VerticalAlignment="Center" Text="{Binding Label}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.SelectionBoxItemTemplate>
+      </ComboBox>
+      <Button Grid.Column="2" Classes="practice" Command="{Binding CloseCommand}" AutomationProperties.Name="Close" Padding="0">
+        <c:PracticeIcon Glyph="close"/>
+      </Button>
+    </Grid>
+    <StackPanel Grid.Row="1" Margin="2,0,0,2">
+      <Grid ColumnDefinitions="*,Auto" MinHeight="38">
+        <TextBlock Classes="practiceHint" Text="{Binding Usage}" IsVisible="{Binding !Selecting}"/>
+        <TextBlock Classes="practiceHint" Text="{Binding SelectionInfo}" IsVisible="{Binding Selecting}"/>
+        <c:AllCheckBox Grid.Column="1" Classes="libraryAll" IsVisible="{Binding Selecting}"
+                       IsChecked="{Binding AllSelected, Mode=TwoWay}" AutomationProperties.Name="Select all takes"/>
+      </Grid>
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource PWarn}"/>
+      <TextBlock Text="{Binding LoadError}" IsVisible="{Binding HasLoadError}" TextWrapping="Wrap"/>
+    </StackPanel>
+    <Panel Grid.Row="2">
+      <TextBlock Text="No saved takes yet" HorizontalAlignment="Center" Classes="practiceHint" IsVisible="{Binding NoRecordings}"/>
+      <ScrollViewer x:Name="Viewport" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="Rows" Margin="0,0,12,0">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="tl:SavedRow"><tl:SavedRowView/></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+    <Panel Grid.Row="3" MinHeight="57">
+      <TextBlock Classes="practiceHint" HorizontalAlignment="Center" Text="Tap to open · Hold to select" IsVisible="{Binding !Selecting}"/>
+      <Grid IsVisible="{Binding Selecting}" ColumnDefinitions="*,*" ColumnSpacing="9" MaxWidth="440">
+        <Button Classes="practice outlinePractice" Command="{Binding ShareCommand}" Height="48" HorizontalAlignment="Stretch">
+          <StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="share" Width="18" Height="18"/><TextBlock Text="Share" Foreground="{Binding $parent[Button].Foreground}"/></StackPanel>
+        </Button>
+        <Button Classes="practice dangerPractice" Command="{Binding DeleteCommand}" Grid.Column="1" Height="48" HorizontalAlignment="Stretch">
+          <StackPanel Orientation="Horizontal" Spacing="8"><c:PracticeIcon Glyph="trash" Width="18" Height="18"/><TextBlock Text="Delete" Foreground="{Binding $parent[Button].Foreground}"/></StackPanel>
+        </Button>
+      </Grid>
+    </Panel>
+  </Grid>
 </UserControl>

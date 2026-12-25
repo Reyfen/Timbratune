@@ -28,6 +28,8 @@ public sealed unsafe class EngineSession : SafeHandleZeroOrMinusOneIsInvalid, IL
     static extern int Verify();
     [DllImport(Library, EntryPoint = "tt_v1_open")]
     static extern nint Open(int rate);
+    [DllImport(Library, EntryPoint = "tt_v1_open_pitch")]
+    static extern nint OpenPitch(int rate);
     [DllImport(Library, EntryPoint = "tt_v1_close")]
     static extern void CloseNative(nint session);
     [DllImport(Library, EntryPoint = "tt_v1_append")]
@@ -42,10 +44,15 @@ public sealed unsafe class EngineSession : SafeHandleZeroOrMinusOneIsInvalid, IL
     [DllImport(Library, EntryPoint = "tt_v1_cancel")]
     static extern void Cancel(EngineSession session);
 
-    public EngineSession(int sampleRate = 0) : base(true)
+    public EngineSession(int sampleRate = 0, bool pitchOnly = false) : base(true)
     {
         if (!VerifyHostExecutable()) throw new UnauthorizedAccessException("This engine requires a signed Timbratune Android app.");
-        SetHandle(Open(sampleRate));
+        if (pitchOnly)
+        {
+            try { SetHandle(OpenPitch(sampleRate)); }
+            catch (EntryPointNotFoundException) { SetHandle(Open(sampleRate)); }
+        }
+        else SetHandle(Open(sampleRate));
         if (IsInvalid) throw new InvalidOperationException("Cannot create engine session.");
     }
     protected override bool ReleaseHandle() { CloseNative(handle); return true; }
