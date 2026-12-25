@@ -18,6 +18,7 @@ public interface IFileDialogs
     Task<IReadOnlyList<PickedFile>> OpenFilesAsync(string title, IReadOnlyList<FileTypeFilter> types);
 
     /// <summary>Opens a folder in the system's file manager; false where that isn't possible.</summary>
+    Task SaveManyAsync(IReadOnlyList<ShareFile> files) => throw new NotSupportedException();
     Task<bool> OpenFolderAsync(string path);
 }
 

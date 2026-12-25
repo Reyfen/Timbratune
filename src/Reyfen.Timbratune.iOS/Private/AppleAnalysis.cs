@@ -4,7 +4,7 @@ using Reyfen.Timbratune.AppleEngine;
 
 namespace Reyfen.Timbratune.iOS;
 
-sealed class AppleAnalysis(bool legacy = false, EngineSession? recording = null) : IAnalysisEngine
+sealed class AppleAnalysis(bool legacy = false, EngineSession? recording = null) : IAnalysisEngine, IPitchPreview
 {
     public bool Initialize(Core.Diagnostics.IAppLog log)
     {
@@ -16,6 +16,7 @@ sealed class AppleAnalysis(bool legacy = false, EngineSession? recording = null)
     public bool IsAvailable => EngineSession.VerifyHostExecutable();
     public string? UnavailableReason => IsAvailable ? null : "The executable could not be verified.";
     public bool HasPerceivedWeight => !legacy;
+    public ILiveAnalysis StartPitch(int rate) => new EngineSession(rate, pitchOnly: true);
     public ILiveAnalysis StartLive(int rate) => new EngineSession(rate);
     public IAnalysisEngine WithRecording(ILiveAnalysis? live) => new AppleAnalysis(legacy, (EngineSession?)live);
     public IAnalysisEngine WithFormantMethod(FormantCeilingMethod method) =>

@@ -13,5 +13,6 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Reyfen.Timbratune/Themes/Styles.axaml" />
+    <StyleInclude Source="avares://Reyfen.Timbratune/Themes/Practice.axaml" />
   </Application.Styles>
 </Application>

@@ -7,5 +7,5 @@ public partial class MicrophonePickerView : UserControl
     public MicrophonePickerView() => InitializeComponent();
 
     // A microphone plugged in since the list was made shows up when the dropdown opens.
-    private void OnDropDownOpened(object? sender, EventArgs e) => (DataContext as MicrophonePickerViewModel)?.Refresh();
+    private void OnDropDownOpened(object? sender, EventArgs e) => (DataContext as MicrophonePickerViewModel)?.RequestRefresh();
 }

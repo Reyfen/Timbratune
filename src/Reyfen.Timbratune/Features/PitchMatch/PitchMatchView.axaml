@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="using:Reyfen.Timbratune.Features.PitchMatch" x:Class="Reyfen.Timbratune.Features.PitchMatch.PitchMatchView"
+    x:DataType="p:PitchMatchViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid x:Name="Page" RowDefinitions="*,Auto">
+      <Grid RowDefinitions="Auto,Auto,22,*">
+        <TextBlock Classes="practiceHint" Text="{Binding Status}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="1" x:Name="Reading" HorizontalAlignment="Center" FontWeight="SemiBold"
+                   Foreground="{DynamicResource PText}" Classes="counter" FontSize="64">
+          <Run Text="{Binding Frequency}"/><Run Text=" Hz  " FontSize="22" Foreground="{DynamicResource PMuted}"/><Run x:Name="Note" Text="{Binding Detected}" FontSize="42" Foreground="{DynamicResource PAccent}"/>
+        </TextBlock>
+        <TextBlock Grid.Row="2" Text="{Binding Difference}" HorizontalAlignment="Center" Foreground="{DynamicResource PLilac}" VerticalAlignment="Center"/>
+        <p:PitchTrace Grid.Row="3" x:Name="Trace" Margin="0,5" MinHeight="115"/>
+      </Grid>
+      <Grid x:Name="KeyboardPane" Grid.Row="1" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,11">
+          <TextBlock x:Name="Target" Text="{Binding TargetLabel}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource PText}" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" x:Name="Range" Classes="practice outlinePractice" Command="{Binding RangeCommand}" Content="{Binding RangeLabel}"
+                  Height="38" CornerRadius="19" Padding="12,0" FontSize="13" AutomationProperties.Name="Pitch range"/>
+        </Grid>
+        <Grid x:Name="Pads" Grid.Row="1" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="3" RowSpacing="6"/>
+        <TextBlock Grid.Row="2" Classes="practiceHint" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,11,0,2"
+                   Text="Hold a note to hear it. Release to match it."/>
+      </Grid>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

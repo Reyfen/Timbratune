@@ -12,5 +12,15 @@ public interface IFileSharer
     /// the share sheet for it. Returns once the sheet is shown: whether the person went on to
     /// share it isn't known.
     /// </summary>
+    Task ShareManyAsync(string title, string mimeType, IReadOnlyList<ShareFile> files) =>
+        throw new NotSupportedException("This device cannot share multiple files.");
     Task ShareAsync(string title, string fileName, string mimeType, Func<Stream, Task> write);
+}
+
+public sealed record ShareFile(string Name, Func<Stream, Task> Write);
+
+public interface ITakeBatch
+{
+    Task<IReadOnlyList<int>> DeleteAsync(IReadOnlyList<int> ids);
+    Task ShareAsync(IReadOnlyList<int> ids, bool archives);
 }

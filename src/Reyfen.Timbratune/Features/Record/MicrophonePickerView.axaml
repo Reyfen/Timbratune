@@ -3,11 +3,11 @@
              xmlns:rc="using:Reyfen.Timbratune.Features.Record"
              x:Class="Reyfen.Timbratune.Features.Record.MicrophonePickerView"
              x:DataType="rc:MicrophonePickerViewModel">
-  <!-- The microphone picker (record panel, while idle); the list is asked for again each time it opens. -->
+  <!-- The microphone picker in Settings; the list is asked for again each time it opens. -->
   <StackPanel Spacing="4" IsVisible="{Binding IsVisible}">
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
       <TextBlock Classes="cap" VerticalAlignment="Center" Text="Microphone" />
-      <ComboBox x:Name="Picker" Classes="pill" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" Grid.Column="1" MinWidth="0" Height="48"
+      <ComboBox x:Name="Picker" Classes="pill" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" Grid.Column="1" MinWidth="0" Height="36"
                 HorizontalAlignment="Stretch" AutomationProperties.Name="Microphone" DropDownOpened="OnDropDownOpened" />
     </Grid>
     <TextBlock Classes="sub" TextWrapping="Wrap" Text="{Binding Note}"

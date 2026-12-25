@@ -23,6 +23,9 @@ public interface IAudioRecorder : IDisposable
     /// <summary>Starts capturing from the default input device.</summary>
     void Start();
 
+    /// <summary>Listen without creating a take. The physical recorder also skips WAV I/O.</summary>
+    void StartMonitoring() => Start();
+
     /// <summary>Capture in app-private storage when supported. Other adapters return a temporary WAV.</summary>
     void Start(string target) => Start();
 
@@ -74,4 +77,13 @@ public interface IAudioPlayer : IDisposable
 
     /// <summary>Raised on the audio thread when a clip finishes on its own.</summary>
     event EventHandler? PlaybackEnded;
+}
+
+
+/// <summary>One isolated pitch standard at a time, using the existing output device.</summary>
+public interface IReferencePlayer
+{
+    void StartReference(double frequency, CancellationToken held);
+    void ReleaseReference();
+    void EndPractice();
 }

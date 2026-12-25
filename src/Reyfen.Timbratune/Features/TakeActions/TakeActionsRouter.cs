@@ -35,6 +35,7 @@ public static class TakeActionsFeature
     public static IServiceCollection AddTakeActionsFeature(this IServiceCollection services)
     {
         services.AddSingleton<TakeActionsManager>();
+        services.AddSingleton<Shared.Platform.ITakeBatch>(s => s.GetRequiredService<TakeActionsManager>());
         services.AddSingleton<TakeActionsRouter>();
         services.AddSingleton<ITakeActionsLauncher>(sp => sp.GetRequiredService<TakeActionsRouter>());
         return services;

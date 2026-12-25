@@ -56,19 +56,26 @@ internal sealed class IosFileSharer : IFileSharer
     // Shared files stay a while (the receiving app may still be reading one), then go.
     private static readonly TimeSpan KeepFor = TimeSpan.FromHours(1);
 
-    public async Task ShareAsync(string title, string fileName, string mimeType, Func<Stream, Task> write)
+    public Task ShareAsync(string title, string fileName, string mimeType, Func<Stream, Task> write) =>
+        ShareManyAsync(title, mimeType, [new ShareFile(fileName, write)]);
+
+    public async Task ShareManyAsync(string title, string mimeType, IReadOnlyList<ShareFile> files)
     {
         var dir = Path.Combine(IosFolders.Caches, "share");
         Directory.CreateDirectory(dir);
         foreach (var old in Directory.EnumerateFiles(dir))
             if (DateTime.UtcNow - File.GetLastWriteTimeUtc(old) > KeepFor) File.Delete(old);
 
-        var path = Path.Combine(dir, fileName);
-        await using (var target = File.Create(path))
-            await write(target);
-
+        var paths = new List<string>();
+        foreach (var file in files)
+        {
+            var path = Path.Combine(dir, Path.GetFileName(file.Name));
+            await using (var target = File.Create(path))
+                await file.Write(target);
+            paths.Add(path);
+        }
         var presenter = TopViewController() ?? throw new InvalidOperationException("the app isn't in front");
-        var sheet = new UIActivityViewController([NSUrl.FromFilename(path)], null);
+        var sheet = new UIActivityViewController(paths.Select(path => NSUrl.FromFilename(path)).ToArray(), null);
         if (sheet.PopoverPresentationController is { } popover && presenter.View is { } view)
         {
             popover.SourceView = view;

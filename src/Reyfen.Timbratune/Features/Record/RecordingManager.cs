@@ -89,12 +89,12 @@ public sealed class RecordingManager : ILiveSession
     public event EventHandler? Ended;
 
     /// <summary>Starts recording (UI thread); false when the microphone isn't allowed. Throws if it can't open.</summary>
-    public async Task<bool> StartAsync()
+    public async Task<bool> StartAsync(ReadingSnapshot? reading = null)
     {
         if (!await _permissions.RequestMicrophoneAsync()) return false;
         _live = _engine.StartLive(_recorder.SampleRate);
         _recorder.SamplesCaptured += OnSamplesCaptured;
-        _capture = _store.BeginCapture();
+        _capture = reading == null ? _store.BeginCapture() : await Task.Run(() => _store.BeginCapture(reading));
         _recorder.Start(_capture);
         _log.Log(AppLogLevel.Info, "recording", $"started at {_recorder.SampleRate} Hz");
         Latest = null;

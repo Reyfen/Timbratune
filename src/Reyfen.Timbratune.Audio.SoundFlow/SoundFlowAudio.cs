@@ -94,14 +94,20 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
 
     public void Start() => Start(Path.Combine(Path.GetTempPath(), $"timbratune-take-{Guid.NewGuid():N}.wav"));
 
-    public void Start(string path)
+    private bool _monitor;
+    public void StartMonitoring() => Open(null);
+    public void Start(string path) => Open(path);
+    private void Open(string? path)
     {
         lock (_gate)
         {
-            if (_device is not null) return;
+            if (_device is not null) throw new InvalidOperationException("The microphone is busy.");
             _captureFailure = null;
-            var writer = new WavWriter(path, SoundFlowAudio.SampleRate, channels: 1);
-            lock (_write) _writer = writer;
+            lock (_write)
+            {
+                _monitor = path == null;
+                _writer = path == null ? null : new WavWriter(path, SoundFlowAudio.SampleRate, channels: 1);
+            }
             try
             {
                 var chosen = ChosenDevice();
@@ -149,6 +155,7 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
             s = Math.Clamp(s, -1f, 1f);
         lock (_write)
         {
+            if (_monitor) { SamplesCaptured?.Invoke(samples); return; }
             if (_writer is null || _captureFailure != null) return;
             try
             {
@@ -176,6 +183,7 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
         WavWriter? writer;
         lock (_write)
         {
+            _monitor = false;
             writer = _writer;
             _writer = null;
         }
@@ -190,11 +198,36 @@ internal sealed class SoundFlowRecorder(MiniAudioEngine engine) : IAudioRecorder
 /// One playback device + one SoundPlayer at a time. Playing a new clip stops
 /// the previous one — the "only one player plays" rule from WaveformPlayer.tsx.
 /// </summary>
-internal sealed class SoundFlowPlayer(MiniAudioEngine engine) : IAudioPlayer
+internal sealed class SoundFlowPlayer(MiniAudioEngine engine) : IAudioPlayer, IReferencePlayer
 {
     private readonly object _gate = new();
     private AudioPlaybackDevice? _device;
     private SoundPlayer? _player;
+    private volatile ReferenceOutput? _reference;
+
+    public void StartReference(double frequency, CancellationToken held)
+    {
+        lock (_gate)
+        {
+            if (held.IsCancellationRequested) return;
+            if (_reference == null)
+            {
+                UnloadUnlocked();
+                var format = SoundFlowAudio.Format(1);
+                _device = engine.InitializePlaybackDevice(null, format);
+                _reference = new ReferenceOutput(engine, format);
+                _device.MasterMixer.AddComponent(_reference);
+                _device.Start();
+            }
+            // Building the first audio device/table can outlive a short press.
+            if (!held.IsCancellationRequested) _reference.Hold(frequency);
+            if (held.IsCancellationRequested) _reference.Release();
+        }
+    }
+
+    public void ReleaseReference() => _reference?.Release();
+    public void EndPractice() { lock (_gate) { if (_reference != null) UnloadUnlocked(); } }
+
     private Stream? _stream;
     private StreamDataProvider? _provider;
     private float _volume = 1f;
@@ -264,6 +297,12 @@ internal sealed class SoundFlowPlayer(MiniAudioEngine engine) : IAudioPlayer
 
     private void UnloadUnlocked()
     {
+        if (_reference != null)
+        {
+            _device?.MasterMixer.RemoveComponent(_reference);
+            _reference.Dispose();
+            _reference = null;
+        }
         if (_player is not null)
         {
             _player.PlaybackEnded -= OnEnded;

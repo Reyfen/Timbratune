@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Reyfen.Timbratune.Controls" xmlns:p="using:Reyfen.Timbratune.Features.PitchMatch"
+    x:Class="Reyfen.Timbratune.Features.PitchMatch.PitchRangeView" x:DataType="p:PitchRangeViewModel">
+  <Grid Background="{DynamicResource ScrimBrush}">
+    <Border Background="Transparent" PointerPressed="Dismiss"/>
+    <Border MaxWidth="336" Background="{DynamicResource PSurface}" CornerRadius="24" Padding="12" Margin="12" VerticalAlignment="Center">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,6">
+          <TextBlock Classes="practiceHeader" FontSize="20" Text="Pitch range"/>
+          <Button Classes="practice" Grid.Column="1" Command="{Binding CloseCommand}" AutomationProperties.Name="Close">
+            <c:PracticeIcon Glyph="close" Width="18" Height="18"/>
+          </Button>
+        </Grid>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Options" Spacing="4"/></ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

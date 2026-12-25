@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Reyfen.Timbratune.Core.Models;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -41,6 +42,12 @@ public sealed partial class RecordViewModel : ObservableObject
     private RecordState _state = RecordState.Idle;
 
     [ObservableProperty] private string _label = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanBegin))] private bool _busy;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanBegin))] private bool _importing;
+    public bool CanBegin => !Busy && !Importing;
+    private string _capturedTitle = "";
+    public bool FromRead { get; private set; }
+    public Task StartReadingAsync(ReadingSnapshot reading) => BeginAsync(reading.Title, reading);
 
     /// <summary>How far the work after Stop has got (0–100): finishing the live analysis, the full analysis, saving.</summary>
     [ObservableProperty]
@@ -79,7 +86,7 @@ public sealed partial class RecordViewModel : ObservableObject
 
     /// <summary>
     /// What the Shell puts in the panel: next to the record button while idle (the Import button),
-    /// the live-window choice (while idle and while recording), and at the bottom (what an import is
+    /// the live-window choice (while recording), and at the bottom (what an import is
     /// doing). Plain objects, shown through the view locator: the panel doesn't know the features
     /// that fill them.
     /// </summary>
@@ -99,13 +106,20 @@ public sealed partial class RecordViewModel : ObservableObject
     public string? EngineWarning => _manager.EngineWarning;
 
     [RelayCommand]
-    private async Task StartAsync()
+    private Task StartAsync() => BeginAsync(Label, null);
+
+    private async Task BeginAsync(string title, ReadingSnapshot? reading)
     {
+        if (!CanBegin || !IsIdle) return;
+        Busy = true;
+        FromRead = reading != null;
+        _capturedTitle = title;
         try
         {
-            if (!await _manager.StartAsync())
+            if (!await _manager.StartAsync(reading))
             {
                 ErrorDetail = "Timbratune needs microphone access to record 🎙️ — allow it when asked, or in the system settings.";
+                Busy = false;
                 State = RecordState.Error;
                 return;
             }
@@ -122,6 +136,7 @@ public sealed partial class RecordViewModel : ObservableObject
     [RelayCommand]
     private async Task StopAsync()
     {
+        if (!IsRecording) return;
         _clock.Stop();
         _elapsed.Stop();
         AnalysisProgress = 0;
@@ -130,11 +145,12 @@ public sealed partial class RecordViewModel : ObservableObject
         try
         {
             // Max: a late-arriving report must not move the bar back.
-            await _manager.StopAsync(Label, new ThrottledProgress(f => AnalysisProgress = Math.Max(AnalysisProgress, 100 * f)));
+            await _manager.StopAsync(_capturedTitle, new ThrottledProgress(f => AnalysisProgress = Math.Max(AnalysisProgress, 100 * f)));
             AnalysisProgress = 100;
-            Label = "";
-            State = RecordState.Idle;
             await _manager.FinishAsync();
+            if (!FromRead) Label = "";
+            State = RecordState.Idle;
+            Busy = false;
         }
         catch (Exception ex)
         {
@@ -145,6 +161,9 @@ public sealed partial class RecordViewModel : ObservableObject
     [RelayCommand]
     private async Task RecoverAsync()
     {
+        if (!CanBegin) return;
+        Busy = true;
+        FromRead = false;
         State = RecordState.Analyzing;
         ErrorDetail = null;
         AnalysisProgress = 0;
@@ -155,6 +174,7 @@ public sealed partial class RecordViewModel : ObservableObject
             await _manager.FinishAsync();
             HasRecovery = _manager.CanRecover;
             State = RecordState.Idle;
+            Busy = false;
         }
         catch (Exception ex) { Fail("couldn't recover that take", ex); }
     }
@@ -172,6 +192,7 @@ public sealed partial class RecordViewModel : ObservableObject
         _manager.Cancel();
         HasRecovery = _manager.CanRecover;
         ErrorDetail = $"{what} 🌧️ — {ex.Message}";
+        Busy = false;
         State = RecordState.Error;
     }
 }

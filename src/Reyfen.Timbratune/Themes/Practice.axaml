@@ -1,0 +1,228 @@
+<Styles xmlns:c="using:Reyfen.Timbratune.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Button.practice">
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource PMuted}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Height" Value="44" />
+  </Style>
+  <Style Selector="Button.practice.main">
+    <Setter Property="Background" Value="#FFAFD2" />
+    <Setter Property="Foreground" Value="#281B31" />
+  </Style>
+  <Style Selector="Button.practice.record">
+    <Setter Property="Background" Value="#F093C2" />
+    <Setter Property="Foreground" Value="#140C1D" />
+  </Style>
+  <Style Selector="Button.practice.outlinePractice">
+    <Setter Property="Background" Value="{DynamicResource PField}" />
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PEdge}" />
+  </Style>
+  <Style Selector="Button.practice.importPractice">
+    <Setter Property="Background" Value="{DynamicResource PImport}" />
+    <Setter Property="Foreground" Value="{DynamicResource PText}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PRule}" />
+  </Style>
+  <Style Selector="Button.practice.dangerPractice">
+    <Setter Property="Background" Value="{DynamicResource PWarnBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource PWarn}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PWarnEdge}" />
+  </Style>
+  <Style Selector="Button.practice.selectedTab">
+    <Setter Property="Background" Value="{DynamicResource PTab}" />
+    <Setter Property="Foreground" Value="{DynamicResource PSelected}" />
+  </Style>
+  <Style Selector="Button.practice.chosen">
+    <Setter Property="Background" Value="{DynamicResource PActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource PActiveInk}" />
+  </Style>
+  <Style Selector="Button.practice.destructive">
+    <Setter Property="Background" Value="#B92B4C" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.practice:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+  </Style>
+  <Style Selector="Button.practice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+    <Setter Property="Opacity" Value=".83" />
+  </Style>
+  <Style Selector="Button.practice.dangerPractice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PWarnHover}" />
+    <Setter Property="BorderBrush" Value="#B53155" />
+    <Setter Property="Foreground" Value="{DynamicResource PWarn}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.practice:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+    <Setter Property="Opacity" Value=".68" />
+  </Style>
+  <Style Selector="Button.practice.dangerPractice:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PWarnPress}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PWarn}" />
+    <Setter Property="Foreground" Value="{DynamicResource PWarn}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.practiceHeader">
+    <Setter Property="Foreground" Value="{DynamicResource PText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="23" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.practiceHint">
+    <Setter Property="Foreground" Value="{DynamicResource PMuted}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="ComboBox.pill">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
+    <Setter Property="Background" Value="{DynamicResource PField}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PEdge}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.pill /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource PMenu}" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PEdge}" />
+  </Style>
+  <Style Selector="ComboBox.pill ComboBoxItem">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="ComboBox.pill ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#F093C2" />
+    <Setter Property="Foreground" Value="#140C1D" />
+  </Style>
+  <Style Selector="TextBox.practice">
+    <Setter Property="Background" Value="{DynamicResource PField}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PNameEdge}" />
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Padding" Value="14,9" />
+  </Style>
+  <Style Selector="TextBox.practice:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource PField}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PMuted}" />
+  </Style>
+  <Style Selector="TextBox.practice:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource PField}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PLilac}" />
+  </Style>
+  <Style Selector="TextBox.practice:focus">
+    <Setter Property="Foreground" Value="{DynamicResource PFieldInk}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource PLilac}" />
+  </Style>
+  <!-- A wide hit target around a slim thumb. Keep the track transparent over the gradient. -->
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+               Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+          <Track.DecreaseButton>
+            <RepeatButton Name="PART_PageUpButton" Focusable="False" MinWidth="0" MinHeight="0"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0">
+              <RepeatButton.Template>
+                <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+              </RepeatButton.Template>
+            </RepeatButton>
+          </Track.DecreaseButton>
+          <Track.Thumb>
+            <Thumb MinHeight="24" MinWidth="0" Background="Transparent">
+              <Thumb.Template>
+                <ControlTemplate>
+                  <Border Background="Transparent">
+                    <Border Name="Grip" CornerRadius="4" Background="{DynamicResource PMuted}"/>
+                  </Border>
+                </ControlTemplate>
+              </Thumb.Template>
+            </Thumb>
+          </Track.Thumb>
+          <Track.IncreaseButton>
+            <RepeatButton Name="PART_PageDownButton" Focusable="False" MinWidth="0" MinHeight="0"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0">
+              <RepeatButton.Template>
+                <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+              </RepeatButton.Template>
+            </RepeatButton>
+          </Track.IncreaseButton>
+        </Track>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb /template/ Border#Grip">
+    <Setter Property="Width" Value="4"/>
+    <Setter Property="Opacity" Value=".52"/>
+  </Style>
+  <Style Selector="ScrollBar:vertical:pointerover /template/ Thumb /template/ Border#Grip">
+    <Setter Property="Width" Value="7"/>
+    <Setter Property="Opacity" Value=".85"/>
+  </Style>
+  <Style Selector="CheckBox.libraryAll">
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Hit" Background="Transparent" CornerRadius="10" Padding="8,0">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Border x:Name="Box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource PMultiEdge}">
+              <Panel>
+                <c:PracticeIcon x:Name="Tick" Glyph="check" Width="16" Height="16" Foreground="{DynamicResource PSurface}"/>
+                <Border x:Name="Dash" Width="10" Height="2" CornerRadius="1" Background="{DynamicResource PMultiEdge}"/>
+              </Panel>
+            </Border>
+            <TextBlock Text="All" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource PText}"/>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CheckBox.libraryAll:pointerover /template/ Border#Hit">
+    <Setter Property="Background" Value="{DynamicResource PHover}"/>
+  </Style>
+  <Style Selector="CheckBox.libraryAll /template/ c|PracticeIcon#Tick, CheckBox.libraryAll /template/ Border#Dash">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector="CheckBox.libraryAll:indeterminate /template/ Border#Dash">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+  <Style Selector="CheckBox.libraryAll:checked /template/ Border#Box">
+    <Setter Property="Background" Value="{DynamicResource PMultiEdge}"/>
+  </Style>
+  <Style Selector="CheckBox.libraryAll:checked /template/ c|PracticeIcon#Tick">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+</Styles>

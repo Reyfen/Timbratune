@@ -282,19 +282,17 @@ public sealed partial class StatCardViewModel(
     public void Update(Recording take, SpeechSummary? speech = null)
     {
         Range = speech?.Ranges.GetValueOrDefault(metric.Name);
-        Value = Range?.P50 ?? metric.Take?.Invoke(take);
+        Value = Shared.PracticeMetrics.Reported(metric, take, speech);
         Sub = metric.Card?.Sub(take) ?? "";
         if (speech == null) return;
         if (metric.Name == "pitch_sd")
         {
-            Value = Range?.P50;
             Sub = speech.Rising + speech.Falling + speech.Level > 0
                 ? $"Endings · ↑ {speech.Rising} rising · ↓ {speech.Falling} falling · {speech.Level} level"
                 : Range == null ? "More voiced speech needed" : "Local pitch movement · 1.2 s windows";
         }
         else if (metric.Name == "loudness")
         {
-            Value = Range?.P50;
             Sub = Range == null ? "No voiced speech" : "During voiced speech only";
         }
         else if (metric.Name == "size" && Range != null && take.Formants.VtlCm is double estimate)
@@ -334,7 +332,7 @@ public sealed partial class GaugeViewModel(
     public void Update(Recording take, SpeechSummary? speech = null)
     {
         Range = speech?.Ranges.GetValueOrDefault(metric.Name);
-        Value = Range?.P50 ?? metric.Take?.Invoke(take);
+        Value = Shared.PracticeMetrics.Reported(metric, take, speech);
     }
 
     public void Open()

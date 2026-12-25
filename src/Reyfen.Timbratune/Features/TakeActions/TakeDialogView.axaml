@@ -60,7 +60,7 @@
           </TextBox>
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Classes="ghost" Content="cancel" Command="{Binding CancelRenameCommand}" />
-            <Button Classes="primary" Content="save the name" Command="{Binding ConfirmRenameCommand}" />
+            <Button Classes="primary" Content="Save name" Command="{Binding ConfirmRenameCommand}" />
           </StackPanel>
         </StackPanel>
 

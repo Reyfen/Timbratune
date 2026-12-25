@@ -15,6 +15,22 @@ public sealed class StorageProviderDialogs : IFileDialogs
     // Activity is re-created (the renderer switch for split screen), and the old one is disposed.
     private TopLevel? CurrentTopLevel => _pending as TopLevel ?? TopLevel.GetTopLevel(_pending);
 
+    public async Task SaveManyAsync(IReadOnlyList<ShareFile> files)
+    {
+        if (CurrentTopLevel is not { } top) return;
+        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            { Title = "Choose a folder for the selected takes", AllowMultiple = false });
+        if (folders.FirstOrDefault()?.TryGetLocalPath() is not { } folder) return;
+        foreach (var file in files)
+        {
+            var path = Path.Combine(folder, file.Name);
+            for (var n = 2; File.Exists(path); n++)
+                path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(file.Name)} ({n}){Path.GetExtension(file.Name)}");
+            await using var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true);
+            await file.Write(target);
+        }
+    }
+
     public Task<string?> SaveCopyAsync(string sourcePath, string suggestedName)
     {
         var ext = Path.GetExtension(sourcePath).TrimStart('.');

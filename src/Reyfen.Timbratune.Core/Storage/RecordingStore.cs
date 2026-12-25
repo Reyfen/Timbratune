@@ -113,6 +113,7 @@ public sealed partial class RecordingStore
         entry.DurationS = export.Take.DurationS ?? entry.DurationS;
         entry.SourceFile = export.Take.SourceFile ?? "";
         entry.RecordedOn = export.Take.RecordedOn;
+        entry.Reading = export.Take.Reading;
         lock (_gate)
         {
             entry.Id = NextIdUnlocked();
@@ -354,6 +355,7 @@ public sealed partial class RecordingStore
         r.DurationS = export.Take.DurationS ?? r.DurationS;
         r.SourceFile = export.Take.SourceFile ?? "";
         r.RecordedOn = export.Take.RecordedOn;
+        r.Reading = export.Take.Reading;
         SetPaths(r, take);
         if (export.HasSpeechSummary)
         {

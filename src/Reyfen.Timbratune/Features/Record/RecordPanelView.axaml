@@ -1,39 +1,28 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Reyfen.Timbratune.Controls"
              xmlns:rc="using:Reyfen.Timbratune.Features.Record"
              x:Class="Reyfen.Timbratune.Features.Record.RecordPanelView"
              x:DataType="rc:RecordViewModel">
-  <Border Classes="card" Padding="14">
+  <Border MaxWidth="792" Background="{DynamicResource PEntry}" BorderBrush="{DynamicResource PEntryEdge}"
+          Padding="14" CornerRadius="22" BorderThickness="1">
     <StackPanel>
       <StackPanel IsVisible="{Binding ShowRecovery}" Spacing="6" Margin="0,0,0,10">
         <TextBlock Classes="sub" TextWrapping="Wrap" Text="An unfinished recording is saved on this device." />
-        <Button Content="Recover recording" Command="{Binding RecoverCommand}" />
+        <Button Content="Recover recording" IsEnabled="{Binding CanBegin}" Command="{Binding RecoverCommand}" />
       </StackPanel>
-      <Grid x:Name="Ready" IsVisible="{Binding IsIdle}" RowSpacing="10" ColumnSpacing="12"
-            RowDefinitions="Auto,Auto" ColumnDefinitions="*" SizeChanged="LayoutReady">
-        <Grid x:Name="Entry" RowSpacing="10" ColumnSpacing="10" RowDefinitions="Auto,Auto">
-          <TextBox Classes="label-input take-name" Text="{Binding Label}" MinWidth="0"
-                   Height="48" VerticalContentAlignment="Center" AutomationProperties.Name="Take name"
-                   PlaceholderText="Take name (optional)" />
-          <Grid x:Name="Actions" Grid.Row="1" ColumnDefinitions="1.25*,*" ColumnSpacing="10">
-            <Button Classes="primary" Padding="8,0" Height="48" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    AutomationProperties.Name="Record" Command="{Binding StartCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <PathIcon Width="16" Height="18" Data="M12,1 A4,4 0 0 1 16,5 V11 A4,4 0 0 1 8,11 V5 A4,4 0 0 1 12,1 Z M4,10 H6 V11 A6,6 0 0 0 18,11 V10 H20 V11 A8,8 0 0 1 13,18.94 V21 H17 V23 H7 V21 H11 V18.94 A8,8 0 0 1 4,11 Z" />
-                <TextBlock Text="Record" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
-              </StackPanel>
-            </Button>
-            <ContentControl Grid.Column="1" Content="{Binding IdleActions}" HorizontalContentAlignment="Stretch" />
-          </Grid>
-        </Grid>
-        <Grid x:Name="Settings" Grid.Row="1" ColumnSpacing="18" RowSpacing="8" SizeChanged="LayoutSettings">
-          <Grid x:Name="IdleRange" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Classes="cap" Text="Live graphs" VerticalAlignment="Center" />
-            <ContentControl Grid.Column="1" Content="{Binding WindowPicker}" />
-          </Grid>
-          <ContentControl x:Name="SourcePicker" IsVisible="{Binding Microphone.IsVisible}"
-                          Content="{Binding Microphone}" HorizontalContentAlignment="Stretch" />
+      <Grid x:Name="Idle" SizeChanged="LayoutIdle" IsVisible="{Binding IsIdle}" ColumnSpacing="10" RowSpacing="10" RowDefinitions="Auto,Auto" IsEnabled="{Binding CanBegin}">
+        <TextBox x:Name="NameField" Classes="practice" Text="{Binding Label}" MinWidth="0" Height="34" CornerRadius="17" Padding="16,0"
+                 VerticalContentAlignment="Center" AutomationProperties.Name="Take name" PlaceholderText="Take name (optional)" PlaceholderForeground="{DynamicResource PMuted}" />
+        <Grid x:Name="Actions" Grid.Row="1" ColumnDefinitions="2*,*" ColumnSpacing="10">
+          <Button x:Name="RecordTake" Classes="practice record" Height="34" CornerRadius="17" FontSize="14" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="Record" Command="{Binding StartCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:PracticeIcon Glyph="mic" Width="16" Height="16"/>
+              <TextBlock Text="Record" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <ContentControl Grid.Column="1" Content="{Binding IdleActions}" HorizontalContentAlignment="Stretch" />
         </Grid>
       </Grid>
 
@@ -45,7 +34,7 @@
           <TextBlock Classes="counter" FontWeight="Bold" FontSize="17" VerticalAlignment="Center" Text="{Binding ElapsedText}" />
         </StackPanel>
         <Grid x:Name="LiveRange" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBlock Classes="cap" Text="Live graphs" VerticalAlignment="Center" />
+          <TextBlock Classes="cap" Text="Live graphs show" VerticalAlignment="Center" />
           <ContentControl Grid.Column="1" Content="{Binding WindowPicker}" />
         </Grid>
         <Button x:Name="Finish" Grid.Column="1" Classes="live" Height="48" Padding="14,0"

@@ -16,7 +16,7 @@ namespace Reyfen.Timbratune.Features.TakeActions;
 /// </summary>
 /// <param name="sharer">The share sheet, where the platform has one (Android): takes are then shared instead of saved.</param>
 public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine engine, PlaybackService playback, IFileDialogs dialogs,
-    ITakeCatalog catalog, IMessenger messenger, IFileSharer? sharer = null)
+    ITakeCatalog catalog, IMessenger messenger, IFileSharer? sharer = null) : ITakeBatch
 {
     private readonly HashSet<int> _exporting = [];
 
@@ -112,5 +112,69 @@ public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine eng
         await Task.Run(() => store.Delete(take.Id));
         await catalog.ReloadAsync();
         messenger.Send(new TakeDeleted(take.Id));
+    }
+
+    public async Task<IReadOnlyList<int>> DeleteAsync(IReadOnlyList<int> ids)
+    {
+        playback.Stop();
+        var failed = await Task.Run(() =>
+        {
+            var errors = new HashSet<int>();
+            foreach (var id in ids.Distinct())
+            {
+                try { store.Delete(id); }
+                catch (Exception) { errors.Add(id); }
+            }
+            return errors;
+        });
+        await catalog.ReloadAsync();
+        foreach (var id in ids.Distinct())
+        {
+            if (Find(id) != null || catalog.LoadError != null) failed.Add(id);
+            else if (!failed.Contains(id)) messenger.Send(new TakeDeleted(id));
+        }
+        return failed.ToArray();
+    }
+
+    public static string BatchName(Recording take, bool archive)
+    {
+        var label = new string(take.Label.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '-')
+            .Take(60).ToArray()).Trim('-');
+        return $"take-{take.Id}{(label.Length == 0 ? "" : "-" + label)}.{(archive ? "tmbr" : "wav")}";
+    }
+
+    public async Task ShareAsync(IReadOnlyList<int> ids, bool archives)
+    {
+        var files = new List<ShareFile>();
+        foreach (var id in ids.Distinct())
+        {
+            var take = Find(id);
+            if (take == null || AudioPathOf(take) is not { } audio)
+                throw new IOException($"Audio for take #{id} is missing.");
+            if (!archives && !string.Equals(Path.GetExtension(audio), ".wav", StringComparison.OrdinalIgnoreCase))
+                throw new IOException($"Take #{id} does not have WAV audio.");
+            files.Add(new ShareFile(BatchName(take, archives), async output =>
+            {
+                if (!archives)
+                {
+                    await using var input = File.OpenRead(audio);
+                    await input.CopyToAsync(output);
+                    return;
+                }
+                // Prepare one archive at a time, including the legacy backfill path.
+                var (detail, series) = await Task.Run(() => (store.LoadDetail(take), store.LoadSeries(take)));
+                if (detail == null || series == null)
+                {
+                    var analyzed = await engine.AnalyzeAsync(audio, take.Register?.FloorHz ?? AnalysisPostProcessor.DefaultRegisterFloorHz);
+                    detail = analyzed.Detail;
+                    series = analyzed.Series ?? throw new IOException($"Missing analysis for #{id}.");
+                }
+                await Task.Run(() => TakeArchive.Write(output, take, detail, series, audio, AppInfo.Version));
+            }));
+        }
+        if (files.Count == 0) return;
+        if (sharer != null)
+            await sharer.ShareManyAsync("Share takes", archives ? "application/octet-stream" : "audio/wav", files);
+        else await dialogs.SaveManyAsync(files);
     }
 }

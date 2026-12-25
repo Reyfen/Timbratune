@@ -4,18 +4,22 @@
              x:Class="Reyfen.Timbratune.Features.About.AboutView"
              x:DataType="ab:AboutViewModel">
   <!-- The page's footer: tagline, the takes folder, credits. -->
-  <StackPanel Spacing="28">
+  <StackPanel Spacing="12">
     <TextBlock Classes="cap" HorizontalAlignment="Center" TextAlignment="Center"
-               Text="made with 💗 · numbers are a compass, not a judge · your ears matter most" />
+               TextWrapping="Wrap" Text="made with 💗 · numbers are a compass, not a judge · your ears matter most" />
     <StackPanel Spacing="4">
       <!-- the takes folder: a link that opens it, or (Android) where to find it -->
-      <WrapPanel HorizontalAlignment="Center">
-        <TextBlock Classes="footnote" Text="your takes live in " />
-        <HyperlinkButton Classes="footlink" Content="{Binding DataFolder}" Command="{Binding OpenDataFolderCommand}"
-                         IsVisible="{Binding CanOpenDataFolder}" ToolTip.Tip="open the folder · drop audio or .tmbr files in it to import them" />
+      <StackPanel HorizontalAlignment="Stretch">
+        <TextBlock Classes="footnote" HorizontalAlignment="Center" Text="your takes live in" />
+        <HyperlinkButton Classes="footlink" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding OpenDataFolderCommand}"
+                         IsVisible="{Binding CanOpenDataFolder}" ToolTip.Tip="open the folder · drop audio or .tmbr files in it to import them">
+          <TextBlock Text="{Binding DataFolder}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" TextAlignment="Center"
+                     ToolTip.Tip="{Binding DataFolder}"
+                     Foreground="{DynamicResource PAccent}" TextDecorations="Underline" FontSize="13"/>
+        </HyperlinkButton>
         <TextBlock Classes="footnote" Text="{Binding DataFolderHint}" TextWrapping="Wrap"
                    IsVisible="{Binding !CanOpenDataFolder}" />
-      </WrapPanel>
+      </StackPanel>
       <TextBlock Classes="footnote" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                  Text="{Binding Status}" IsVisible="{Binding HasStatus}" />
     </StackPanel>

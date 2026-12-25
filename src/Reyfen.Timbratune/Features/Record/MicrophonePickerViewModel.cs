@@ -13,7 +13,7 @@ public sealed record MicrophoneOption(string? Name, string Label)
 }
 
 /// <summary>
-/// The microphone picker on the record panel: the input devices the recorder can use, the system
+/// The microphone picker in Settings: the input devices the recorder can use, the system
 /// default first. The choice is remembered by name (<see cref="RecordSettings.Microphone"/>); one that
 /// isn't connected stays selected, marked, and recording uses the default meanwhile. Shown only when the
 /// recorder can choose (not with the fake-mic replay) and there is something to choose.
@@ -23,6 +23,7 @@ public sealed partial class MicrophonePickerViewModel : ObservableObject
     private readonly IInputDeviceSelection? _devices;
     private readonly ISettings _settings;
     private bool _refreshing;
+    private int _query;
 
     public MicrophonePickerViewModel(RecordingManager manager, ISettings settings)
     {
@@ -31,10 +32,7 @@ public sealed partial class MicrophonePickerViewModel : ObservableObject
         var remembered = settings.Get(RecordSettings.Microphone);
         if (_devices is not null) _devices.InputDeviceName = remembered.Length > 0 ? remembered : null;
         // Listing the devices asks the audio system: off the UI thread, after startup.
-        if (_devices is not null) _ = Task.Run(() => _devices.InputDevices()).ContinueWith(t =>
-        {
-            if (t.IsCompletedSuccessfully) Dispatcher.UIThread.Post(() => Fill(t.Result));
-        }, TaskScheduler.Default);
+        RequestRefresh();
     }
 
     public ObservableCollection<MicrophoneOption> Options { get; } = [];
@@ -53,9 +51,25 @@ public sealed partial class MicrophonePickerViewModel : ObservableObject
     private readonly HashSet<string> _connected = [];
 
     /// <summary>Lists the devices again (when the dropdown opens: one may have been plugged in).</summary>
+    public void RequestRefresh()
+    {
+        if (_devices is null) return;
+        var query = ++_query;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var devices = _devices.InputDevices();
+                Dispatcher.UIThread.Post(() => { if (query == _query) Fill(devices); });
+            }
+            catch (Exception) { /* Keep the last list while the audio system is busy. */ }
+        });
+    }
+
     public void Refresh()
     {
         if (_devices is null) return;
+        ++_query;
         try
         {
             Fill(_devices.InputDevices());

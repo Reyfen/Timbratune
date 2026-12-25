@@ -1,5 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Reyfen.Timbratune.Controls"
+             xmlns:pm="using:Reyfen.Timbratune.Features.PitchMatch"
+             xmlns:r="using:Reyfen.Timbratune.Features.Read"
              xmlns:sh="using:Reyfen.Timbratune.Shell"
              xmlns:ab="using:Reyfen.Timbratune.Features.About"
              xmlns:cs="using:Reyfen.Timbratune.Features.CheatSheet"
@@ -9,41 +12,43 @@
              xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
              x:Class="Reyfen.Timbratune.Shell.ShellView"
              x:DataType="sh:ShellViewModel"
-             Background="{DynamicResource PageBackgroundBrush}">
-  <!-- Port of dashboard-react/src/App.tsx: one scrolling page, top to bottom. Each part is a
-       feature's view; the Shell only places them. -->
+             Background="{DynamicResource PracticeBackground}">
+  <UserControl.Styles>
+    <Style Selector="Border.phoneBar"><Setter Property="Background" Value="{DynamicResource PNav}"/></Style>
+  </UserControl.Styles>
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Escape" Command="{Binding CloseOverlayCommand}" />
   </UserControl.KeyBindings>
-
   <Grid x:Name="SafeContent">
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScroll">
-      <StackPanel MaxWidth="1140" Margin="24,20,24,40" Spacing="28">
-
-        <!-- ========== hero ========== -->
-        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsLive}">
-          <StackPanel Spacing="4">
-            <TextBlock Classes="h1" Text="Timbratune" />
-            <TextBlock Classes="cap" FontSize="14" Text="finding the sound that feels like you 💗✨" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top" FontSize="18"
-                  Content="🌓" ToolTip.Tip="switch light / dark" Command="{Binding ToggleThemeCommand}" />
-        </Grid>
-
-        <!-- ========== record panel (RecordButton.tsx) ========== -->
-        <rc:RecordPanelView DataContext="{Binding Record}" />
-
-        <!-- ========== load error, take switcher ========== -->
-        <Panel>
-          <Panel.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.And}">
-              <Binding Path="!IsLive" />
-              <Binding Path="Library.ShowsTop" />
-            </MultiBinding>
-          </Panel.IsVisible>
-          <tl:TakeSwitcherView DataContext="{Binding Library}" />
-        </Panel>
-
+    <Grid x:Name="Main" RowDefinitions="Auto,*,Auto">
+      <Grid x:Name="Header" ColumnDefinitions="*,Auto" Margin="19,9,10,4">
+        <StackPanel VerticalAlignment="Center" Spacing="3">
+          <TextBlock x:Name="Brand" Text="Timbratune" Foreground="{DynamicResource PTitle}" FontWeight="Bold" FontSize="30"/>
+          <TextBlock x:Name="Tagline" Text="finding the sound that feels like you 💗✨" FontSize="13" Foreground="{DynamicResource PMuted}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" IsEnabled="{Binding !Navigation.Locked}">
+          <Button Classes="practice" Width="44" Padding="0" AutomationProperties.Name="Toggle theme" Command="{Binding ToggleThemeCommand}">
+            <c:PracticeIcon x:Name="Appearance" Glyph="moon"/>
+          </Button>
+          <Button Classes="practice" Width="44" Padding="0" AutomationProperties.Name="Settings" Click="OpenSettings">
+            <c:PracticeIcon Glyph="gear"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" x:Name="Workspace" ColumnDefinitions="0,0,*">
+      <Border Grid.Column="1" x:Name="Divider" Background="{DynamicResource PRule}" Margin="0,12,0,20" IsVisible="False"/>
+      <ScrollViewer Grid.Column="2" x:Name="Analysis" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScroll">
+        <StackPanel x:Name="Dashboard" MaxWidth="1140" Margin="17,12,17,36" Spacing="0">
+          <rc:RecordPanelView x:Name="RecordPanel" DataContext="{Binding Record}" />
+          <Grid x:Name="SplitHeading" ColumnDefinitions="*,Auto" MinHeight="44" IsVisible="False">
+            <TextBlock Classes="practiceHeader" Text="Analysis" VerticalAlignment="Center"/>
+            <Panel Grid.Column="1" IsVisible="{Binding IsLive}">
+              <lm:LiveWindowPickerView DataContext="{Binding LiveMonitor}"/>
+            </Panel>
+          </Grid>
+          <Panel Margin="0,14,0,17" IsVisible="{Binding !IsLive}">
+            <tl:TakeSwitcherView DataContext="{Binding Library}"/>
+          </Panel>
         <!-- ========== the take in focus (hidden while a live take is shown) ========== -->
         <Panel IsVisible="{Binding !IsLive}">
           <Panel IsVisible="{Binding Details.HasActive}">
@@ -52,28 +57,62 @@
         </Panel>
 
         <!-- ========== live: while recording, and frozen while the take is analyzed ========== -->
-        <StackPanel Spacing="28" IsVisible="{Binding IsLive}">
+        <StackPanel Margin="0,16,0,0" Spacing="28" IsVisible="{Binding IsLive}">
           <lm:LiveTimelinesView DataContext="{Binding LiveMonitor.Timelines}" />
           <Panel IsVisible="{Binding Details.HasLiveTake}">
             <td:TakeView DataContext="{Binding Details.LiveTake}" />
           </Panel>
         </StackPanel>
 
-        <!-- ========== 📖 all recordings ========== -->
-        <tl:TakeCardsView DataContext="{Binding Library}" />
-
         <!-- ========== 💡 cheat sheet ========== -->
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="8" Margin="0,24,0,0">
           <TextBlock Classes="section" Text="💡 What do these mean?" />
           <cs:CheatSheetView />
         </StackPanel>
 
-        <!-- ========== footer: tagline, the takes folder, credits ========== -->
-        <ab:AboutView DataContext="{Binding About}" />
-      </StackPanel>
-    </ScrollViewer>
+        </StackPanel>
+      </ScrollViewer>
+      <Grid x:Name="Modes" Grid.ColumnSpan="3" MaxWidth="792" Margin="17,4,17,14" IsVisible="False">
+        <pm:PitchMatchView x:Name="Pitch" DataContext="{Binding Pitch}"/>
+        <r:ReadView x:Name="Reader" DataContext="{Binding Reader}"/>
+      </Grid>
+      </Grid>
+      <Border Grid.Row="2" x:Name="NavigationBar" Classes="phoneBar" Padding="8,5,8,8"
+              IsEnabled="{Binding !Navigation.Locked}">
+        <Grid x:Name="Tabs" ColumnDefinitions="*,*,*">
+            <Button x:Name="Tab0" Grid.Column="0" Classes="practice" Tag="0" Click="ChangePage"
+                    AutomationProperties.Name="Analysis" Padding="0" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="4" x:Name="TabStack0">
+                <Panel HorizontalAlignment="Center">
+                  <c:PracticeIcon Glyph="analysis"/>
+                  <Border x:Name="Dot" Width="12" Height="12" CornerRadius="6" Background="{DynamicResource PAccent}" BorderBrush="{DynamicResource PSurface}" BorderThickness="2" Margin="17,-5,-8,0" VerticalAlignment="Top" IsVisible="False"/>
+                </Panel>
+                <TextBlock Text="Analysis" FontSize="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Tab1" Grid.Column="1" Classes="practice" Tag="1" Click="ChangePage"
+                    AutomationProperties.Name="Pitch match" Padding="0" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="4" x:Name="TabStack1">
+                <Panel HorizontalAlignment="Center">
+                  <c:PracticeIcon Glyph="pitch"/>
 
-    <!-- ========== what is open over the page (a metric's comparison, a take's dialog): the overlay stack's front ========== -->
-    <ContentControl Content="{Binding Overlays.Top}" IsVisible="{Binding Overlays.IsOpen}" />
+                </Panel>
+                <TextBlock Text="Pitch match" FontSize="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Tab2" Grid.Column="2" Classes="practice" Tag="2" Click="ChangePage"
+                    AutomationProperties.Name="Read" Padding="0" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="4" x:Name="TabStack2">
+                <Panel HorizontalAlignment="Center">
+                  <c:PracticeIcon Glyph="read"/>
+
+                </Panel>
+                <TextBlock Text="Read" FontSize="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}"/>
+              </StackPanel>
+            </Button>
+        </Grid>
+      </Border>
+    </Grid>
+    <Panel x:Name="Layers" IsVisible="{Binding Overlays.IsOpen}"/>
   </Grid>
 </UserControl>

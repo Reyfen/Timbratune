@@ -98,8 +98,9 @@ public sealed partial class TakeDialogViewModel : ObservableObject
     private async Task ConfirmRenameAsync()
     {
         var label = RenameText.Trim();
+        if (label.Length is 0 or > 80) return;
         _close(this);
-        if (label.Length == 0 || label == Take.Label) return;
+        if (label == Take.Label) return;
         try
         {
             await _manager.RenameAsync(Take, label);

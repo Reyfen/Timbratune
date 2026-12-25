@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Reyfen.Timbratune.Controls" xmlns:r="using:Reyfen.Timbratune.Features.Read"
+    x:Class="Reyfen.Timbratune.Features.Read.TextLibraryView" x:DataType="r:TextLibraryViewModel" Background="{DynamicResource PracticeBackground}">
+  <UserControl.Styles>
+    <Style Selector="Button.practice.passage">
+      <Setter Property="Height" Value="NaN"/>
+      <Setter Property="MinHeight" Value="52"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource PText}"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.practice.passage:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PHover}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PHoverEdge}"/>
+    </Style>
+    <Style Selector="Button.practice.passage.current">
+      <Setter Property="Background" Value="{DynamicResource PActive}"/>
+      <Setter Property="Foreground" Value="{DynamicResource PActiveInk}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.practice.passage.picked">
+      <Setter Property="Background" Value="{DynamicResource PMulti}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PMultiEdge}"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid MaxWidth="634" Margin="17,10,17,14" RowDefinitions="Auto,Auto,*,Auto">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Classes="practiceHeader" Text="Texts"/>
+      <Button Classes="practice" Grid.Column="1" Command="{Binding CloseCommand}" AutomationProperties.Name="Close">
+        <c:PracticeIcon Glyph="close"/>
+      </Button>
+    </Grid>
+    <TextBlock Grid.Row="1" Text="{Binding Error}" Foreground="{DynamicResource PWarn}" TextWrapping="Wrap"/>
+    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="List" Spacing="4" Margin="0,0,6,0"/>
+    </ScrollViewer>
+    <Grid Grid.Row="3" Margin="0,7,0,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Height="54">
+      <Button Classes="practice main" IsVisible="{Binding !Selecting}" Width="54" Height="54" CornerRadius="17" Padding="0"
+              Command="{Binding CreateCommand}" AutomationProperties.Name="New text"><c:PracticeIcon Width="28" Height="28" Glyph="plus"/></Button>
+      <c:AllCheckBox Classes="libraryAll" IsVisible="{Binding Selecting}" IsChecked="{Binding AllSelected, Mode=TwoWay}"
+                     AutomationProperties.Name="Select all personal texts"/>
+      <TextBlock Classes="practiceHint" Text="{Binding Hint}" Grid.Column="1"/>
+      <Button Grid.Column="2" Classes="practice dangerPractice" Height="48" IsVisible="{Binding Selecting}" Command="{Binding DeleteCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="7"><c:PracticeIcon Glyph="trash" Width="18" Height="18"/><TextBlock Text="Delete" Foreground="{Binding $parent[Button].Foreground}"/></StackPanel>
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -35,6 +35,20 @@ public sealed class MainActivity : AvaloniaMainActivity
     /// </summary>
     internal static MainActivity? Current { get; private set; }
 
+    protected override void OnPause()
+    {
+        Shared.Motion.Pause();
+        base.OnPause();
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            Shared.Motion.Reduced = !global::Android.Animation.ValueAnimator.AreAnimatorsEnabled();
+        Shared.Motion.Resume();
+    }
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         Current = this;
