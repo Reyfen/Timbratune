@@ -17,7 +17,7 @@ public static class AppInfo
         // A development version already includes its revision. For release builds,
         // use the file revision only if it belongs to this exact public version.
         var file = typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
-        return System.Version.TryParse(file, out var build) && build.Revision >= 0 &&
+        return System.Version.TryParse(file, out var build) && build.Revision > 0 &&
                build.ToString(3) == product ? file! : product;
     }
 

@@ -10,7 +10,7 @@ public sealed class AppInfoTests
     {
         var product = Version.Parse(Core.Storage.TakeArchive.AppVersion);
         var file = Version.Parse(typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()!.Version);
-        var expected = product.Revision < 0 && file.ToString(3) == product.ToString() ? file : product;
+        var expected = product.Revision < 0 && file.Revision > 0 && file.ToString(3) == product.ToString() ? file : product;
 
         Assert.Equal(product.ToString(), AppInfo.Version);
         Assert.Equal($"v{expected}", AppInfo.VersionText);

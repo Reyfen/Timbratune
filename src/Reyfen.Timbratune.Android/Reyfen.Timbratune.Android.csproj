@@ -10,7 +10,7 @@
     <RootNamespace>Reyfen.Timbratune.Android</RootNamespace>
     <ApplicationId>com.reyfen.timbratune</ApplicationId>
     <ApplicationTitle>Timbratune</ApplicationTitle>
-    <ApplicationVersion>5</ApplicationVersion>
+    <ApplicationVersion>7</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
@@ -131,7 +131,7 @@
   <PropertyGroup Condition="'$(PrivateEngineDir)' != ''">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);OFFICIAL_ENGINE</DefineConstants>
-    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <!-- The official ARM64 engine shares the Android 8.0 minimum set above. -->
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup Condition="'$(PrivateEngineDir)' == ''">

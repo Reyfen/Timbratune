@@ -1,5 +1,11 @@
 # Timbratune 0.4.0
 
+## [Download the official builds](https://github.com/Reyfen/Timbratune/releases/tag/v0.4.0)
+
+- **Windows x64** — Download the EXE and its matching .ttsig file. Keep both in the same folder with their original names.
+- **Linux x64** — Install the Debian package or extract the AppImage archive and run the AppImage.
+- **Android 8.0 and newer** — Use the APK on an ARM64 device. For updates, use the same distribution channel as your current installation.
+
 ## What’s public and what’s closed
 
 The app’s interface, graphs, recording, playback and file management are **source-available** under the [project license](LICENSE.md). **The new analysis engine is closed source.** We’re keeping new engine code and future model updates private to make it harder to copy the engine into another app. Voice analysis still runs on your device, without an account or internet connection.
