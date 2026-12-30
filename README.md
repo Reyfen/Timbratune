@@ -1,8 +1,8 @@
 # Timbratune 0.4.0
 
-## [Download the official builds](https://github.com/Reyfen/Timbratune/releases/tag/v0.4.0)
+## [Download the official builds](https://github.com/Reyfen/Timbratune/releases/latest)
 
-- **Windows x64** — Download the EXE and its matching .ttsig file. Keep both in the same folder with their original names.
+- **Windows x64** — Download the EXE and run it.
 - **Linux x64** — Install the Debian package or extract the AppImage archive and run the AppImage.
 - **Android 8.0 and newer** — Use the APK on an ARM64 device. For updates, use the same distribution channel as your current installation.
 
