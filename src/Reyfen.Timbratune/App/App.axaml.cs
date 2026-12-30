@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Reyfen.Timbratune.Core.Diagnostics;
 using Reyfen.Timbratune.Core.Storage.Settings;
+using Reyfen.Timbratune.Shared.Navigation;
 using Reyfen.Timbratune.Shared.Platform;
 using Reyfen.Timbratune.Shared.Telemetry;
 using Reyfen.Timbratune.Shell;
@@ -88,7 +89,27 @@ public sealed class TimbratuneApp : Application
             single.MainView = view;
         }
 
-        _ = vm.StartAsync();
+        _ = StartDocumentsAsync(vm.StartAsync, services.GetRequiredService<DocumentInbox>(),
+            vm.Navigation, vm.Overlays, vm.Import.OpenArchiveAsync, services.GetRequiredService<IAppLog>());
+
         base.OnFrameworkInitializationCompleted();
+    }
+
+    internal static async Task StartDocumentsAsync(Func<Task> start, DocumentInbox inbox,
+        PracticeNavigation navigation, IOverlayHost overlays, Func<PickedFile, Task> import, IAppLog log)
+    {
+        try { await start(); }
+        catch (Exception ex) { log.Log(AppLogLevel.Error, "startup", ex, "Shell startup failed"); }
+
+        navigation.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PracticeNavigation.Locked)) inbox.Resume();
+        };
+        overlays.Changed += (_, _) => inbox.Resume();
+        inbox.Attach(() => navigation.Locked || overlays.IsOpen, file =>
+        {
+            navigation.Visit(Destination.Analysis);
+            return import(file);
+        });
     }
 }

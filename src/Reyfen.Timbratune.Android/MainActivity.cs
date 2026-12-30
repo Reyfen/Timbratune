@@ -18,9 +18,14 @@ namespace Reyfen.Timbratune.Android;
 #endif
     Theme = "@style/TimbratuneTheme",
     Icon = "@drawable/icon",
-    MainLauncher = true,
+    MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode
                            | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataScheme = "content", DataMimeType = "application/vnd.reyfen.tmbr")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataScheme = "content", DataHost = "*", DataMimeType = "*/*",
+    DataPathPatterns = [@".*\.tmbr", @".*\..*\.tmbr", @".*\..*\..*\.tmbr", @".*\..*\..*\..*\.tmbr"])]
 public sealed class MainActivity : AvaloniaMainActivity
 {
     private const int MicrophoneRequest = 1001;
@@ -34,6 +39,23 @@ public sealed class MainActivity : AvaloniaMainActivity
     /// holding on to the first one.
     /// </summary>
     internal static MainActivity? Current { get; private set; }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        OpenDocument(intent);
+    }
+
+    private void OpenDocument(Intent? intent)
+    {
+        if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: "content" } uri ||
+            Application is not AndroidApp app || app.ContentResolver is not { } resolver) return;
+        // Never accept a raw path or route unrelated files to the audio decoder.
+        if (intent.Type != "application/vnd.reyfen.tmbr" &&
+            uri.LastPathSegment?.EndsWith(".tmbr", StringComparison.OrdinalIgnoreCase) != true) return;
+        app.OpenTake(new("document.tmbr", () => Task.Run<Stream>(() =>
+            resolver.OpenInputStream(uri) ?? throw new IOException("Unable to read the selected take."))));
+    }
 
     protected override void OnPause()
     {
@@ -53,6 +75,9 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         Current = this;
         base.OnCreate(savedInstanceState);
+        if (savedInstanceState == null && Intent is { } intent &&
+            (intent.Flags & ActivityFlags.LaunchedFromHistory) == 0)
+            OpenDocument(intent);
         if (OperatingSystem.IsAndroidVersionAtLeast(28) && Window?.Attributes is { } attributes)
         {
             attributes.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;

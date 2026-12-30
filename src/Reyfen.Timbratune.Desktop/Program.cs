@@ -9,10 +9,13 @@ using Reyfen.Timbratune.Audio.MediaFoundation;
 using Reyfen.Timbratune.Audio.SoundFlow;
 using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Audio.Decoding;
+using Reyfen.Timbratune.Core.Diagnostics;
 using Reyfen.Timbratune.Core.Platform;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Shared;
 using Reyfen.Timbratune.Shared.Platform;
+using Reyfen.Timbratune.Shell;
+using Reyfen.Timbratune.Core.Storage.Settings;
 
 namespace Reyfen.Timbratune.Desktop;
 
@@ -31,7 +34,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         // Disposed on exit, newest first: player, recorder, then the audio engine.
-        using var services = BuildServices();
+        using var services = BuildServices(args);
 #if WEIGHT_CHECK
         if (args.Length > 0 && args[0] == "--check049")
             return MainAppCheck.Run(BuildAvaloniaApp(() => new TimbratuneApp(services)), services, args);
@@ -42,15 +45,23 @@ internal static class Program
 #endif
         if (args.Length > 0 && args[0] == "--import")
             return ImportAsync(services, args[1..]).GetAwaiter().GetResult();
+        using var documents = new DesktopDocuments(services.GetRequiredService<DocumentInbox>(), services.GetRequiredService<IAppLog>());
+        if (documents.Start(args)) return 0;
         if (OperatingSystem.IsWindows()) Motion.DesktopPreference = ReduceMotion;
         return BuildAvaloniaApp(() => new TimbratuneApp(services)).StartWithClassicDesktopLifetime(args);
     }
 
     /// <summary>The app's services plus the desktop's adapters. Nothing is created until first asked for.</summary>
-    private static ServiceProvider BuildServices()
+    private static ServiceProvider BuildServices(string[] args)
     {
         var services = new ServiceCollection().AddTimbratune();
         services.AddSingleton(_ => DataPaths.Default());
+        if (PortableAssociation.ForLaunch(args) is { } desktop)
+        {
+            services.AddSetting(PortableAssociation.Owned);
+            services.AddSingleton<ITakeAssociation>(sp =>
+                new PortableAssociation(sp.GetRequiredService<ISettings>(), desktop));
+        }
 #if OFFICIAL_ENGINE
         services.AddSingleton<Core.Analysis.IAnalysisEngine>(sp => sp.InitializeEngine(new WindowsAnalysis()));
 #endif
@@ -106,9 +117,11 @@ internal static class Program
             try
             {
                 var entry = await importer.ImportAsync(file, label: label);
-                var weight = entry.Weight?.Estimator == null ? $"{entry.Weight?.H1a3cDb} dB (spectral)"
-                    : entry.Weight.Score is { } score ? $"{score:0.00} dB" : entry.Weight.Status;
-                Console.WriteLine($"#{entry.Id} {entry.Label}: pitch ~{entry.Pitch.MeanHz} Hz, F2 {entry.Formants.F2Hz} Hz, " +
+                var weight = Core.Analysis.WeightReading.Take(entry) is { } db
+                    ? entry.Weight?.Estimator == Core.Analysis.CommunityWeight.Estimator
+                        ? $"{db:0.00} dB (community estimate)" : $"{db:0.00} dB (estimated H2/H1)"
+                    : entry.Weight?.Estimator == null ? $"{entry.Weight?.H1a3cDb} dB (spectral)" : entry.Weight.Status;
+                Console.WriteLine($"{entry.Heading}: pitch ~{entry.Pitch.MeanHz} Hz, F2 {entry.Formants.F2Hz} Hz, " +
                                   $"size {entry.Formants.VtlCm} cm, weight {weight}, {entry.Register?.InRegisterPct}% in register");
             }
             catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException or FormatException or UnauthorizedAccessException)

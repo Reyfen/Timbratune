@@ -13,7 +13,7 @@
            is a button, so clicking it renames without selecting the take (OnCardClicked skips buttons). -->
       <Grid ColumnDefinitions="Auto,*,Auto">
         <TextBlock VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                   Text="{Binding Id, StringFormat='#{0}'}" />
+                   Text="{Binding Recording.DisplayId}" />
         <Button Grid.Column="1" Classes="label-link" Margin="8,0" ToolTip.Tip="click to rename this take"
                 Command="{Binding StartRenameCommand}">
           <!-- TextBlock content: a plain string would turn "_" into an access key -->

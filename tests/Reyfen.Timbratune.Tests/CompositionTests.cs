@@ -109,7 +109,7 @@ public sealed class CompositionTests
         public void Dispose() { }
     }
 
-    private sealed class NoPlayer : IAudioPlayer
+    internal sealed class NoPlayer : IAudioPlayer
     {
         public string? CurrentPath => null;
         public bool IsPlaying => false;

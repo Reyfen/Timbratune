@@ -1,5 +1,5 @@
-using System.Globalization;
 using Avalonia;
+using Reyfen.Timbratune.Shared;
 using Reyfen.Timbratune.Core.Models;
 using Avalonia.Media;
 using Reyfen.Timbratune.Core.Domain;
@@ -8,7 +8,7 @@ namespace Reyfen.Timbratune.Controls;
 
 /// <summary>
 /// Port of ZoneBar.tsx: coloured zone segments over [Lo, Hi] with a marker
-/// at Value, and the Lo / Hi labels underneath.
+/// at Value, with zone boundaries and optional scale ends underneath.
 /// </summary>
 public sealed class ZoneBar : ThemedControl
 {
@@ -58,64 +58,69 @@ public sealed class ZoneBar : ThemedControl
         if (!IsOnScreen) return;
         using var perf = Diagnostics.Perf.Measure("render.ZoneBar");
         var w = Bounds.Width;
-        double low = Lo, high = Hi;
         var q = Range is { Count: >= 4 } range ? range : null;
-        if (q != null)
-        {
-            low = Math.Min(low, Math.Floor(q.P25));
-            high = Math.Max(high, Math.Ceiling(q.P75));
-        }
-        var span = high - low;
-        if (w < 7 || span <= 0) return;
+        var scale = new DisplayScale(Lo, Hi).IncludeRange(q);
+        if (w < 7 || scale.Hi <= scale.Lo) return;
+        var zones = Zones ?? [];
+        double X(double value) => scale.Position(value) * w;
         var barTop = 3.0;
 
         using (ctx.PushClip(new RoundedRect(new Rect(0, barTop, w, BarHeight), BarHeight / 2)))
         {
             ctx.FillRectangle(B("LineSoft"), new Rect(0, barTop, w, BarHeight));
-            var zones = Zones ?? [];
             for (int i = 0; i < zones.Count; i++)
             {
-                var z = zones[i];
-                var start = i == 0 ? low : Math.Max(low, z.From);
-                var end = i == zones.Count - 1 ? high : Math.Min(high, z.To);
-                var left = (start - low) / span * w;
-                var width = (end - start) / span * w;
-                if (width > 0) ctx.FillRectangle(new SolidColorBrush(ZoneColor(z.Color)), new Rect(left, barTop, width, BarHeight));
+                double left = i == 0 ? 0 : X(zones[i].From);
+                double right = i == zones.Count - 1 ? w : X(zones[i + 1].From);
+                if (right > left)
+                    ctx.FillRectangle(new SolidColorBrush(ZoneColor(zones[i].Color)), new Rect(left, barTop, right - left, BarHeight));
             }
-            if (ReferenceEquals(zones, Core.Domain.Zones.Pitch) && low < Shared.PracticeMetrics.PitchPadLowerEdge)
-                ctx.FillRectangle(B("PracticeOutside"), new Rect(0, barTop, (Shared.PracticeMetrics.PitchPadLowerEdge - low) / span * w, BarHeight));
+            if (ReferenceEquals(zones, Core.Domain.Zones.Pitch) && scale.Lo < PracticeMetrics.PitchPadLowerEdge)
+                ctx.FillRectangle(B("PracticeOutside"), new Rect(0, barTop, X(PracticeMetrics.PitchPadLowerEdge), BarHeight));
         }
 
         if (q != null && q.P75 > q.P25)
         {
-            double left = Math.Clamp((q.P25 - low) / span * w, 1, w - 1);
-            double right = Math.Clamp((q.P75 - low) / span * w, 1, w - 1);
+            double left = Math.Clamp(X(q.P25), 1, w - 1);
+            double right = Math.Clamp(X(q.P75), 1, w - 1);
             var box = new RoundedRect(new Rect(left, barTop - 1, right - left, BarHeight + 2), 3);
             ctx.DrawRectangle(null, new Pen(B("Card"), 3), box);
             ctx.DrawRectangle(null, new Pen(B("InkStrong"), 1.4), box);
         }
         if (Value is { } v)
         {
-            var x = Math.Clamp((v - low) / span, 0, 1) * w;
+            var x = X(v);
             var marker = new Rect(Math.Clamp(x - 3, 0, w - 6), barTop - 3, 6, BarHeight + 6);
             ctx.DrawRectangle(B("Card"), new Pen(B("InkStrong"), 2), new RoundedRect(marker, 3));
         }
 
-        var ink = C("InkSoft");
-        var lo = Text(low.ToString(CultureInfo.InvariantCulture), 11, ink);
-        var hi = Text(high.ToString(CultureInfo.InvariantCulture), 11, ink);
-        var y = barTop + BarHeight + 4;
-        if (q != null)
+        var key = (zones, scale, w, Ink: C("InkSoft"));
+        if (_labelKey != key)
         {
-            string Format(double value) => value.ToString(span >= 100 ? "0.#" : "0.##", CultureInfo.InvariantCulture);
-            var legend = Text($"P25 {Format(q.P25)}   ·   P75 {Format(q.P75)}", 10.5, ink);
-            if (legend.Width <= w)
-            {
-                ctx.DrawText(legend, new Point((w - legend.Width) / 2, y));
-                if (w < legend.Width + 2 * Math.Max(lo.Width, hi.Width) + 10) return;
-            }
+            _labels = LayoutLabels(zones, scale, w, key.Ink);
+            _labelKey = key;
         }
-        ctx.DrawText(lo, new Point(0, y));
-        ctx.DrawText(hi, new Point(w - hi.Width, y));
+        foreach (var (text, left, fit) in _labels)
+        {
+            var origin = new Point(left, barTop + BarHeight + 4);
+            if (fit == 1) ctx.DrawText(text, origin);
+            else // Only when even tightly packed limits exceed the entire bar.
+                using (ctx.PushTransform(Matrix.CreateScale(fit, 1) * Matrix.CreateTranslation(origin.X, origin.Y)))
+                    ctx.DrawText(text, default);
+        }
+    }
+
+    private (IReadOnlyList<Zone>, DisplayScale, double, Color) _labelKey;
+    private (FormattedText Text, double Left, double Fit)[] _labels = [];
+
+    private (FormattedText, double, double)[] LayoutLabels(IReadOnlyList<Zone> zones, DisplayScale scale,
+        double width, Color ink)
+    {
+        FormattedText Shape(double value) => Text(PracticeMetrics.LimitNumber(value), 11, ink);
+        return ZoneLabels.Place(zones, scale, width, v => Shape(v).Width).Select(label =>
+        {
+            var text = Shape(label.Value);
+            return (text, label.Left, label.Width / text.Width);
+        }).ToArray();
     }
 }

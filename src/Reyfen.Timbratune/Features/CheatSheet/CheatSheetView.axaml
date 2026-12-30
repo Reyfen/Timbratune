@@ -1,11 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:domain="using:Reyfen.Timbratune.Core.Domain"
              xmlns:c="using:Reyfen.Timbratune.Controls"
              x:Class="Reyfen.Timbratune.Features.CheatSheet.CheatSheetView">
-  <!-- CheatSheet.tsx, verbatim.
-       TODO(port): the F2 (1330/1500) and weight (<9) guide numbers below
-       disagree with the real zone tables (F2 1340/1420, weight <10) — kept as
-       in the React app; fix both together. -->
+  <!-- Review the legacy F2 guide against the displayed zone thresholds. -->
   <UserControl.Styles>
     <Style Selector="Border.gloss">
       <Setter Property="Background" Value="{DynamicResource Card2Brush}" />
@@ -73,9 +71,9 @@
 
         <Border Classes="gloss"><StackPanel>
           <TextBlock Classes="h4" Text="🪶 Vocal weight" />
-          <TextBlock Classes="body" c:Markup.Text="Listen for how **light or heavy** the sound is while you hold pitch and resonance steady. The live score follows the last two seconds. Pauses can leave gaps. Stop to get a separate estimate for the recording." />
-          <TextBlock Classes="guide" c:Markup.Text="**1 light · 4 middle · 7 heavy** · the bands are rough guides" />
-          <TextBlock Classes="sub" Text="Try the same phrase for at least 10 seconds per take. For vocal weight, dB labels the 1–7 perceived weight score. Older spectral dB readings use a different scale." />
+          <TextBlock Classes="body" c:Markup.Text="Listen for how **light or heavy** the sound is while you hold pitch and resonance steady. The official live estimate follows the last two seconds. Pauses can leave gaps. Stop to get a separate estimate for the recording." />
+          <TextBlock Classes="guide" Text="{x:Static domain:WeightScale.Guide}" TextWrapping="Wrap" />
+          <TextBlock Classes="sub" Text="The official model estimates the level of the second harmonic relative to the first (H2/H1). A negative value means the second harmonic is quieter. The community engine gives a rough estimate from spectral tilt. Compare the same phrase at the same distance within one build." />
         </StackPanel></Border>
       </c:CardGrid>
 

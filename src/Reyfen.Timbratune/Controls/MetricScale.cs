@@ -138,8 +138,11 @@ public sealed class MetricScale : ThemedControl
             var ring = new Pen(hovered || playing ? B("InkStrong") : B("Card"), hovered || playing ? 2.5 : 2);
             ctx.DrawEllipse(fill, ring, new Point(x, dotY), DotR - 1, DotR - 1);
             var label = Text(t.Label, 11, ink, t.Active ? FontWeight.Bold : FontWeight.SemiBold);
-            ctx.DrawText(label, new Point(x + DotR + 2, dotY - label.Height / 2));
-            _hits.Add((new Rect(x - DotR - 2, dotY - DotR - 2, DotR * 2 + 6 + label.Width, DotR * 2 + 4), t));
+            var right = x + DotR + 2;
+            var labelX = right + label.Width <= Bounds.Width ? right : x - DotR - 2 - label.Width;
+            ctx.DrawText(label, new Point(labelX, dotY - label.Height / 2));
+            _hits.Add((new Rect(Math.Min(labelX, x - DotR - 2), dotY - DotR - 2,
+                DotR * 2 + 6 + label.Width, DotR * 2 + 4), t));
         }
 
         // reference ticks under the band

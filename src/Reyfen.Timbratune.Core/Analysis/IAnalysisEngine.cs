@@ -10,6 +10,7 @@ public interface IAnalysisEngine
     /// <summary>Called once when the app resolves the engine. Offline in both implementations.</summary>
     bool Initialize(Diagnostics.IAppLog log) => IsAvailable;
     bool HasPerceivedWeight => false;
+    bool HasSizeTrack => HasPerceivedWeight;
     ILiveAnalysis StartLive(int rate) => new CommunitySession(rate);
     IAnalysisEngine WithRecording(ILiveAnalysis? live) => this;
 

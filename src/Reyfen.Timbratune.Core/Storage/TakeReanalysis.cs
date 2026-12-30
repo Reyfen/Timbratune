@@ -17,7 +17,7 @@ public sealed class TakeReanalysis(RecordingStore store, IAnalysisEngine engine)
 
     /// <summary>Whether <paramref name="take"/> was measured by an older method and has no re-analysis yet.</summary>
     public bool Needs(Recording take) =>
-        engine.HasPerceivedWeight && FormantCeilings.MethodOf(take) != Current && !store.HasReanalysis(take) && AudioOf(take) is not null;
+        engine.HasSizeTrack && FormantCeilings.MethodOf(take) != Current && !store.HasReanalysis(take) && AudioOf(take) is not null;
 
     /// <summary>
     /// Analyses the take's audio with today's method and saves it beside the take; null when the take

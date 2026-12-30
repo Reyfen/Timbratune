@@ -1,6 +1,7 @@
 using Reyfen.Timbratune.Acoustics.Numerics;
 using Reyfen.Timbratune.Core.Analysis.Tracks;
 using Reyfen.Timbratune.Core.Models;
+using Reyfen.Timbratune.Core.Domain;
 using static Reyfen.Timbratune.Core.Analysis.AnalysisPostProcessor;
 using WeightSection = Reyfen.Timbratune.Core.Models.Weight;
 
@@ -19,38 +20,35 @@ public sealed class WeightModule : IMetricModule
 
     public static readonly MetricInfo Weight = new()
     {
-        Name = "weight", Title = "Weight (spectral)", Unit = "dB", Zones = Domain.Zones.Weight, Lo = 0, Hi = 20,
+        Name = "weight", Title = "Spectral tilt", Unit = "dB", Lo = 0, Hi = 20,
         Take = r => r.Weight?.H1a3cDb,
         Columns = MetricColumns.Trend | MetricColumns.Phrase, ColumnKey = "weight_db",
-        Card = new(_ => "source spectral tilt (corrected H1*–A3*) — the _thickness_ of the voice itself (separate from " +
-                        "pitch & resonance) · lighter leans feminine. **Heads up:** weight is hard to pin to a gender " +
-                        "across people (lots of overlap), so it's most useful as **your own change over time**, not a " +
-                        "vs-others verdict."),
-        Compare = new(v => v.Weight.H1a3cDb, Gendered: true,
-            "source spectral tilt (corrected H1*–A3*) · lighter leans feminine — but weight doesn't gender-separate reliably, so watch your OWN change over time"),
-        Trend = new("spectral tilt · lower = lighter / more feminine", "Chart5") { MeasuredSinceVersion = 1 },
+        Card = new(_ => "Corrected H1*–A3* · the difference in level between the first harmonic and the third formant peak."),
+        Compare = new(v => v.Weight.H1a3cDb, Gendered: false,
+            "Compare corrected H1*–A3* on similar vowels with the same microphone."),
+        Trend = new("spectral tilt · corrected H1*–A3*", "Chart5") { MeasuredSinceVersion = 1 },
         Live = new("median over about 2 s", LiveSmoothing.Vowel),
     };
 
     public static readonly MetricInfo Perceived = new()
     {
-        Name = "perceived_weight", Title = "Vocal weight", Unit = "dB", Lo = 1, Hi = 7,
-        Zones = Domain.Zones.PerceivedWeight, Take = r => r.Weight?.Score,
+        Name = "perceived_weight", Title = "Vocal weight", Unit = "dB", Lo = WeightScale.DefaultLow, Hi = WeightScale.DefaultHigh,
+        Zones = Domain.Zones.PerceivedWeight, Take = WeightReading.Take,
         Columns = MetricColumns.Trend,
-        Card = new(r => r.Weight?.Status switch
+        Card = new(r => r.Weight?.Estimator == CommunityWeight.Estimator ? CommunityWeight.Guide : r.Weight?.Status switch
         {
             "unavailable" => "Weight analysis unavailable. Your audio and other measurements are safe.",
             "short" => "Speak for at least 2 seconds to see a reading.",
             "quiet" => "No clear voiced speech in this sample.",
-            "sections" => "Average across long sections · 1 light to 7 heavy",
-            "live" => "Up to 2 seconds · 1 light to 7 heavy",
-            _ when r.DurationS < 10 => "Short preview · try 10 seconds or more",
-            "windows" => "Median of voiced readings · 1 light to 7 heavy",
-            _ => "Whole take · 1 light to 7 heavy · 0.4.0.9"
+            "sections" => "Estimated H2/H1 · average across sections",
+            "live" => "Estimated H2/H1 · up to 2 seconds",
+            _ when r.DurationS < 10 => "Estimated H2/H1 · try 10 seconds or more",
+            "windows" => "Estimated H2/H1 · median of voiced readings",
+            _ => "Estimated H2/H1 · whole take"
         }),
-        Compare = new(_ => null, Gendered: false, "Compare takes scored with the same model. Lower scores sound lighter."),
-        Trend = new("weight estimates · lower is lighter", "Chart5"),
-        Live = new("1 light to 7 heavy · recent points can settle", LiveSmoothing.Vowel),
+        Compare = new(_ => null, Gendered: false, "Estimated H2/H1. " + WeightScale.Guide),
+        Trend = new("estimated H2/H1 in dB · higher is heavier", "Chart5"),
+        Live = new("Estimated H2/H1 · recent points can settle", LiveSmoothing.Vowel),
         Chip = new("weight dB"),
     };
 

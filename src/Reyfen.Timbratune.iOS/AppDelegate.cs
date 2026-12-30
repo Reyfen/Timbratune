@@ -24,6 +24,47 @@ public sealed class AppDelegate : AvaloniaAppDelegate<TimbratuneApp>
     private NSObject? _didBecomeActive;
     private ServiceProvider? _services;
 
+    public override bool OpenUrl(UIKit.UIApplication application, NSUrl url, NSDictionary options)
+    {
+        if (_services == null || !url.IsFileUrl || url.Path is not { } path ||
+            !path.EndsWith(".tmbr", StringComparison.OrdinalIgnoreCase)) return false;
+        _services.GetRequiredService<DocumentInbox>().Open(new(Path.GetFileName(path),
+            () => Task.Run<Stream>(() => new DocumentStream(url, path))));
+        return true;
+    }
+
+    // Keep Files' scoped permission for the entire asynchronous copy, including iCloud files.
+    private sealed class DocumentStream : Stream
+    {
+        private readonly FileStream _stream;
+        private NSUrl? _access;
+        public DocumentStream(NSUrl url, string path)
+        {
+            if (url.StartAccessingSecurityScopedResource()) _access = url;
+            try { _stream = File.OpenRead(path); }
+            catch { _access?.StopAccessingSecurityScopedResource(); throw; }
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                try { _stream.Dispose(); }
+                finally { Interlocked.Exchange(ref _access, null)?.StopAccessingSecurityScopedResource(); }
+            }
+            base.Dispose(disposing);
+        }
+        public override bool CanRead => true;
+        public override bool CanSeek => true;
+        public override bool CanWrite => false;
+        public override long Length => _stream.Length;
+        public override long Position { get => _stream.Position; set => _stream.Position = value; }
+        public override int Read(byte[] buffer, int offset, int count) => _stream.Read(buffer, offset, count);
+        public override long Seek(long offset, SeekOrigin origin) => _stream.Seek(offset, origin);
+        public override void Flush() { }
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     protected override AppBuilder CreateAppBuilder()
     {
         Shared.Motion.Reduced = UIKit.UIAccessibility.IsReduceMotionEnabled;

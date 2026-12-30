@@ -1,0 +1,29 @@
+<Panel xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:td="using:Reyfen.Timbratune.Features.TakeDetails"
+       x:Class="Reyfen.Timbratune.Features.TakeDetails.CardReading"
+       x:DataType="td:ICardReading"
+       ToolTip.Tip="{Binding Percentiles.Description}">
+  <Panel.Styles>
+    <Style Selector="TextBlock.percentile">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Foreground" Value="{DynamicResource InkSoftBrush}" />
+    </Style>
+    <Style Selector="Button.inner TextBlock.value">
+      <Setter Property="FontSize" Value="22" />
+    </Style>
+  </Panel.Styles>
+  <TextBlock x:Name="Median" Classes="value counter" TextWrapping="NoWrap">
+    <Run Text="{Binding ValueText}" /><Run x:Name="Unit" FontWeight="SemiBold" FontSize="18"
+        Text="{Binding Unit, StringFormat=' {0}'}" />
+  </TextBlock>
+  <Border x:Name="FirstDot" CornerRadius="2" Background="{DynamicResource InkSoftBrush}" />
+  <TextBlock x:Name="Lower" Classes="percentile counter" TextWrapping="NoWrap" IsVisible="{Binding Percentiles.HasRange}">
+    <Run FontSize="12" Text="P25 " /><Run Text="{Binding Percentiles.Low}" />
+  </TextBlock>
+  <Border x:Name="SecondDot" CornerRadius="2" Background="{DynamicResource InkSoftBrush}" />
+  <TextBlock x:Name="Upper" Classes="percentile counter" TextWrapping="NoWrap" IsVisible="{Binding Percentiles.HasRange}">
+    <Run FontSize="12" Text="P75 " /><Run Text="{Binding Percentiles.High}" />
+  </TextBlock>
+</Panel>

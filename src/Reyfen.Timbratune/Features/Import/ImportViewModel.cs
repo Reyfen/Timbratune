@@ -66,6 +66,9 @@ public sealed partial class ImportViewModel : ObservableObject
             .ToList(), null);
     }
 
+    public Task OpenArchiveAsync(PickedFile file) =>
+        RunAsync([(file.Name, progress => _manager.ImportPickedAsync(file, progress))], null);
+
     private async Task RunAsync(IReadOnlyList<(string Name, Func<IProgress<double>, Task<Recording>> Import)> imports, string? where)
     {
         if (imports.Count == 0) return;

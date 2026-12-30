@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
 using Reyfen.Timbratune.Core.Domain;
 using Reyfen.Timbratune.Core.Models;
 using Reyfen.Timbratune.Services;
+using Reyfen.Timbratune.Shared;
 
 namespace Reyfen.Timbratune.Features.MetricCompare;
 
@@ -33,31 +35,36 @@ public sealed partial class MetricModalViewModel : ObservableObject, IDisposable
         _close = close;
         _playback.PropertyChanged += OnPlaybackChanged;
 
-        // Stretch lo/hi so every real value fits, then pad 6% (or 1 if the span is 0).
-        double lo = metric.Lo, hi = metric.Hi;
+        if (metric.Name == "perceived_weight")
+        {
+            var active = recordings.FirstOrDefault(r => r.Id == activeId) ?? recordings.FirstOrDefault();
+            var source = WeightReading.Of(active).Source;
+            if (WeightReading.Of(active).IsCommunity)
+                _compare = compare = compare with { Blurb = $"{CommunityWeight.Caption}. {WeightScale.Guide}" };
+            var matching = recordings.Where(r => WeightReading.Of(r).Source == source).ToArray();
+            if (matching.Length != recordings.Count)
+                _compare = compare with { Blurb = compare.Blurb + " Only takes from the same weight method are shown." };
+            recordings = matching;
+        }
+
+        // Weight uses whole dB steps. Other comparisons retain their 6% padding.
         var values = recordings.Select(take)
             .Concat(compare.Gendered ? references.Select(compare.Reference) : [])
             .Where(v => v is { } x && double.IsFinite(x)).Select(v => v!.Value);
-        foreach (var v in values)
-        {
-            lo = Math.Min(lo, v);
-            hi = Math.Max(hi, v);
-        }
-        var pad = (hi - lo) * 0.06;
-        if (pad == 0) pad = 1;
-        Lo = lo - pad;
-        Hi = hi + pad;
-        var span = Hi - Lo;
-        double Pct(double v) => Math.Clamp((v - Lo) / span * 100, 0, 100);
+        var scale = ScaleFor(metric, values);
+        (Lo, Hi) = scale;
+        Bands = metric.Name == "perceived_weight" ? scale.WeightBands() : metric.Zones;
+        double Pct(double v) => scale.Position(v) * 100;
 
         var takes = new List<ScaleTick>();
         foreach (var r in recordings)
         {
             if (take(r) is not { } v || !double.IsFinite(v)) continue;
             var audio = takeAudio(r);
-            takes.Add(new ScaleTick($"take-{r.Id}", v, Pct(v), $"#{r.Id}", TickKind.Take, r.Id == activeId, 0, audio,
-                $"take #{r.Id} — {r.Label}",
-                $"take #{r.Id} · {Zones.Fmt(Math.Round(v * 10) / 10)}{metric.Unit}{(audio is not null ? " · 🔊 click to hear it" : "")}"));
+            var text = metric.Name == "perceived_weight" ? Zones.Fmt(v) : Zones.Fmt(Math.Round(v * 10) / 10);
+            takes.Add(new ScaleTick($"take-{r.Id}", v, Pct(v), r.DisplayId, TickKind.Take, r.Id == activeId, 0, audio,
+                $"{r.DisplayId} — {r.Label}",
+                $"{r.DisplayId} · {text}{metric.Unit}{(audio is not null ? " · 🔊 click to hear it" : "")}"));
         }
         Takes = AssignLanes(takes, 16);
 
@@ -76,11 +83,25 @@ public sealed partial class MetricModalViewModel : ObservableObject, IDisposable
                 .ToList();
     }
 
+    internal static DisplayScale ScaleFor(MetricInfo metric, IEnumerable<double> values)
+    {
+        double lo = metric.Lo, hi = metric.Hi;
+        foreach (var v in values)
+        {
+            lo = Math.Min(lo, v);
+            hi = Math.Max(hi, v);
+        }
+        if (metric.Name == "perceived_weight") return DisplayScale.Weight.Include(lo).Include(hi);
+        var pad = hi == lo ? 1 : (hi - lo) * 0.06;
+        return new(lo - pad, hi + pad);
+    }
+
     private readonly Comparison _compare;
 
     public MetricInfo Metric { get; }
     public string Heading => $"{Metric.Title} reference scale";
     public string Blurb => _compare.Blurb;
+    public IReadOnlyList<Zone>? Bands { get; }
     public double Lo { get; }
     public double Hi { get; }
     public IReadOnlyList<ScaleTick> Takes { get; }

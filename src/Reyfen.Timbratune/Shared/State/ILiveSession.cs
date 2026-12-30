@@ -1,4 +1,5 @@
 using Reyfen.Timbratune.Core.Analysis;
+using Reyfen.Timbratune.Core.Domain;
 
 namespace Reyfen.Timbratune.Shared.State;
 
@@ -17,6 +18,9 @@ public interface ILiveSession
 
     /// <summary>The newest snapshot; read it only on the analysis thread while <see cref="IsRecording"/> (its lists are refilled there).</summary>
     LiveSnapshot? Latest { get; }
+
+    /// <summary>Display label for Latest. Capture it with the snapshot before dispatching to the UI.</summary>
+    Zone? WeightLabel { get; }
 
     /// <summary>
     /// A new snapshot, raised <b>on the analysis thread</b> (the live worker; for the final one, a

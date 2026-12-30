@@ -86,21 +86,12 @@ public static class Zones
         new(2, 6, ZoneColorKey.Grow, "rough"),
     ];
 
-    // Vocal weight (corrected H1*–A3*): SMALLER = lighter (feminine). Weight
-    // does not gender-separate reliably — read it as your own change over time.
-    public static readonly IReadOnlyList<Zone> Weight =
-    [
-        new(0, 10, ZoneColorKey.Fem, "light"),
-        new(10, 12.5, ZoneColorKey.Neutral, "overlap"),
-        new(12.5, 20, ZoneColorKey.Masc, "heavy"),
-    ];
-
-    // Display guides only. The estimator and stored values are continuous.
+    // The outer bands also cover values beyond the default display range.
     public static readonly IReadOnlyList<Zone> PerceivedWeight =
     [
-        new(1, 3.4, ZoneColorKey.Fem, "light"),
-        new(3.4, 4.6, ZoneColorKey.Neutral, "medium"),
-        new(4.6, 7, ZoneColorKey.Masc, "heavy"),
+        new(WeightScale.DefaultLow, WeightScale.MediumFrom, ZoneColorKey.Fem, "light"),
+        new(WeightScale.MediumFrom, WeightScale.HeavyFrom, ZoneColorKey.Neutral, "medium"),
+        new(WeightScale.HeavyFrom, WeightScale.DefaultHigh, ZoneColorKey.Masc, "heavy"),
     ];
 
     // In-register melody (semitones SD). Expressiveness, not gendered — no blue.

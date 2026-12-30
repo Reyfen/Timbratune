@@ -114,7 +114,11 @@ public sealed class LineChart : ThemedControl
                 new RoundedRect(new Rect(PadL, Y(to), iw, Y(from) - Y(to)), 4));
 
         var soft = C("InkSoft");
-        foreach (var v in new[] { min, (min + max) / 2, max })
+        // Put a whole-number tick at its actual value, including on an odd dB span.
+        var middle = (min + max) / 2;
+        if (min == Math.Floor(min) && max == Math.Ceiling(max) && range >= 3)
+            middle = Math.Round(middle);
+        foreach (var v in new[] { min, middle, max })
         {
             var t = Text(Math.Round(v).ToString(CultureInfo.InvariantCulture), 10, soft);
             ctx.DrawText(t, new Point(PadL - 6 - t.Width, Y(v) - t.Height / 2));

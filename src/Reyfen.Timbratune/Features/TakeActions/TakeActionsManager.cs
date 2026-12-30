@@ -35,7 +35,7 @@ public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine eng
     public async Task SaveAudioAsync(Recording take)
     {
         if (AudioPathOf(take) is not { } path) return;
-        var name = $"voice-take-{take.Id}{Path.GetExtension(path)}";
+        var name = take.ImportedTakeId.HasValue ? BatchName(take, false) : $"voice-take-{take.ExportId}{Path.GetExtension(path)}";
         if (sharer is null)
         {
             await dialogs.SaveCopyAsync(path, name);
@@ -79,15 +79,15 @@ public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine eng
             }
 
             var (d, s) = (detail, series);
-            var name = $"voice-take-{take.Id}.{TakeArchive.Extension}";
+            var name = take.ImportedTakeId.HasValue ? BatchName(take, true) : $"voice-take-{take.ExportId}.{TakeArchive.Extension}";
             Func<Stream, Task> write = target => Task.Run(() => TakeArchive.Write(target, take, d, s, audioPath, AppInfo.Version));
             if (sharer is not null)
             {
-                await sharer.ShareAsync("Share this take's data", name, "application/octet-stream", write);
+                await sharer.ShareAsync("Share this take's data", name, "application/vnd.reyfen.tmbr", write);
                 return null;
             }
             return await dialogs.SaveAsync("Export this take's data", name, "Timbratune take", TakeArchive.Extension,
-                "application/octet-stream", write);
+                "application/vnd.reyfen.tmbr", write);
         }
         finally
         {
@@ -140,20 +140,26 @@ public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine eng
     {
         var label = new string(take.Label.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '-')
             .Take(60).ToArray()).Trim('-');
-        return $"take-{take.Id}{(label.Length == 0 ? "" : "-" + label)}.{(archive ? "tmbr" : "wav")}";
+        var name = take.ExportId > 0 ? $"take-{take.ExportId}" : "imported-take";
+        return $"{name}{(label.Length == 0 ? "" : "-" + label)}.{(archive ? "tmbr" : "wav")}";
     }
 
     public async Task ShareAsync(IReadOnlyList<int> ids, bool archives)
     {
         var files = new List<ShareFile>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var id in ids.Distinct())
         {
             var take = Find(id);
             if (take == null || AudioPathOf(take) is not { } audio)
-                throw new IOException($"Audio for take #{id} is missing.");
+                throw new IOException($"Audio for take {take?.DisplayId ?? $"#{id}"} is missing.");
             if (!archives && !string.Equals(Path.GetExtension(audio), ".wav", StringComparison.OrdinalIgnoreCase))
-                throw new IOException($"Take #{id} does not have WAV audio.");
-            files.Add(new ShareFile(BatchName(take, archives), async output =>
+                throw new IOException($"Take {take.DisplayId} does not have WAV audio.");
+            var original = BatchName(take, archives);
+            var unique = original;
+            for (var n = 2; !names.Add(unique); n++)
+                unique = $"{Path.GetFileNameWithoutExtension(original)}-{n}{Path.GetExtension(original)}";
+            files.Add(new ShareFile(unique, async output =>
             {
                 if (!archives)
                 {
@@ -167,14 +173,14 @@ public sealed class TakeActionsManager(RecordingStore store, IAnalysisEngine eng
                 {
                     var analyzed = await engine.AnalyzeAsync(audio, take.Register?.FloorHz ?? AnalysisPostProcessor.DefaultRegisterFloorHz);
                     detail = analyzed.Detail;
-                    series = analyzed.Series ?? throw new IOException($"Missing analysis for #{id}.");
+                    series = analyzed.Series ?? throw new IOException($"Missing analysis for {take.DisplayId}.");
                 }
                 await Task.Run(() => TakeArchive.Write(output, take, detail, series, audio, AppInfo.Version));
             }));
         }
         if (files.Count == 0) return;
         if (sharer != null)
-            await sharer.ShareManyAsync("Share takes", archives ? "application/octet-stream" : "audio/wav", files);
+            await sharer.ShareManyAsync("Share takes", archives ? "application/vnd.reyfen.tmbr" : "audio/wav", files);
         else await dialogs.SaveManyAsync(files);
     }
 }

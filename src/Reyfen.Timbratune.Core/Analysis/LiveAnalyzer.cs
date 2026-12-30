@@ -42,6 +42,7 @@ public sealed record LiveSnapshot(double Elapsed, AnalysisResult? Result, LiveSe
     public double SegmentStart { get; init; }
     public double PeakDbfs { get; init; } = -60;
     public bool WeightUnavailable { get; init; }
+    public WeightReading WeightReading { get; init; }
 }
 
 /// <summary>

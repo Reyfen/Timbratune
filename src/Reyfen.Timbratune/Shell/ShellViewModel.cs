@@ -29,11 +29,15 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly IActiveTakeService _activeTake;
     private readonly ISettings _settings;
 
+    public AssociationChoice Association { get; }
+
     public ShellViewModel(RecordViewModel record, LiveMonitorViewModel liveMonitor, TakeDetailsViewModel details,
         TakeLibraryViewModel library, ImportViewModel import, AboutViewModel about, IOverlayHost overlays,
         ITakeCatalog catalog, IActiveTakeService activeTake, ILiveSession live, ISettings settings,
-        PracticeNavigation navigation, IMessenger messenger, PlaybackService playback, ReadViewModel reader, PitchMatchViewModel pitchMatch)
+        PracticeNavigation navigation, IMessenger messenger, PlaybackService playback, ReadViewModel reader, PitchMatchViewModel pitchMatch,
+        ITakeAssociation? association = null)
     {
+        Association = new(settings, association);
         Navigation = navigation;
         Pitch = pitchMatch;
         Reader = reader;
@@ -70,6 +74,7 @@ public sealed partial class ShellViewModel : ObservableObject
         navigation.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(PracticeNavigation.Page)) return;
+            playback.Stop();
             if (navigation.Page == Destination.Analysis) _saved = null;
             if (navigation.Page == Destination.Read) reader.ShowRecording(activeTake.Active, opening: true);
         };

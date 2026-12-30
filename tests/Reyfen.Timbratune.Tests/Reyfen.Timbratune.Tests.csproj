@@ -5,6 +5,9 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
@@ -12,6 +15,10 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- Exercise the desktop wire format and retry loop without loading the executable or starting its listener. -->
+    <Compile Include="..\..\src\Reyfen.Timbratune.Desktop\PortableAssociation.cs" Link="PortableAssociation.cs" />
+    <Compile Include="..\..\src\Reyfen.Timbratune.Desktop\DocumentMessage.cs" Link="DocumentMessage.cs" />
+    <Compile Include="..\..\src\Reyfen.Timbratune.Desktop\DocumentPipeLoop.cs" Link="DocumentPipeLoop.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Reyfen.Timbratune\Reyfen.Timbratune.csproj" />

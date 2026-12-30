@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
+using Reyfen.Timbratune.Core.Domain;
 using Reyfen.Timbratune.Core.Models;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Diagnostics;
@@ -58,7 +59,7 @@ public sealed partial class TakeDetailsViewModel : ObservableObject
             if (vm._activeTake.Active?.Id == m.TakeId) vm.ShowActive();
         });
         session.Started += (_, _) => _isLive = true;
-        session.SnapshotReady += OnSnapshot;
+        session.SnapshotReady += snapshot => OnSnapshot(snapshot, session.WeightLabel);
         session.Ended += (_, _) =>
         {
             _isLive = false;
@@ -106,22 +107,22 @@ public sealed partial class TakeDetailsViewModel : ObservableObject
     }
 
     // Analysis thread: only full updates carry a result (about once a second, and the final one).
-    private void OnSnapshot(LiveSnapshot snapshot)
+    private void OnSnapshot(LiveSnapshot snapshot, Zone? weightLabel)
     {
         if (snapshot.Result is not { } result || Perf.Flags.Contains("nolivetake") && !snapshot.IsFinal) return;
-        Dispatcher.UIThread.Post(() => ShowLive(snapshot, result));
+        Dispatcher.UIThread.Post(() => ShowLive(snapshot, result, weightLabel));
     }
 
     // The take's cards follow once a second: the live graphs carry the moment-to-moment feedback,
     // and refreshing the cards' texts and charts on every update kept a phone's UI thread busy.
-    private void ShowLive(LiveSnapshot snapshot, AnalysisResult result)
+    private void ShowLive(LiveSnapshot snapshot, AnalysisResult result, Zone? weightLabel)
     {
         if (!_isLive) return; // ended meanwhile
         using (Perf.Measure("live.takeview"))
         {
             // Updated in place: the view keeps its controls and only re-lays out what changed.
-            if (LiveTake is { } take) take.Update(result.Metrics, result.Detail, snapshot.Elapsed);
-            else LiveTake = new TakeViewModel(result.Metrics, result.Detail, isLatest: true, NoModal, _flags, _registry, liveElapsed: snapshot.Elapsed);
+            if (LiveTake is { } take) take.Update(result.Metrics, result.Detail, snapshot.Elapsed, weightLabel);
+            else LiveTake = new TakeViewModel(result.Metrics, result.Detail, isLatest: true, NoModal, _flags, _registry, liveElapsed: snapshot.Elapsed, liveWeight: weightLabel);
         }
     }
 }

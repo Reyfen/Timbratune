@@ -3,21 +3,19 @@
              xmlns:td="using:Reyfen.Timbratune.Features.TakeDetails"
              xmlns:c="using:Reyfen.Timbratune.Controls"
              
-             x:Class="Reyfen.Timbratune.Features.TakeDetails.TakeView"
+             x:Name="TakeRoot" x:Class="Reyfen.Timbratune.Features.TakeDetails.TakeView"
              x:DataType="td:TakeViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="SummaryCard" x:DataType="td:StatCardViewModel">
       <Button Classes="card summary" Command="{Binding Open}"
-              IsEnabled="{Binding IsClickable}" ToolTip.Tip="{Binding ToolTip}">
+              IsEnabled="{Binding IsClickable}" ToolTip.Tip="{Binding ToolTip}"
+              AutomationProperties.HelpText="{Binding Percentiles.Description}">
         <StackPanel Classes="summary-body">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="label" Text="{Binding Title}" />
             <c:ZonePill Grid.Column="1" Zone="{Binding Zone}" />
           </Grid>
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Classes="value" Text="{Binding ValueText}" />
-            <TextBlock Classes="unit" Text="{Binding Unit}" />
-          </StackPanel>
+          <td:CardReading />
           <c:ZoneBar IsVisible="{Binding HasZones}" Zones="{Binding Zones}" Value="{Binding Value}" Range="{Binding Range}"
                      Lo="{Binding Lo}" Hi="{Binding Hi}" />
           <TextBlock Classes="sub" c:Markup.Text="{Binding Sub}" />
@@ -63,6 +61,8 @@
         <TextBlock IsVisible="{Binding HasWhen}" VerticalAlignment="Center" Margin="8,3,0,0" FontSize="14"
                    Foreground="{DynamicResource InkSoftBrush}" Text="{Binding When, StringFormat='· {0}'}" />
       </WrapPanel>
+      <ContentControl IsVisible="{Binding !IsLive}" Content="{Binding #TakeRoot.Player}"
+                      HorizontalContentAlignment="Stretch" Margin="-6,0,0,0"/>
       <TextBlock Classes="cap" IsVisible="{Binding !IsLive}" Text="{Binding CompareHint}" />
       <ItemsControl x:Name="SummaryCards" Classes="lead-stats" ItemsSource="{Binding PrimaryStats}" ItemTemplate="{StaticResource SummaryCard}" Margin="0,6,0,0">
         <ItemsControl.ItemsPanel>

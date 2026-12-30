@@ -73,7 +73,7 @@ public partial class TakeSwitcherView : UserControl
 
     private void Insert(int index, TakeCardViewModel card)
     {
-        var label = new TextBlock { Text = $"#{card.Id} · {card.Label}", TextTrimming = TextTrimming.CharacterEllipsis };
+        var label = new TextBlock { Text = card.Heading, TextTrimming = TextTrimming.CharacterEllipsis };
         var content = new DockPanel();
         if (card.IsLatest)
         {

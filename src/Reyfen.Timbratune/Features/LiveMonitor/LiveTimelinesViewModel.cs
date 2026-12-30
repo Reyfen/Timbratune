@@ -13,8 +13,9 @@ public sealed record LiveLine(MetricId Id, MetricInfo Info)
     public LiveTimeline Timeline => Info.Live!;
 
     /// <summary>Select one weight scale and place the training cues first without changing registry IDs.</summary>
-    public static IReadOnlyList<LiveLine> ForDisplay(MetricRegistry registry, bool perceivedWeight) =>
-        From(registry).Where(l => perceivedWeight || l.Info.Name != "size").Where(l => l.Info.Name != (perceivedWeight ? "weight" : "perceived_weight"))
+    public static IReadOnlyList<LiveLine> ForDisplay(MetricRegistry registry, bool perceivedWeight, bool size) =>
+        From(registry).Where(l => size || l.Info.Name != "size")
+            .Where(l => l.Info.Name != (perceivedWeight ? "weight" : "perceived_weight"))
             .OrderBy(l => MetricOrder.Priority(l.Info.Name)).ToList();
 
     /// <summary>The registry's metrics with a live timeline, in registry order.</summary>
@@ -23,7 +24,7 @@ public sealed record LiveLine(MetricId Id, MetricInfo Info)
 }
 
 /// <summary>
-/// One live metric chart: fixed title, zones and scale, plus the smoothed line, its current
+/// One live metric chart: fixed title and zones, plus the smoothed line, its current
 /// value and the visible time range, which update in place so the chart (and its easing)
 /// survives each refresh.
 /// </summary>
@@ -38,13 +39,23 @@ public sealed partial class TimelineViewModel(LiveLine line) : ObservableObject
     /// <summary>Keep showing the last value however old it is (loudness: always measured, silence included).</summary>
     public bool HoldValue { get; } = line.Timeline.HoldValue;
     public IReadOnlyList<Zone> Zones { get; } = line.Info.Zones ?? [];
-    public double Lo { get; } = line.Info.Lo;
-    public double Hi { get; } = line.Info.Hi;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Lo), nameof(Hi))]
+    private DisplayScale _scale = new(line.Info.Lo, line.Info.Hi);
+    public double Lo => Scale.Lo;
+    public double Hi => Scale.Hi;
+
+    // This view model lives for one recording, including changes to the time window.
+    internal void IncludeWeight(IReadOnlyList<TimedValue> points)
+    {
+        var scale = Scale;
+        for (int i = 0; i < points.Count; i++) scale = scale.Include(points[i].Value);
+        Scale = scale;
+    }
 
     [ObservableProperty] private IReadOnlyList<TimedValue> _line = [];
     /// <summary>The current point's value (the dot), e.g. "182 Hz"; empty before there is one, or once it is stale.</summary>
     [ObservableProperty] private string _valueText = "";
-    /// <summary>The zone the current value sits in (its colour), or null when there is no value.</summary>
+    /// <summary>Color of the current label, with the live margin for weight. Null when there is no value.</summary>
     [ObservableProperty] private ZoneColorKey? _valueZone;
     [ObservableProperty] private SpeechAxis? _speechAxis;
     [ObservableProperty] private double _axisStart;
@@ -104,6 +115,7 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
         public double PeakDbfs { get; init; }
         public SpeechAxis? Scale { get; init; }
         public bool WeightUnavailable { get; init; }
+        public bool IsCommunity { get; init; }
     }
 
     /// <param name="lines">The timelines (<see cref="LiveLine.From"/>), as given to <see cref="Compute"/>.</param>
@@ -183,7 +195,10 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             // The score is already computed over a window. Extra smoothing would delay the feedback.
             smoothed[i] = lines[i].Info.Name switch
             {
-                "perceived_weight" => RecentWindow.From(s[lines[i].Id], start).ToArray(),
+                // The community source has one raw value per voiced frame, so it needs the smoothing.
+                "perceived_weight" when snapshot.WeightReading.IsCommunity =>
+                    WeightPoints(Smooth(s[snapshot.WeightReading.Source], timeline.Smoothing), snapshot.WeightReading),
+                "perceived_weight" => WeightPoints(RecentWindow.From(s[snapshot.WeightReading.Source], start), snapshot.WeightReading),
                 "pitch_sd" => RecentWindow.From(SpeechStatistics.Movement(pitch), start),
                 "size" => RecentWindow.Smooth(s[lines[i].Id], timeline.Smoothing, start, now,
                     splitAt: RecentWindow.SizeBreaks(pitch, s[lines[i].Id])),
@@ -191,11 +206,21 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             };
         }
         return new Frame(now, start, duration, detail, pitchLine, smoothed)
-            { Scale = scale, PeakDbfs = snapshot.PeakDbfs, WindowPitchHz = snapshot.WindowPitchHz, WeightUnavailable = snapshot.WeightUnavailable };
+            { Scale = scale, PeakDbfs = snapshot.PeakDbfs, WindowPitchHz = snapshot.WindowPitchHz, WeightUnavailable = snapshot.WeightUnavailable, IsCommunity = snapshot.WeightReading.IsCommunity };
+    }
+
+    // Convert the local segment once, before history joins, Read meters and chart rendering.
+    // Preserve time and gaps, including NaNs where the live model has no voice sample.
+    private static TimedValue[] WeightPoints(IReadOnlyList<TimedValue> source, WeightReading weight)
+    {
+        var result = new TimedValue[source.Count];
+        for (int i = 0; i < source.Count; i++)
+            result[i] = new(source[i].T, weight.Estimate(source[i].Value) ?? double.NaN);
+        return result;
     }
 
     /// <summary>Shows a computed frame (UI thread).</summary>
-    public void Apply(Frame frame)
+    public void Apply(Frame frame, Zone? weightLabel = null)
     {
         Elapsed = frame.Elapsed;
         AxisStart = frame.AxisStart;
@@ -214,12 +239,13 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             t.SpeechAxis = frame.Scale;
             t.AxisStart = frame.AxisStart;
             t.AxisDuration = frame.AxisDuration;
+            if (t.IsWeight) t.IncludeWeight(frame.Lines[i]);
             t.Line = frame.Lines[i];
             if (t.IsSize || t.IsWeight)
             {
                 int end = t.Line.Count - 1;
                 while (end >= 0 && !double.IsFinite(t.Line[end].Value)) end--;
-                bool missing = end < 0 || frame.Elapsed - t.Line[end].T > .65;
+                bool missing = end < 0 || frame.Elapsed - t.Line[end].T > LiveWeightLabel.FreshSeconds;
                 bool failed = t.IsWeight && frame.WeightUnavailable;
                 if (missing || failed || (t.IsWeight && end < t.Line.Count - 1))
                 {
@@ -230,9 +256,11 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
                         $"Last reading at {t.Line[end].T:0.0} s · {t.Line[end].Value:0.00} {t.Unit}";
                     continue;
                 }
-                t.Caption = t.Description;
+                t.Caption = t.IsWeight && frame.IsCommunity ? CommunityWeight.Caption : t.Description;
             }
-            (t.ValueText, t.ValueZone) = CurrentValue(frame.Lines[i], t.Unit, t.Zones, frame.Elapsed, t.HoldValue, t.IsWeight);
+            var (text, color) = CurrentValue(t.Line, t.Unit, t.Zones, frame.Elapsed, t.HoldValue, t.IsWeight);
+            t.ValueText = text;
+            t.ValueZone = t.IsWeight ? weightLabel?.Color ?? color : color;
         }
     }
 
@@ -258,9 +286,9 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
             if (double.IsNaN(v)) continue;
             if (!hold && now - t > StaleAfterSeconds) break;
             // The analysis writes −300 dB for a frame with no signal at all (digital silence): nothing to show.
-            if (unit == "dB" && v <= NoSignalDb) break;
+            if (!isWeight && unit == "dB" && v <= NoSignalDb) break;
             var format = isWeight ? "0.00" : unit switch { "Hz" => "0", "%" => "0.00", _ => "0.0" };
-            return ($"{v.ToString(format, System.Globalization.CultureInfo.InvariantCulture)} {unit}", ZoneAt(zones, v));
+            return ($"{v.ToString(format, System.Globalization.CultureInfo.InvariantCulture)} {unit}".TrimEnd(), ZoneAt(zones, v));
         }
         return ("", null);
     }
