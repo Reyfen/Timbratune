@@ -83,7 +83,12 @@ public sealed partial class TakeLibraryViewModel : ObservableObject, ISecondaryP
         _platform = platform;
         _manager = manager;
         catalog.Changed += (_, _) => Rebuild();
-        active.Changed += (_, _) => MarkActive();
+        active.Changed += (_, _) =>
+        {
+            if (_playback.CurrentPath != null && Items.Any(card =>
+                card.Id != _active.Active?.Id && card.AudioPath == _playback.CurrentPath)) _playback.Stop();
+            MarkActive();
+        };
         messenger.Register<TakeLibraryViewModel, TakeActionStatus>(this, (vm, status) =>
         {
             foreach (var card in vm.Items)
@@ -172,7 +177,7 @@ public sealed partial class TakeLibraryViewModel : ObservableObject, ISecondaryP
         if (!Selecting) return;
         var chosen = Items.Where(c => _selected.Contains(c.Id)).ToArray();
         var ids = chosen.Select(c => c.Id).ToArray();
-        var summary = SelectionInfo + "\n\n" + string.Join("\n", chosen.Select(c => $"#{c.Id} · {c.Label}"));
+        var summary = SelectionInfo + "\n\n" + string.Join("\n", chosen.Select(c => c.Heading));
         if (share && chosen.Any(c => c.Recording.Reading != null))
             summary += "\n\nTimbratune files (.tmbr) include the reading title and full text. WAV files contain audio only.";
         if (!share) summary += "\n\nThis permanently removes the selected recordings and their analyses. Your reading texts stay saved.";
@@ -182,10 +187,12 @@ public sealed partial class TakeLibraryViewModel : ObservableObject, ISecondaryP
                 if (share) { await _batch.ShareAsync(ids, archives); return; }
                 var failures = await _batch.DeleteAsync(ids);
                 _selected.IntersectWith(failures);
-                Message = failures.Count == 0 ? null : "Could not delete " + string.Join(", ", failures.Select(id => $"#{id}"));
+                Message = failures.Count == 0 ? null : "Could not delete " + string.Join(", ",
+                    chosen.Where(c => failures.Contains(c.Id)).Select(c => c.Recording.DisplayId));
                 RefreshSelection();
             }));
     }
+    public TakeCardViewModel? ActiveCard => Items.FirstOrDefault(c => c.IsActive);
     public int? ActiveId => _active.Active?.Id;
     public bool ShowSwitcher => Items.Count > 1;
     public bool NoRecordings => Items.Count == 0;
@@ -237,6 +244,7 @@ public sealed partial class TakeLibraryViewModel : ObservableObject, ISecondaryP
         var active = _active.Active?.Id;
         foreach (var card in Items) card.IsActive = card.Id == active;
         OnPropertyChanged(nameof(ActiveId));
+        OnPropertyChanged(nameof(ActiveCard));
     }
 }
 

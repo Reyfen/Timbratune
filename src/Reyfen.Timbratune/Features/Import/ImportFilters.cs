@@ -13,11 +13,10 @@ namespace Reyfen.Timbratune.Features.Import;
 public static class ImportFilters
 {
     /// <summary>
-    /// .tmbr has no registered type anywhere: Android's pickers see it as a generic binary
-    /// (so its group admits any file there, and the content check sorts them out).
+    /// Some providers still identify archives as generic binary or ZIP files.
     /// </summary>
     public static FileTypeFilter Takes { get; } =
-        new("Timbratune takes", [TakeArchive.Extension], ["application/octet-stream", "application/zip"]);
+        new("Timbratune takes", [TakeArchive.Extension], ["application/vnd.reyfen.tmbr", "application/octet-stream", "application/zip"], ["pl.eleanorakagner.timbratune.take"]);
 
     public static IReadOnlyList<FileTypeFilter> For(FormatSet decodable)
     {

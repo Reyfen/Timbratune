@@ -119,23 +119,21 @@ public sealed class TimelineChart : LayeredChart
         var soft = C("InkSoft");
         // Axis values: the scale's ends and the inner zone boundaries.
         if (p.Scale != null) DrawBreaks(ctx, p.Scale, p.X, PadT, p.Ih, B("Card"), B("InkSoft"));
-        var labeled = new List<double>();
-        void AxisLabel(double v)
+        foreach (var (value, y) in AxisLabels(zones, p.Lo, p.Hi, p.Ih))
         {
-            var y = p.Y(v);
-            if (labeled.Any(previous => Math.Abs(y - previous) < 12)) return;
-            labeled.Add(y);
-            var label = Text(Math.Round(v, 1).ToString(CultureInfo.InvariantCulture), 10, soft);
-            ctx.DrawText(label, new Point(PadL - 5 - label.Width, p.Y(v) - label.Height / 2));
+            var label = Text(Math.Round(value, 1).ToString(CultureInfo.InvariantCulture), 10, soft);
+            ctx.DrawText(label, new Point(PadL - 5 - label.Width, PadT + y - label.Height / 2));
         }
-        AxisLabel(p.Lo);
-        AxisLabel(p.Hi);
-        for (var k = 1; k < zones.Count; k++)
-            if (zones[k].From > p.Lo && zones[k].From < p.Hi) AxisLabel(zones[k].From);
         ctx.DrawText(Text(Seconds(p.Start), 10, soft), new Point(PadL, H - 18));
         var end = Text(Seconds(p.Start + p.Duration), 10, soft);
         ctx.DrawText(end, new Point(p.W - PadR - end.Width, H - 18));
     }
+
+    // Place centers from the bottom up. End labels can straddle the plot edges.
+    internal static IEnumerable<(double Value, double Y)> AxisLabels(
+        IReadOnlyList<Zone> zones, double lo, double hi, double height) =>
+        ZoneLabels.Place(zones, new(lo, hi), height, _ => 0, gap: 12)
+            .Select(label => (label.Value, height - label.Left));
 
     // The line and its current point: redrawn on every frame of a glide.
     private void RenderLine(DrawingContext ctx)

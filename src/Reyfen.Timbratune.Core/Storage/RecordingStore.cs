@@ -106,6 +106,8 @@ public sealed partial class RecordingStore
     public Recording AddImported(TakeExport export, string extractedAudio)
     {
         var entry = export.Metrics;
+        entry.ImportedTakeId = Math.Max(0, export.Take.Id);
+        entry.ImportedAudio = false;
         entry.Label = export.Take.Label ?? entry.Label;
         entry.Note = export.Take.Note ?? entry.Note;
         entry.Date = export.Take.Date ?? entry.Date;
@@ -165,6 +167,8 @@ public sealed partial class RecordingStore
     public void SaveReanalysis(Recording recording, AnalysisResult reanalysed)
     {
         var metrics = reanalysed.Metrics;
+        metrics.ImportedTakeId = recording.ImportedTakeId;
+        metrics.ImportedAudio = recording.ImportedAudio;
         (metrics.Id, metrics.Label, metrics.Note, metrics.Date, metrics.RecordedAt, metrics.SourceFile) =
             (recording.Id, recording.Label, recording.Note, recording.Date, recording.RecordedAt, recording.SourceFile);
         lock (_gate)
@@ -277,7 +281,7 @@ public sealed partial class RecordingStore
     /// <summary>The take's name in the storage (its folder's name), from its paths.</summary>
     private static string TakeOf(Recording recording) =>
         (Locate(recording.Detail) ?? Locate(recording.Audio))?.Take
-        ?? throw new InvalidOperationException($"Take #{recording.Id} has no folder.");
+        ?? throw new InvalidOperationException($"Take {recording.DisplayId} has no folder.");
 
     private static string? SeriesTakeOf(Recording recording) => Locate(recording.Detail)?.Take;
 
@@ -348,6 +352,8 @@ public sealed partial class RecordingStore
     {
         var r = export.Metrics;
         r.Id = export.Take.Id;
+        r.ImportedTakeId = export.Take.ImportedTakeId;
+        r.ImportedAudio = export.Take.ImportedAudio;
         r.Label = export.Take.Label ?? "";
         r.Note = export.Take.Note ?? "";
         r.Date = export.Take.Date ?? "";

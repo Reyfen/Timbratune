@@ -33,7 +33,7 @@ public sealed class RecordingManagerTests(ITestOutputHelper output) : IDisposabl
         var catalog = new TakeCatalog(store);
         var active = new ActiveTakeService(catalog);
         var messenger = new WeakReferenceMessenger();
-        using var recorder = new FileReplayRecorder(Fixture("vctk_f294"));
+        using var recorder = new FileReplayRecorder(ReplayPath);
         using var scheduler = new NativeAnalysisScheduler(NativeAnalysisScheduler.DefaultLiveCores, null);
         var manager = new RecordingManager(recorder, new AcousticsAnalysisEngine(scheduler), store, scheduler,
             new NoRuntimePermissions(), catalog, active, messenger);
@@ -103,13 +103,39 @@ public sealed class RecordingManagerTests(ITestOutputHelper output) : IDisposabl
     {
         var store = new RecordingStore(new DataPaths(_root));
         var catalog = new TakeCatalog(store);
-        using var recorder = new FileReplayRecorder(Fixture("vctk_f294"));
+        using var recorder = new FileReplayRecorder(ReplayPath);
         var manager = new RecordingManager(recorder, new AcousticsAnalysisEngine(), store, NativeAnalysisScheduler.Default,
             new Refused(), catalog, new ActiveTakeService(catalog), new WeakReferenceMessenger());
         var started = false;
         manager.Started += (_, _) => started = true;
         Assert.False(await manager.StartAsync());
         Assert.False(started || manager.IsLive || recorder.IsRecording);
+    }
+
+    internal static string ReplayPath => Fixture("vctk_f294");
+
+    [Fact]
+    public async Task StartingAnotherRecordingClearsThePreviousWeightLabelBeforeStarted()
+    {
+        var store = new RecordingStore(new DataPaths(_root));
+        var catalog = new TakeCatalog(store);
+        using var recorder = new FileReplayRecorder(ReplayPath);
+        using var scheduler = new NativeAnalysisScheduler(NativeAnalysisScheduler.DefaultLiveCores, null);
+        var engine = new AcousticsAnalysisEngine(scheduler) { HasPerceivedWeight = true };
+        var manager = new RecordingManager(recorder, engine, store, scheduler, new NoRuntimePermissions(),
+            catalog, new ActiveTakeService(catalog), new WeakReferenceMessenger());
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        manager.SnapshotReady += _ => { if (manager.WeightLabel != null) ready.TrySetResult(); };
+        try
+        {
+            Assert.True(await manager.StartAsync());
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            manager.Cancel();
+            Assert.NotNull(manager.WeightLabel);
+            manager.Started += (_, _) => Assert.Null(manager.WeightLabel);
+            Assert.True(await manager.StartAsync());
+        }
+        finally { manager.Cancel(); }
     }
 
     private sealed class Refused : IPermissions

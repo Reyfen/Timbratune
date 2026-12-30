@@ -3,6 +3,9 @@ using System.Globalization;
 using Reyfen.Timbratune.Controls;
 using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
+using Reyfen.Timbratune.Core.Analysis.Metrics.Weight;
+using Reyfen.Timbratune.Features.TakeDetails;
+using Reyfen.Timbratune.Features.LiveMonitor;
 using Reyfen.Timbratune.Core.Domain;
 using Reyfen.Timbratune.Core.Models;
 using Reyfen.Timbratune.Core.Storage;
@@ -71,7 +74,7 @@ public sealed class PracticeTests
 
     [Theory]
     [InlineData(0,16.6,17.4)]
-    [InlineData(1,3.4,4.6)]
+    [InlineData(1,-13,-12)]
     [InlineData(2,145,165)]
     [InlineData(3,6,15)]
     public void CategoryUsesRawMeasurements(int metric, double start, double end)
@@ -79,8 +82,8 @@ public sealed class PracticeTests
         Assert.Equal(0, PracticeMetrics.Zone(metric, Math.BitDecrement(start)));
         Assert.Equal(1, PracticeMetrics.Zone(metric, start));
         Assert.Equal(2, PracticeMetrics.Zone(metric, end));
-        Assert.Equal(0, PracticeMetrics.Position(metric, -50));
-        Assert.Equal(1, PracticeMetrics.Position(metric, 450));
+        Assert.Equal(0, PracticeMetrics.Scale(metric).Position(-50));
+        Assert.Equal(1, PracticeMetrics.Scale(metric).Position(450));
     }
 
     [Fact]
@@ -88,15 +91,85 @@ public sealed class PracticeTests
     {
         var take = new Recording { Weight = new Weight { H1a3cDb = 12 } };
         var speech = new SpeechSummary();
-        var weight = new MetricInfo { Name="perceived_weight", Title="Weight", Unit="dB", Take=r=>r.Weight?.Score };
+        var weight = WeightModule.Perceived;
         var movement = new MetricInfo { Name="pitch_sd", Title="Variability", Unit="Hz", Take=_=>20 };
         Assert.Null(PracticeMetrics.Reported(weight,take,speech));
         Assert.Null(PracticeMetrics.Reported(movement,take,speech));
         Assert.Equal(20,PracticeMetrics.Reported(movement,take,null));
         take.Weight.Score=3.9;
-        Assert.Equal(3.9,PracticeMetrics.Reported(weight,take,speech));
+        Assert.Equal(WeightScale.ToDb(3.9),PracticeMetrics.Reported(weight,take,speech));
         speech.Ranges["perceived_weight"]=new Quartiles(2,3,4,50);
-        Assert.Equal(3,PracticeMetrics.Reported(weight,take,speech));
+        Assert.Equal(WeightScale.ToDb(3),PracticeMetrics.Reported(weight,take,speech));
+    }
+
+    [Fact]
+    public void WeightCardAndTrendUseOneDbScaleWithoutRewritingArchives()
+    {
+        var metric = WeightModule.Perceived;
+        var card = new StatCardViewModel(metric, null, null!, "");
+        var take = new Recording { Weight = new Weight { Score = 4, H1a3cDb = -1.25, Status = "windows" } };
+        var speech = new SpeechSummary();
+        var raw = new Quartiles(2, 3, 4, 50);
+        speech.Ranges["perceived_weight"] = raw;
+        card.Update(take, speech);
+        Assert.Equal("dB", card.Unit);
+        Assert.Equal(-14.92026398, card.Value!.Value, 7);
+        Assert.Equal(-12.82799287, metric.Take!(take)!.Value, 7);
+        Assert.Equal(card.Value, PracticeMetrics.DisplayPoint(metric, 3));
+        Assert.Equal(new Quartiles(WeightScale.ToDb(2), WeightScale.ToDb(3), WeightScale.ToDb(4), 50), card.Range);
+        Assert.DoesNotContain("1 light", card.Sub);
+        Assert.DoesNotContain("Spectral tilt", card.Sub);
+        Assert.Same(raw, speech.Ranges["perceived_weight"]);
+        Assert.Equal(4, take.Weight.Score);
+        Assert.Equal(-1.25, WeightModule.Weight.Take!(take));
+        Assert.Equal(-1.25, PracticeMetrics.DisplayPoint(WeightModule.Weight, -1.25));
+        Assert.Null(WeightModule.Weight.Zones);
+        card.Update(take);
+        Assert.Equal(metric.Take(take), card.Value);
+        Assert.Null(card.Range);
+    }
+
+    [Fact]
+    public void LiveAndReadUseTheSameWeightUnitsAndKeepGapsAndRevisions()
+    {
+        var source = new[] { new TimedValue(1, 2), new TimedValue(2, double.NaN), new TimedValue(3, 5) };
+        var registry = MetricRegistry.Default;
+        var id = registry.Id(WeightModule.Perceived);
+        var series = new IReadOnlyList<TimedValue>[id.Index + 1];
+        series[id.Index] = source;
+        var snapshot = new LiveSnapshot(3, null, new LiveSeries(registry, series), false);
+        IReadOnlyList<TimedValue> Compute() =>
+            LiveTimelinesViewModel.Compute(snapshot, [new LiveLine(id, WeightModule.Perceived)]).Lines.Single();
+        var line = Compute();
+        Assert.Equal(new TimedValue(1, WeightScale.ToDb(2)), line[0]);
+        Assert.True(double.IsNaN(line[1].Value));
+        Assert.Equal(2, source[0].Value);
+        Assert.Equal(WeightScale.ToDb(5), MeterReading.From(line, 3).Current);
+        var latest = LiveTimelinesViewModel.CurrentValue(line, "dB", Zones.PerceivedWeight, 3, false, true);
+        Assert.Equal("-10.74 dB", latest.Text);
+        Assert.Equal(ZoneColorKey.Masc, latest.Zone);
+        source[0] = new TimedValue(1, 3.5);
+        Assert.Equal(WeightScale.ToDb(3.5), Compute()[0].Value);
+        Assert.Equal(WeightScale.ToDb(2), line[0].Value);
+    }
+
+    [Fact]
+    public void WeightConversionPreservesUnroundedZonesAndRelativeDistances()
+    {
+        Assert.Null(WeightScale.Estimate(null));
+        Assert.Null(WeightScale.Estimate(double.NaN));
+        Assert.Null(WeightScale.Estimate(0));
+        Assert.Null(WeightScale.Estimate(8));
+        for (int i = 100; i <= 700; i++)
+        {
+            double score = i / 100d;
+            double db = WeightScale.ToDb(score);
+            var scale = PracticeMetrics.Scale(1).Include(db);
+            var low = Math.Min(-16, Math.Floor(db));
+            var high = Math.Max(-7, Math.Ceiling(db));
+            Assert.Equal((db - low) / (high - low), scale.Position(db), 12);
+            Assert.Equal(db < -13 ? 0 : db < -12 ? 1 : 2, PracticeMetrics.Zone(1, db));
+        }
     }
 
     [Fact]
@@ -166,10 +239,35 @@ public sealed class PracticeTests
             Assert.Null(export.Metrics.Reading);
             var imported = store.AddImported(export, temp);
             Assert.NotEqual(saved.Id, imported.Id);
+            var reloaded = new RecordingStore(paths).Load().Single(t => t.Id == imported.Id);
+            Assert.Equal(saved.Id, reloaded.ImportedTakeId);
+            Assert.Equal($"#{imported.Id} · from take-{saved.Id} · First try", reloaded.Heading);
+            Assert.NotEqual(saved.Heading, reloaded.Heading);
+            Assert.StartsWith($"take-{saved.Id}-", TakeActionsManager.BatchName(reloaded, true));
+            var again = TakeArchive.Describe(reloaded, new RecordingDetail(), (string?)null, false);
+            Assert.Equal(saved.Id, again.Take.Id);
+            Assert.Equal(saved.Id, again.Metrics.Id);
+            Assert.Null(again.Take.ImportedTakeId);
+            Assert.Null(again.Take.SourceFile);
             Assert.Equal(reading, store.Load().Single(t => t.Id == imported.Id).Reading);
             Assert.Null(TakeArchive.Describe(new Recording(), new RecordingDetail(), (string?)null, false).Take.Reading);
         }
         finally { folder.Delete(true); }
+    }
+
+    [Fact]
+    public void ImportedNamesUseProvenanceRatherThanRenamingTheRecording()
+    {
+        var take = new Recording { Id = 15, Label = "My voice", ImportedTakeId = 6 };
+        Assert.Equal("#15 · from take-6 · My voice", take.Heading);
+        Assert.Equal("take-6-My-voice.tmbr", TakeActionsManager.BatchName(take, true));
+        take.ImportedTakeId = null;
+        take.ImportedAudio = true;
+        Assert.Equal("#15 · imported My voice", take.Heading);
+        take.ImportedAudio = false;
+        Assert.Equal("#15 · My voice", take.Heading);
+        Assert.Equal(" dB", PracticeMetrics.Suffix(1));
+        Assert.Equal(" Hz", PracticeMetrics.Suffix(2));
     }
 
     [Fact]

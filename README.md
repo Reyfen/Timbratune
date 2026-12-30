@@ -1,8 +1,8 @@
 # Timbratune 0.4.0
 
-## [Download the official builds](https://github.com/Reyfen/Timbratune/releases/tag/v0.4.0)
+## [Download the official builds](https://github.com/Reyfen/Timbratune/releases/latest)
 
-- **Windows x64** — Download the EXE and its matching .ttsig file. Keep both in the same folder with their original names.
+- **Windows x64** — Download the EXE and run it.
 - **Linux x64** — Install the Debian package or extract the AppImage archive and run the AppImage.
 - **Android 8.0 and newer** — Use the APK on an ARM64 device. For updates, use the same distribution channel as your current installation.
 
@@ -21,6 +21,10 @@ If you have questions about how the closed engine handles your audio, or you’v
 ## Building the community app
 
 This repository includes the readable 0.3.2 analyzer. It runs locally on the shared `IAnalysisEngine` interface. Its `Initialize` method logs that no setup is needed and returns success. No private credentials, binaries or model downloads are required. The community analyzer measures spectral weight and formants. The official 0.4.0 engine adds perceived weight and size estimates.
+
+In the 0.4.1 client, new community recordings and live charts show vocal weight in dB. The community engine gives a rough estimate from spectral tilt. It cannot be compared with the official estimate. Both builds open either kind of take, and the comparison chart shows only the selected weight method. Older community takes still show spectral tilt. Cards use a decimal point and two decimal places for the reading, percentiles and bar limits.
+
+On the first normal launch of a published Windows or Linux build, choose **Yes** or **Not now** to open `.tmbr` files with Timbratune. Change your answer in **Settings → On this device**. Turning it off removes the entries Timbratune created if they are still unchanged. Your system may ask you to select the default app. You can always open files with Import.
 
 With the .NET 10 SDK installed, run `dotnet test Timbratune.slnx` for the desktop test suite or `dotnet run --project src/Reyfen.Timbratune.Desktop` for the desktop app. For Android, install the Android workload and SDK and build `src/Reyfen.Timbratune.Android`. For iPhone and iPad see [iOS build instructions](IOS.md). Leave `PrivateEngineDir` unset for community builds.
 

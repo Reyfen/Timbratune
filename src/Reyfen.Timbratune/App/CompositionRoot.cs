@@ -68,7 +68,8 @@ public static class CompositionRoot
         services.TryAddSingleton(MetricRegistry.Default);
         services.TryAddSingleton<IAnalysisScheduler>(sp =>
             new NativeAnalysisScheduler(LiveCores(), sp.GetRequiredService<IThreadPriority>().LowerCurrentThread));
-        services.TryAddSingleton<IAnalysisEngine>(sp => sp.InitializeEngine(new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>())));
+        services.TryAddSingleton<IAnalysisEngine>(sp => sp.InitializeEngine(
+            new AcousticsAnalysisEngine(sp.GetRequiredService<IAnalysisScheduler>()) { HasPerceivedWeight = true }));
         services.TryAddSingleton(sp => new RecordingStore(sp.GetRequiredService<DataPaths>()));
         services.TryAddSingleton<IDeviceInfo, SystemDeviceInfo>();
         services.AddSingleton<IAudioDecoderProvider, ManagedDecoderProvider>();
@@ -119,9 +120,11 @@ public static class CompositionRoot
 
         // Shell
         services.AddSetting(ShellSettings.Theme);
+        services.AddSetting(AssociationChoice.Answer);
         services.AddSingleton<PracticeNavigation>();
         services.TryAddSingleton<ViewLocator>();
         services.TryAddSingleton<ShellViewModel>();
+        services.TryAddSingleton<DocumentInbox>();
         return services;
     }
 

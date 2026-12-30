@@ -2,7 +2,15 @@
 
 The iOS head (`src/Reyfen.Timbratune.iOS`) builds the same app for iPhone and iPad. Like the
 Android head it's not in `Timbratune.slnx`. iOS apps can only be built and signed on macOS with
-Xcode, so the build runs on GitHub Actions (`.github/workflows/ios.yml`) and goes to TestFlight.
+Xcode. The GitHub Actions workflow in `.github/workflows/ios.yml` can optionally send a signed build to TestFlight.
+
+## Local 0.4.1 status
+
+The app declares a `.tmbr` document type. Once services exist, `OpenUrl` accepts local file URLs ending in `.tmbr` and queues a request. The inbox waits for startup, recording, other imports and overlays to finish. When the importer opens the stream, it requests security-scoped access, copies the archive and releases any granted access when the stream closes or opening fails. Each import gets a local number alongside the original, for example `#15 · from take-6`. Exports preserve the original number or leave it unknown if absent.
+
+Test a cold launch, opening a second archive while busy, a duplicate source number and a file stored in iCloud Drive. Confirm the source remains unchanged and that exporting preserves the embedded number. The Windows Release solution run passed all 304 tests. It excludes the iOS head. The plist declarations were checked separately on Windows. This branch has no 0.4.1 device or TestFlight validation yet.
+
+## Signing and distribution
 
 | | |
 |---|---|

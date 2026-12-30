@@ -31,6 +31,7 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<TimbratuneApp>
 #endif
     // Lives as long as the process (Android ends it without a call back).
     private ServiceProvider? _services;
+    internal void OpenTake(PickedFile file) => _services!.GetRequiredService<DocumentInbox>().Open(file);
 
     /// <summary>Vulkan is the first renderer asked for: its surface needs MainActivity's watcher.</summary>
     internal static bool VulkanWanted { get; private set; }

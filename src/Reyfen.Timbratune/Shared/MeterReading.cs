@@ -4,6 +4,11 @@ namespace Reyfen.Timbratune.Shared;
 
 public readonly record struct MeterReading(double? Current, double? Q1, double? Q3)
 {
+    public DisplayScale? Scale { get; init; }
+
+    public MeterReading WithWeightScale(DisplayScale previous) =>
+        this with { Scale = previous.Include(Current).Include(Q1).Include(Q3) };
+
     // One observation per 50 ms audio bin. Recompute from the revised tail, so late
     // weight corrections replace earlier estimates and UI refreshes cannot bias history.
     public static MeterReading From(IReadOnlyList<TimedValue> samples, double elapsed)

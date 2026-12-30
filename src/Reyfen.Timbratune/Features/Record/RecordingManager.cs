@@ -3,10 +3,12 @@ using CommunityToolkit.Mvvm.Messaging;
 using Reyfen.Timbratune.Core.Analysis;
 using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Diagnostics;
+using Reyfen.Timbratune.Core.Domain;
 using Reyfen.Timbratune.Core.Models;
 using Reyfen.Timbratune.Core.Platform;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Diagnostics;
+using Reyfen.Timbratune.Shared;
 using Reyfen.Timbratune.Shared.Messaging;
 using Reyfen.Timbratune.Shared.Platform;
 using Reyfen.Timbratune.Shared.State;
@@ -82,6 +84,8 @@ public sealed class RecordingManager : ILiveSession
 
     public bool IsLive { get; private set; }
     public bool IsRecording { get => _isRecording; private set => _isRecording = value; }
+    private LiveWeightLabel _weightLabel = new();
+    public Zone? WeightLabel => _weightLabel.Current;
     public LiveSnapshot? Latest { get; private set; }
 
     public event Action<LiveSnapshot>? SnapshotReady;
@@ -98,6 +102,7 @@ public sealed class RecordingManager : ILiveSession
         _recorder.Start(_capture);
         _log.Log(AppLogLevel.Info, "recording", $"started at {_recorder.SampleRate} Hz");
         Latest = null;
+        _weightLabel = new();
         IsLive = IsRecording = true;
         Started?.Invoke(this, EventArgs.Empty);
         _messenger.Send(new RecordingStarted());
@@ -164,6 +169,7 @@ public sealed class RecordingManager : ILiveSession
     // Analysis thread (or, for the final snapshot, a pool thread): the handlers do their work here.
     private void Publish(LiveSnapshot snapshot)
     {
+        _weightLabel.Update(snapshot);
         Latest = snapshot;
         SnapshotReady?.Invoke(snapshot);
     }

@@ -20,7 +20,7 @@ public sealed class ZonesTests
         Assert.Equal(expected, Zones.ZoneOf(Zones.Pitch, hz)!.Name);
 
     [Fact]
-    public void ZoneOfNullIsNull() => Assert.Null(Zones.ZoneOf(Zones.Weight, null));
+    public void ZoneOfNullIsNull() => Assert.Null(Zones.ZoneOf(Zones.PerceivedWeight, null));
 
     [Theory]
     [InlineData(null, "", "—")]

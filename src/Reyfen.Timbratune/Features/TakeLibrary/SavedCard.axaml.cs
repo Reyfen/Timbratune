@@ -31,7 +31,7 @@ public partial class SavedCard : UserControl
         if (_card == null || e.PropertyName is not ("Readings" or "Checked")) return;
         var parts = _card.Readings.Select((v,i) => PracticeMetrics.Names[i] + " " +
             (v.HasValue ? PracticeMetrics.Labels[i][PracticeMetrics.Zone(i, v.Value)] + " " +
-                Core.Domain.Zones.Fmt(v, " " + PracticeMetrics.Units[i]) : "No data"));
+                Core.Domain.Zones.Fmt(v, PracticeMetrics.Suffix(i)) : "No data"));
         AutomationProperties.SetHelpText(Hit, (_card.Checked ? "Selected. " : "") + string.Join(", ", parts));
     }
     private void Align()

@@ -40,6 +40,11 @@ public sealed class AcousticsAnalysisEngine : IAnalysisEngine
         return true;
     }
 
+    // The raw analyzer remains available for legacy measurements and exact parity checks.
+    public bool HasPerceivedWeight { get; init; }
+    public bool HasSizeTrack => false;
+    public ILiveAnalysis StartLive(int rate) => new CommunitySession(rate, HasPerceivedWeight);
+
     public bool IsAvailable => true;
     public string? UnavailableReason => null;
 
@@ -78,6 +83,7 @@ public sealed class AcousticsAnalysisEngine : IAnalysisEngine
         TakeSeries series;
         using (Timing.Measure("analysis.series")) series = FrameSeriesBuilder.ForTake(tracks);
         stages.Complete(3);
+        if (HasPerceivedWeight) CommunityWeight.Mark(result);
         return result with { Series = series };
     }
 

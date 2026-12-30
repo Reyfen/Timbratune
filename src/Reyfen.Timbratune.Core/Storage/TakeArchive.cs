@@ -42,7 +42,9 @@ public static class TakeArchive
         ExportedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
         Take = new ExportedTake
         {
-            Id = recording.Id,
+            Id = keepSource ? recording.Id : recording.ExportId,
+            ImportedTakeId = keepSource ? recording.ImportedTakeId : null,
+            ImportedAudio = keepSource && recording.ImportedAudio,
             Label = recording.Label,
             Note = recording.Note,
             Date = recording.Date,
@@ -54,7 +56,7 @@ public static class TakeArchive
         },
         Audio = openAudio is null ? new ExportedAudio() : ReadFormat(openAudio),
         Analysis = Settings(recording, detail),
-        Metrics = Metrics(recording),
+        Metrics = Metrics(recording, keepSource),
         HasSpeechSummary = detail.Speech != null,
         LocalMovement = detail.Speech?.Ranges.GetValueOrDefault("pitch_sd"),
     };
@@ -146,9 +148,9 @@ public static class TakeArchive
     };
 
     // The metrics only: no paths of this computer's data folder or of the imported file.
-    private static Recording Metrics(Recording r) => new()
+    private static Recording Metrics(Recording r, bool keepSource) => new()
     {
-        Id = r.Id,
+        Id = keepSource ? r.Id : r.ExportId,
         Label = r.Label,
         Note = r.Note,
         Date = r.Date,

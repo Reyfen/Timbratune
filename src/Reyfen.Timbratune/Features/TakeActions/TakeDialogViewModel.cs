@@ -27,7 +27,7 @@ public sealed partial class TakeDialogViewModel : ObservableObject
 
     public Recording Take { get; }
     public int Id => Take.Id;
-    public string DialogTitle => $"#{Id} · {Take.Label}";
+    public string DialogTitle => Take.Heading;
     public bool HasAudio { get; }
 
     public bool CanShare => _manager.CanShare;
@@ -41,7 +41,7 @@ public sealed partial class TakeDialogViewModel : ObservableObject
     [ObservableProperty] private bool _isConfirmingDelete;
     [ObservableProperty] private string _renameText = "";
 
-    public string ConfirmText => $"delete take #{Id}? this can't be undone" +
+    public string ConfirmText => $"delete {Take.DisplayId}? this can't be undone" +
                                  (HasAudio ? " — you can save a copy of the audio first if you want to keep it." : ".");
 
     /// <summary>Switches the dialog to another of its kinds (one dialog per take at a time).</summary>
@@ -72,7 +72,7 @@ public sealed partial class TakeDialogViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _manager.ReportStatus(Id, $"couldn't {(CanShare ? "share" : "save")} the audio 🌧️ {ex.Message}");
+            _manager.ReportStatus(Id, $"couldn't {(CanShare ? "share" : "save")} audio for {Take.DisplayId} 🌧️ {ex.Message}");
         }
     }
 
@@ -90,7 +90,7 @@ public sealed partial class TakeDialogViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _manager.ReportStatus(Id, $"couldn't {(CanShare ? "share" : "export")} this take 🌧️ {ex.Message}");
+            _manager.ReportStatus(Id, $"couldn't {(CanShare ? "share" : "export")} {Take.DisplayId} 🌧️ {ex.Message}");
         }
     }
 
@@ -107,7 +107,7 @@ public sealed partial class TakeDialogViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _manager.ReportStatus(Id, $"couldn't rename this take 🌧️ {ex.Message}");
+            _manager.ReportStatus(Id, $"couldn't rename {Take.DisplayId} 🌧️ {ex.Message}");
         }
     }
 
@@ -115,6 +115,13 @@ public sealed partial class TakeDialogViewModel : ObservableObject
     private async Task ConfirmDeleteAsync()
     {
         _close(this);
-        await _manager.DeleteAsync(Take);
+        try
+        {
+            await _manager.DeleteAsync(Take);
+        }
+        catch (Exception ex)
+        {
+            _manager.ReportStatus(Id, $"couldn't delete {Take.DisplayId} 🌧️ {ex.Message}");
+        }
     }
 }

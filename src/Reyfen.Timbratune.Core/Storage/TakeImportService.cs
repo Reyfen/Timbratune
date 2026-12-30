@@ -88,6 +88,7 @@ public sealed class TakeImportService(RecordingStore store, IAnalysisEngine engi
             var entry = result.Metrics;
             entry.Label = label ?? Path.GetFileNameWithoutExtension(name);
             entry.Note = "";
+            entry.ImportedAudio = true;
             entry.SourceFile = name;
             var when = File.Exists(path) ? File.GetLastWriteTime(path) : DateTime.Now;
             entry.Date = when.ToString("yyyy-MM-dd");

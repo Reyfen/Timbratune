@@ -53,6 +53,12 @@ public sealed class ExportedTake
     public ReadingSnapshot? Reading { get; set; }
 
     public int Id { get; set; }
+    // Local import provenance. Zero denotes a legacy archive without a usable id.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int? ImportedTakeId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ImportedAudio { get; set; }
+
     public string? Label { get; set; }
     public string? Note { get; set; }
     public string? Date { get; set; }

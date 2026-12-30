@@ -47,7 +47,7 @@ public sealed class MeasurementGrid : ThemedControl
             dc.DrawText(badge, new Point(x + pad, 35 - badge.Height / 2));
             var label = Fit(PracticeMetrics.Names[i], room, C("PracticeMuted"));
             dc.DrawText(label, new Point(x, 9 - label.Height / 2));
-            var value = Fit(Zones.Fmt(raw, " " + PracticeMetrics.Units[i]), room, C("PracticeText"));
+            var value = Fit(Zones.Fmt(raw, PracticeMetrics.Suffix(i)), room, C("PracticeText"));
             dc.DrawText(value, new Point(x, 61 - value.Height / 2));
         }
     }

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Reyfen.Timbratune.Core.Analysis;
+using Reyfen.Timbratune.Core.Domain;
 using Reyfen.Timbratune.Core.Analysis.Metrics;
 using Reyfen.Timbratune.Core.Storage.Settings;
 using Reyfen.Timbratune.Diagnostics;
@@ -24,8 +25,9 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     // Read on the analysis thread: a boxed double? is replaced, never changed, so reads are whole.
     private volatile object? _windowSeconds;
     private long _chartsApplied;
-    private LiveChartHistory _history = new();
-    private Action? _pendingFrame;
+    private LiveChartHistory? _history;
+    private Action<LiveSnapshot>? _onSnapshot;
+    internal Action<Action> Post { get; init; } = work => Dispatcher.UIThread.Post(work);
     public volatile bool Reading;
     public event Action<Shared.MeterReading[]>? MetersReady;
 
@@ -33,19 +35,35 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
     {
         _session = session;
         _settings = settings;
-        _lines = LiveLine.ForDisplay(registry, perceivedWeight: engine.HasPerceivedWeight);
+        _lines = LiveLine.ForDisplay(registry, engine.HasPerceivedWeight, engine.HasSizeTrack);
         LiveWindow = LiveMonitorSettings.OptionFor(settings.Get(LiveMonitorSettings.WindowSeconds));
         session.Started += (_, _) =>
         {
-            _history = new();
+            var history = _history = new LiveChartHistory();
             Timelines = new LiveTimelinesViewModel(_lines);
             Timelines.Apply(LiveTimelinesViewModel.Compute(LiveSnapshot.Empty, _lines, Window));
+
+            // Keep one pending frame per take. Even a worker finishing after
+            // Ended cannot replace a newer take's frame or reuse its history.
+            Action? pending = null;
+            void QueueFrame(Action apply)
+            {
+                if (Interlocked.Exchange(ref pending, apply) != null) return;
+                Post(() =>
+                {
+                    var latest = Interlocked.Exchange(ref pending, null);
+                    if (_history == history) latest?.Invoke();
+                });
+            }
+
+            _onSnapshot = snapshot => OnSnapshot(snapshot, history, QueueFrame);
+            session.SnapshotReady += _onSnapshot;
         };
-        session.SnapshotReady += OnSnapshot;
         session.Ended += (_, _) =>
         {
-            Interlocked.Exchange(ref _pendingFrame, null);
-            _history = new();
+            session.SnapshotReady -= _onSnapshot;
+            _onSnapshot = null;
+            _history = null;
             Timelines = null;
         };
     }
@@ -68,17 +86,17 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
         // While recording the next update (≤ 100 ms) applies it: the snapshot's series lists are
         // refilled by the live analysis and are only read on its thread.
         if (_session.IsRecording) return;
-        if (_session.Latest is { } snapshot && Timelines is { } timelines)
-            timelines.Apply(_history.Compute(snapshot, _lines, value?.Seconds));
+        if (_history != null && _session.Latest is { } snapshot && Timelines is { } timelines)
+            timelines.Apply(_history.Compute(snapshot, _lines, value?.Seconds), _session.WeightLabel);
     }
 
     // Analysis thread.
-    private void OnSnapshot(LiveSnapshot snapshot)
+    private void OnSnapshot(LiveSnapshot snapshot, LiveChartHistory history, Action<Action> queueFrame)
     {
         LiveTimelinesViewModel.Frame frame;
         // Resizing can change which presentation is active during this update.
         var compact = Reading;
-        using (Perf.Measure("live.compute")) frame = _history.Compute(snapshot, _lines, compact ? 10 : Window);
+        using (Perf.Measure("live.compute")) frame = history.Compute(snapshot, _lines, compact ? 10 : Window);
         if (compact)
         {
             var meters = new Shared.MeterReading[4];
@@ -88,16 +106,23 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
                 int index = _lines[i].Info.Name switch { "size" => 0, "perceived_weight" => 1, "pitch_sd" => 3, _ => -1 };
                 if (index >= 0) meters[index] = Shared.MeterReading.From(frame.Lines[i], frame.Elapsed);
             }
-            if (Interlocked.Exchange(ref _pendingFrame, () => MetersReady?.Invoke(meters)) == null)
-                Dispatcher.UIThread.Post(() => Interlocked.Exchange(ref _pendingFrame, null)?.Invoke());
+            void ApplyMeters()
+            {
+                if (Timelines?.WeightChart is { IsWeight: true } chart)
+                {
+                    meters[1] = meters[1].WithWeightScale(chart.Scale);
+                    chart.Scale = meters[1].Scale!.Value;
+                }
+                MetersReady?.Invoke(meters);
+            }
+            queueFrame(ApplyMeters);
             return;
         }
-        // A blocked dispatcher must never accumulate an unbounded queue of old frames.
-        if (Interlocked.Exchange(ref _pendingFrame, () => Apply(snapshot, frame)) == null)
-            Dispatcher.UIThread.Post(() => Interlocked.Exchange(ref _pendingFrame, null)?.Invoke());
+        var weightLabel = _session.WeightLabel;
+        queueFrame(() => Apply(snapshot, frame, weightLabel));
     }
 
-    private void Apply(LiveSnapshot snapshot, LiveTimelinesViewModel.Frame frame)
+    private void Apply(LiveSnapshot snapshot, LiveTimelinesViewModel.Frame frame, Zone? weightLabel)
     {
         if (Timelines is not { } timelines) return; // ended meanwhile
         // Experiment (profiling builds): "slowcharts" moves the graphs at most every 200 ms.
@@ -106,7 +131,7 @@ public sealed partial class LiveMonitorViewModel : ObservableObject
         // measure what drawing them costs.
         if (Perf.Flags.Contains("nocharts") && !snapshot.IsFinal) return;
         _chartsApplied = Stopwatch.GetTimestamp();
-        using (Perf.Measure("live.apply")) timelines.Apply(frame);
+        using (Perf.Measure("live.apply")) timelines.Apply(frame, weightLabel);
     }
 }
 

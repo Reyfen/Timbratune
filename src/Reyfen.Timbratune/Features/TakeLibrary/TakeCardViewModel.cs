@@ -29,7 +29,7 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         ITakeActionsLauncher actions, bool canShare, Action<TakeCardViewModel> select, Func<string, Task<float[]>> loadPeaks,
         IReadOnlyList<MetricInfo> chips)
     {
-        Chips = chips.Where(m => m.Name != "perceived_weight" || r.Weight?.Score != null).Select(m => new TakeChip(m.Chip!.Text?.Invoke(r) ?? Fmt(m.Take?.Invoke(r)), m.Name == "pitch_sd" && !r.Pitch.HasLocalMovementAnalysis ? "take SD Hz" : m.Chip.Label)).ToList();
+        Chips = chips.Select(m => ChipFor(m, r)).OfType<TakeChip>().ToList();
         Recording = r;
         AudioPath = audioPath;
         IsLatest = isLatest;
@@ -41,10 +41,24 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         _loadPeaks = loadPeaks;
     }
 
+    internal static TakeChip? ChipFor(MetricInfo metric, Recording recording)
+    {
+        var chip = metric.Chip!;
+        var value = metric.Take?.Invoke(recording);
+        if (metric.Name == "perceived_weight")
+        {
+            var zone = ZoneOf(metric.Zones!, value);
+            return zone == null ? null : new(Shared.PracticeMetrics.CardNumber(value), $"{chip.Label} · {zone.Name}");
+        }
+        var label = metric.Name == "pitch_sd" && !recording.Pitch.HasLocalMovementAnalysis
+            ? "take SD Hz" : chip.Label;
+        return new(chip.Text?.Invoke(recording) ?? Fmt(value), label);
+    }
+
     public Recording Recording { get; }
     private readonly Func<string, Task<float[]>> _loadPeaks;
     private static readonly SemaphoreSlim Reads = new(2);
-    private bool _speechLoaded, _loading, _visible;
+    private bool _speechLoaded, _loading, _visible, _disposed;
     public TakeLibraryViewModel? Library { get; init; }
     public Func<Recording, Task<SpeechSummary?>>? LoadSpeech { get; init; }
     public IReadOnlyList<MetricInfo> Primary { get; init; } = [];
@@ -55,7 +69,7 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double?[] _readings = new double?[4];
     public bool Full => Density == 0;
     public bool Detailed => Density < 2;
-    public string Heading => $"#{Id} · {Label}";
+    public string Heading => Recording.Heading;
     public string Metadata
     {
         get
@@ -78,15 +92,22 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
 
     partial void OnDensityChanged(int value)
     {
-        if (value != 0) Peaks = null;
+        if (value != 0 && !IsActive) Peaks = null;
         if (_visible) Show(true);
     }
 
     public void Show(bool visible)
     {
         _visible = visible;
-        if (!visible) { Peaks = null; return; }
+        if (!visible) { if (!IsActive) Peaks = null; return; }
         if (Detailed && !_loading) _ = LoadVisibleAsync();
+    }
+
+    private bool NeedsWaveform => IsActive || (_visible && Full);
+    partial void OnIsActiveChanged(bool value)
+    {
+        if (!NeedsWaveform) Peaks = null;
+        else if (!_loading && Peaks == null) _ = LoadVisibleAsync();
     }
 
     private async Task LoadVisibleAsync()
@@ -95,8 +116,7 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
         await Reads.WaitAsync();
         try
         {
-            if (!_visible || !Detailed) return;
-            if (!_speechLoaded)
+            if (_visible && Detailed && !_speechLoaded)
             {
                 SpeechSummary? speech = null;
                 try { if (LoadSpeech != null) speech = await LoadSpeech(Recording); }
@@ -104,10 +124,10 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
                 Readings = Primary.Select(m => Shared.PracticeMetrics.Reported(m, Recording, speech)).ToArray();
                 _speechLoaded = true;
             }
-            if (_visible && Full && Peaks == null && AudioPath != null)
+            if (!_disposed && NeedsWaveform && Peaks == null && AudioPath != null)
             {
                 var peaks = await _loadPeaks(AudioPath);
-                if (_visible && Full) Peaks = peaks;
+                if (NeedsWaveform) Peaks = peaks;
             }
         }
         catch (Exception) { Peaks = null; }
@@ -115,7 +135,7 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
     }
     public int Id => Recording.Id;
     public string Label => Recording.Label;
-    public string PickerText => $"#{Recording.Id} · {Recording.Label}{(IsLatest ? " 🌟" : "")}";
+    public string PickerText => $"{Heading}{(IsLatest ? " 🌟" : "")}";
     public string DateLine => $"{Recording.Date} · {Fmt(Recording.DurationS, "s")}";
     public bool IsLatest { get; }
     public string? Note => string.IsNullOrWhiteSpace(Recording.Note) ? null : "📝 " + Recording.Note;
@@ -207,7 +227,9 @@ public sealed partial class TakeCardViewModel : ObservableObject, IDisposable
     private bool _wasCurrent;
     public void Dispose()
     {
+        _disposed = true;
         _visible = false;
+        IsActive = false;
         _playback.PropertyChanged -= OnPlaybackChanged;
     }
 }

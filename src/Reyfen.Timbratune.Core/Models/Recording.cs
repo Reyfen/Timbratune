@@ -12,6 +12,24 @@ public sealed class Recording
     public ReadingSnapshot? Reading { get; set; }
 
     public int Id { get; set; }
+    // Local import provenance. Zero denotes a legacy archive without a usable id.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int? ImportedTakeId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ImportedAudio { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int ExportId => ImportedTakeId ?? Id;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string DisplayId => ImportedTakeId switch
+    {
+        > 0 => $"#{Id} · from take-{ImportedTakeId}",
+        0 => $"#{Id} · imported take",
+        _ => ImportedAudio ? $"#{Id} · imported" : $"#{Id}"
+    };
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Heading => string.IsNullOrWhiteSpace(Label) ? DisplayId
+        : ImportedAudio && ImportedTakeId == null ? $"{DisplayId} {Label}" : $"{DisplayId} · {Label}";
+
     public string Label { get; set; } = "";
     public string Note { get; set; } = "";
     public string Date { get; set; } = "";

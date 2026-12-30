@@ -10,7 +10,7 @@
              xmlns:rc="using:Reyfen.Timbratune.Features.Record"
              xmlns:td="using:Reyfen.Timbratune.Features.TakeDetails"
              xmlns:tl="using:Reyfen.Timbratune.Features.TakeLibrary"
-             x:Class="Reyfen.Timbratune.Shell.ShellView"
+             x:Name="ShellRoot" x:Class="Reyfen.Timbratune.Shell.ShellView"
              x:DataType="sh:ShellViewModel"
              Background="{DynamicResource PracticeBackground}">
   <UserControl.Styles>
@@ -35,7 +35,11 @@
           </Button>
         </StackPanel>
       </Grid>
-      <Grid Grid.Row="1" x:Name="Workspace" ColumnDefinitions="0,0,*">
+      <DockPanel Grid.Row="1">
+        <Panel DockPanel.Dock="Top" IsVisible="{Binding !IsLive}">
+          <sh:AssociationPrompt DataContext="{Binding Association}" IsVisible="{Binding Asking}"/>
+        </Panel>
+      <Grid x:Name="Workspace" ColumnDefinitions="0,0,*">
       <Border Grid.Column="1" x:Name="Divider" Background="{DynamicResource PRule}" Margin="0,12,0,20" IsVisible="False"/>
       <ScrollViewer Grid.Column="2" x:Name="Analysis" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScroll">
         <StackPanel x:Name="Dashboard" MaxWidth="1140" Margin="17,12,17,36" Spacing="0">
@@ -52,7 +56,11 @@
         <!-- ========== the take in focus (hidden while a live take is shown) ========== -->
         <Panel IsVisible="{Binding !IsLive}">
           <Panel IsVisible="{Binding Details.HasActive}">
-            <td:TakeView DataContext="{Binding Details.Active}" />
+            <td:TakeView DataContext="{Binding Details.Active}" Player="{Binding #ShellRoot.DataContext.Library.ActiveCard}">
+              <td:TakeView.DataTemplates>
+                <DataTemplate DataType="tl:TakeCardViewModel"><tl:TakePlayer/></DataTemplate>
+              </td:TakeView.DataTemplates>
+            </td:TakeView>
           </Panel>
         </Panel>
 
@@ -77,6 +85,7 @@
         <r:ReadView x:Name="Reader" DataContext="{Binding Reader}"/>
       </Grid>
       </Grid>
+      </DockPanel>
       <Border Grid.Row="2" x:Name="NavigationBar" Classes="phoneBar" Padding="8,5,8,8"
               IsEnabled="{Binding !Navigation.Locked}">
         <Grid x:Name="Tabs" ColumnDefinitions="*,*,*">

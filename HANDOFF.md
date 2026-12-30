@@ -1,8 +1,38 @@
-# Timbratune: handoff notes
+# Timbratune handoff
 
-This file brings a new engineer or agent up to date on everything done so far: what the user asked for, what was decided and why, how the code is organised, what was measured, and what is still open.
+## 0.4.1 local development · 30 December 2026
 
-Last updated 2026-10-19 (§10: Android signing, the store build and the Android workflow). The newest work is §8i–§8s (refactoring P0: golden, architecture, bench and phone baselines; P1: dependency injection and shared ports; P2: storage, settings and scheduling seams; P3: UI feature modules; P4: import formats; P5: analysis tracks; P6: metric modules; P7: registry-driven UI; P8: telemetry groundwork; P9: final performance check; P10: documentation, the refactoring is done); §8d–§8h cover v0.2.0 (Android performance, export, one folder per take, import, `build.ps1`); §8 is the current state.
+The public release is [0.4.0](https://github.com/Reyfen/Timbratune/releases/tag/v0.4.0). This worktree is the local 0.4.1 client. No release, upload or merge is implied by the version in the project file. Keep model assets and training data out of this repository. For build options see [README](README.md) and [iOS](IOS.md). The community build retains the 0.3.2 analyzer. The official engine runs on device.
+
+### Application
+
+Analysis, Pitch match and Read share a responsive shell. The take player below the Analysis heading shares the waveform, seek and playback controls used in Saved takes. Selecting a take updates the player. OS file opens queue in arrival order, even before the UI attaches. If shell startup fails, the app logs the error and still attaches the inbox. Each file opens in Analysis once navigation is unlocked and the last overlay closes. A recording or import can defer the remaining files. The desktop pipe logs unexpected failures and waits 100 ms before retrying. The importer works with a local copy. Unexpected import errors go to the app log and the queue continues. Preserve the selected take and release any temporary handles when testing.
+
+The archive’s original number is independent of the local storage ID. Imports get unique local IDs and folders. Cards and deletion prompts show both IDs, for example `#15 · from take-6`. Export writes the original ID in both metadata and metrics. Zero means the source number was unknown and the filename starts with `imported-take`. Repeated imports leave the source file untouched. Raw audio imports receive an imported label. Android skips the launch intent on saved-state recreation and launches from Recents. New opens still arrive via `OnNewIntent`. Android file providers may hide both the file name and MIME type. Keep the in-app Import action available.
+
+Published Windows and Linux single-file builds ask once in a banner on a normal launch. Arguments, TIMBRATUNE_DATA_DIR and TIMBRATUNE_FAKE_MIC suppress it. In Settings → On this device, Yes enables registration and Turn off removes only unchanged entries this app wrote. Yes also takes over the entries of an earlier Timbratune copy, never those of another app. The device keys are `shell.tmbr` (ask, yes, no) and `desktop.tmbrEntries` (initially empty). After Yes, reopening the app can refresh its executable path. Existing handlers, including Windows UserChoice, take precedence. Test registration only with the in-memory store.
+
+### Measurements
+
+The official client displays one estimated vocal weight in dB. It uses H2 relative to H1, so a less negative result indicates a stronger second harmonic and a heavier estimate. The number is an acoustic estimate. It does not measure loudness or assign a gender. Classify unrounded values in dB. Light is below −13, medium is [−13, −12), and heavy starts at −12. The default −16 to −7 dB axis widens outwards to whole dB steps for points and quartiles. Live charts and Read keep the expanded limits until the next take. Each take has its own chart history and pending update. The UI discards late updates from an ended take. The speech summary uses voiced P50. Convert at the display boundary exactly once. Preserve internal values and estimator identifiers in saved data. The conversion in `WeightScale` belongs to the current estimator. A new estimator needs its own conversion. Select the conversion by the stored `Weight.Estimator` name so older takes retain their original meaning. Older H1*–A3* measurements keep their spectral tilt label.
+
+The community app marks new measurements with `community-h1a3c-v1`. Its raw H1*–A3* summary, slices and frames stay in their original fields. There is no score. `WeightReading` selects those fields and `CommunityWeight` maps them to dB for the same card, trend, Read meter and live label. This matches only the mean and spread. Compare uses the selected take’s weight method and excludes the other method before scaling. The raw analyzer remains available for parity checks. Size tracking and formant reanalysis stay off in community builds.
+
+Stat cards and formant gauges show P25 and P75 in smaller, regular type after the main value and unit, separated by middle dots. The tooltip explains the percentiles. On narrow cards the pair can wrap. The outline shows the same interval. Both require at least four readings. The numbers below the bar mark zone boundaries on the displayed scale. Omit an end value if it crowds a boundary. Spread colliding limits just enough to separate them. Timeline axes use the same placement rule with 12 px between label centers. Keep both weight boundaries visible even on a widened scale. The main reading, both percentiles and bar limits share invariant formatting with two decimal places. The guide and axes use a decimal point.
+
+Each recording starts with the raw weight zone. The live pill and the color of the current timeline value switch upward at or above the boundary plus 0.15 dB and downward strictly below the boundary minus 0.15 dB. A jump can cross both boundaries immediately. Missing readings clear the state. Keep the unmodified value for the number, bar marker, chart data, saved takes and exports.
+
+Opening an existing .tmbr restores its stored analysis. Importing the embedded WAV instead recomputes from audio. The importer samples two-second windows at one-second steps and includes the end of the take. This can yield different quartiles from live analysis. The CLI fallback can use the rounded summary. Use the unrounded speech summary to reproduce Analysis cards.
+
+### Validation status
+
+Before the community adapter and association prompt, Windows Debug and Release each passed all 329 tests with no failures or skips. Acoustics passed 57, Architecture 21, Core 146 and UI 105. Both desktop builds succeeded. The headless tests cover timeline limits at plot heights of 90, 144 and 240 px, including widened weight, late updates in both live views, file opens behind locks and overlays, startup failure and pipe retries. Earlier offscreen checks covered the card and gauge layouts in both themes at widths of 320 and 1188 px. The recording snapshot test has missed its timing threshold under load in earlier runs.
+
+The following checks predate the scale and import changes. The separate headless UI check covered two widths, player controls and two-process archive handoff. The signed Windows test package reproduced the stored 0.4.0 measurements in an isolated run. Android Debug compiled with two existing nullable warnings. Linux x64 community cross-publish succeeded. iOS plist declarations were checked on Windows. Real speakers, OS file pickers and defaults, live latency and physical phone or tablet behavior still need platform checks. Use disposable libraries through `TIMBRATUNE_DATA_DIR`.
+
+## Historical notes through October 2026
+
+Earlier instructions and measurements below describe the versions named there. Use the current build guidance above for 0.4.1.
 
 **Name:** the project is **Timbratune — Gender Voice Analysis Tool**, by **Reyfen**.
 - **Before 2026-10-02 it was called Euphonia**, and it is a fork of [Euphonia](https://github.com/Yuuzulight/Euphonia). Older parts of this file and of the transcript say "Euphonia" and "Euphonia-CSharp"; read those as Timbratune and the repo root (the code moved from `Timbratune/` to the root on 2026-10-06).
