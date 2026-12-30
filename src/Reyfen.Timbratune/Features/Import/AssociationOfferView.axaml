@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:im="using:Reyfen.Timbratune.Features.Import"
+             x:Class="Reyfen.Timbratune.Features.Import.AssociationOfferView"
+             x:DataType="im:AssociationOfferViewModel">
+  <Grid>
+    <Border Background="{DynamicResource ScrimBrush}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Border Classes="card" MaxWidth="460" Margin="24" Padding="24,20" VerticalAlignment="Center"
+              BoxShadow="0 18 48 0 #55000000">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="section" Text="Open .tmbr files with Timbratune?" TextWrapping="Wrap" />
+          <TextBlock Classes="sub" TextWrapping="Wrap"
+                     Text="A .tmbr file is a shared take. You can change this in Settings." />
+          <WrapPanel HorizontalAlignment="Right">
+            <Button Classes="ghost" Margin="8,4,0,0" Content="Never ask again" Command="{Binding NeverCommand}" />
+            <Button Classes="ghost" Margin="8,4,0,0" Content="Not now" Command="{Binding NotNowCommand}"
+                    IsVisible="{Binding CanPostpone}" />
+            <Button Classes="primary" Margin="8,4,0,0" Content="Yes" Command="{Binding YesCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

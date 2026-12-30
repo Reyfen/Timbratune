@@ -37,6 +37,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(ImportViewModel)] = () => new ImportButtonView(),
         [typeof(ImportStatusViewModel)] = () => new ImportStatusView(),
         [typeof(FfmpegOfferViewModel)] = () => new FfmpegOfferView(),
+        [typeof(AssociationOfferViewModel)] = () => new AssociationOfferView(),
     };
 
     public bool Match(object? data) => data is not null && _views.ContainsKey(data.GetType());

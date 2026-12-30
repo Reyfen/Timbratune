@@ -5,7 +5,7 @@ using Microsoft.Win32;
 using Reyfen.Timbratune.Core.Audio;
 using Reyfen.Timbratune.Core.Storage;
 using Reyfen.Timbratune.Core.Storage.Settings;
-using Reyfen.Timbratune.Shell;
+using Reyfen.Timbratune.Shared.Platform;
 
 namespace Reyfen.Timbratune.Desktop;
 
