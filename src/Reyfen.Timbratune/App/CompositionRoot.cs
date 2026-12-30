@@ -121,6 +121,10 @@ public static class CompositionRoot
         // Shell
         services.AddSetting(ShellSettings.Theme);
         services.AddSetting(AssociationChoice.Answer);
+        services.AddSetting(AssociationChoice.Imports);
+        // Only the portable desktop builds register an ITakeAssociation.
+        services.TryAddSingleton(sp => new AssociationChoice(
+            sp.GetRequiredService<ISettings>(), sp.GetService<ITakeAssociation>()));
         services.AddSingleton<PracticeNavigation>();
         services.TryAddSingleton<ViewLocator>();
         services.TryAddSingleton<ShellViewModel>();

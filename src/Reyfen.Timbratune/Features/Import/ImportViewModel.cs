@@ -59,6 +59,7 @@ public sealed partial class ImportViewModel : ObservableObject
     private async Task ImportAsync()
     {
         if (IsImporting) return;
+        await _router.OfferAssociationAsync();
         // Linux without ffmpeg: offer it first (once, unless "not now"); the picker then shows what it adds.
         if (_manager.ShouldOfferFfmpeg) await _router.OfferFfmpegAsync();
         var files = await _dialogs.OpenFilesAsync("Import takes", await _manager.GetPickerTypesAsync());

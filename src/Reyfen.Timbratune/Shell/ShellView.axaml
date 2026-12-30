@@ -36,9 +36,6 @@
         </StackPanel>
       </Grid>
       <DockPanel Grid.Row="1">
-        <Panel DockPanel.Dock="Top" IsVisible="{Binding !IsLive}">
-          <sh:AssociationPrompt DataContext="{Binding Association}" IsVisible="{Binding Asking}"/>
-        </Panel>
       <Grid x:Name="Workspace" ColumnDefinitions="0,0,*">
       <Border Grid.Column="1" x:Name="Divider" Background="{DynamicResource PRule}" Margin="0,12,0,20" IsVisible="False"/>
       <ScrollViewer Grid.Column="2" x:Name="Analysis" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScroll">

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Reyfen.Timbratune.Shared.Platform;
 using Reyfen.Timbratune.Shared.Messaging;
 using Reyfen.Timbratune.Services;
 using Reyfen.Timbratune.Core.Storage.Settings;
@@ -35,9 +36,9 @@ public sealed partial class ShellViewModel : ObservableObject
         TakeLibraryViewModel library, ImportViewModel import, AboutViewModel about, IOverlayHost overlays,
         ITakeCatalog catalog, IActiveTakeService activeTake, ILiveSession live, ISettings settings,
         PracticeNavigation navigation, IMessenger messenger, PlaybackService playback, ReadViewModel reader, PitchMatchViewModel pitchMatch,
-        ITakeAssociation? association = null)
+        AssociationChoice association)
     {
-        Association = new(settings, association);
+        Association = association;
         Navigation = navigation;
         Pitch = pitchMatch;
         Reader = reader;

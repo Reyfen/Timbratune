@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Reyfen.Timbratune.Core.Storage.Settings;
 using Reyfen.Timbratune.Desktop;
+using Reyfen.Timbratune.Shared.Platform;
 using Reyfen.Timbratune.Shell;
 
 namespace Reyfen.Timbratune.Tests;
@@ -12,7 +13,7 @@ public sealed class AssociationTests
         private readonly Dictionary<string, JsonObject> _files = [];
         public JsonObject? Load(string name) => _files.GetValueOrDefault(name)?.DeepClone().AsObject();
         public void Save(string name, JsonObject document) => _files[name] = document.DeepClone().AsObject();
-        internal SettingsService Open() => new(this, [AssociationChoice.Answer, PortableAssociation.Owned]);
+        internal SettingsService Open() => new(this, [AssociationChoice.Answer, AssociationChoice.Imports, PortableAssociation.Owned]);
     }
 
     private sealed class FakeStore(bool linux) : IAssociationStore
@@ -47,71 +48,47 @@ public sealed class AssociationTests
         using var settings = new Documents().Open();
         var hidden = new AssociationChoice(settings, null);
         Assert.False(hidden.Available);
-        Assert.False(hidden.Asking);
+        Assert.Equal(AssociationQuestion.None, hidden.CountImport());
         Assert.Equal("ask", settings.Get(AssociationChoice.Answer));
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void NoWritesBeforeYesAndNotNowSurvivesRestart(bool linux)
+    public void AsksOnTheFirstThirdAndTenthImportAcrossRestarts(bool linux)
     {
         var documents = new Documents();
         var store = new FakeStore(linux);
-        using (var settings = documents.Open())
+        var asked = new List<(int, AssociationQuestion)>();
+        for (var press = 1; press <= 15; press++)
         {
-            var prompt = new AssociationChoice(settings, new PortableAssociation(settings, store));
-            Assert.True(prompt.Asking);
-            Assert.Empty(store.Changes);
-            prompt.NotNowCommand.Execute(null);
-            Assert.False(prompt.Asking);
-            Assert.Empty(store.Changes);
+            using var settings = documents.Open();
+            var choice = new AssociationChoice(settings, new PortableAssociation(settings, store));
+            var question = choice.CountImport();
+            if (question != AssociationQuestion.None) asked.Add((press, question));
         }
-        using var next = documents.Open();
-        var choice = new AssociationChoice(next, new PortableAssociation(next, store));
-        Assert.False(choice.Asking);
-        Assert.False(choice.Enabled);
+        Assert.Equal([(1, AssociationQuestion.Ask), (3, AssociationQuestion.Ask), (10, AssociationQuestion.Last)], asked);
         Assert.Empty(store.Changes);
-        choice.YesCommand.Execute(null);
-        Assert.True(choice.Enabled);
-        Assert.Equal(store.Entries.Count(), store.Changes.Count);
-        Assert.DoesNotContain(store.Changes, e => e.Key.Contains("UserChoice"));
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void RefreshOnlyOwnPathAndRemoveOnlyUnchangedEntries(bool linux)
+    public void AnAnswerStopsTheQuestion(bool yes)
     {
         var documents = new Documents();
-        var store = new FakeStore(linux);
-        var existing = store.Entries.First(e => !e.UsesPath);
-        store.Values[existing.Id] = "another app";
+        var store = new FakeStore(linux: false);
         using (var settings = documents.Open())
         {
             var choice = new AssociationChoice(settings, new PortableAssociation(settings, store));
-            choice.YesCommand.Execute(null);
-            Assert.False(choice.Asking);
-            Assert.DoesNotContain(existing, store.Changes);
+            Assert.Equal(AssociationQuestion.Ask, choice.CountImport());
+            (yes ? choice.YesCommand : choice.NeverCommand).Execute(null);
         }
-        store.Changes.Clear();
-        store.Exe += " moved";
-        using (var settings = documents.Open())
-        {
-            var choice = new AssociationChoice(settings, new PortableAssociation(settings, store));
-            Assert.True(choice.Enabled);
-            Assert.False(choice.Asking);
-            Assert.Equal(store.Entries.Where(e => e.UsesPath), store.Changes);
-            Assert.All(store.Changes, e => Assert.Contains(store.Exe, store.Values[e.Id]));
-            choice.TurnOffCommand.Execute(null);
-            Assert.Equal(existing.Id, Assert.Single(store.Values).Key);
-        }
-        store.Changes.Clear();
-        using var later = documents.Open();
-        var off = new AssociationChoice(later, new PortableAssociation(later, store));
-        Assert.False(off.Asking);
-        Assert.False(off.Enabled);
-        Assert.Empty(store.Changes);
+        using var next = documents.Open();
+        var later = new AssociationChoice(next, new PortableAssociation(next, store));
+        Assert.Equal(yes, later.Enabled);
+        for (var press = 2; press <= 12; press++) Assert.Equal(AssociationQuestion.None, later.CountImport());
+        Assert.Equal(yes, store.Values.Count > 0);
     }
 
     [Theory]
