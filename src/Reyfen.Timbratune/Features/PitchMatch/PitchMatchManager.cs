@@ -24,6 +24,17 @@ public sealed class PitchMatchManager(IAudioRecorder input, IAudioPlayer output,
     private CancellationTokenSource? _held;
     private Task<bool>? _permission;
 
+    /// <summary>The microphone failed to open, or has delivered no audio for a second. False while permission is being asked.</summary>
+    public bool LostMicrophone
+    {
+        get
+        {
+            if (_permission != null) return false;
+            if (!_monitoring) return true;
+            lock (_gate) return Stopwatch.GetElapsedTime(_lastBlock).TotalSeconds > 1;
+        }
+    }
+
     public async Task<string> StartAsync()
     {
         var session = ++_session;
@@ -46,6 +57,7 @@ public sealed class PitchMatchManager(IAudioRecorder input, IAudioPlayer output,
             }
             input.SamplesCaptured += Capture;
             input.StartMonitoring();
+            lock (_gate) _lastBlock = Stopwatch.GetTimestamp();
             _monitoring = true;
             _stop = new CancellationTokenSource();
             var token = _stop.Token;

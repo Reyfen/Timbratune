@@ -1,5 +1,9 @@
 # Timbratune handoff
 
+## 0.4.2, desktop only · 31 December 2026
+
+Branch `dev/v0.4.2`, from `main` after 0.4.1. Pitch match keeps its microphone open while the desktop window is out of focus (`ShellView.WindowLeft`); before, losing focus closed the session. Leaving the window still ends a held reference tone. Returning restarts the session only if the microphone failed to open or has been silent for a second (`PitchMatchManager.LostMicrophone`). `PitchFocusTests` covers this in a headless window. Android and iOS still stop Pitch match when the app is paused: background capture there needs a foreground service (Android) or the audio background mode (iOS), plus the store declarations.
+
 ## 0.4.1 local development · 30 December 2026
 
 The public release is [0.4.0](https://github.com/Reyfen/Timbratune/releases/tag/v0.4.0). This worktree is the local 0.4.1 client. No release, upload or merge is implied by the version in the project file. Keep model assets and training data out of this repository. For build options see [README](README.md) and [iOS](IOS.md). The community build retains the 0.3.2 analyzer. The official engine runs on device.

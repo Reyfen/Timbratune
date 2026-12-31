@@ -118,6 +118,8 @@ public sealed partial class PitchMatchViewModel : ObservableObject
         Trace = []; Time = 0; ShowDot = false;
         Display(null);
     }
+    /// <summary>Closes a session whose microphone never opened or went silent (blocked, unplugged, sleep), so the page can start a new one.</summary>
+    public void RecoverMicrophone() { if (Active && _manager.LostMicrophone) Deactivate(); }
     public void Choose(PitchLayout range)
     {
         Layout = range;
