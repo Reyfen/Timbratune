@@ -16,6 +16,14 @@ public partial class ShellView : UserControl
     private TopLevel? _topLevel;
     private bool _suspended;
     private void Suspend(object? sender, EventArgs e) { _suspended = true; _vm?.Pitch.Deactivate(); }
+    // Desktop: Pitch match keeps listening behind other windows. Only a held reference tone ends,
+    // because its key or button release would go to the other window.
+    private void WindowLeft(object? sender, EventArgs e) => _vm?.Pitch.Release();
+    private void WindowEntered(object? sender, EventArgs e)
+    {
+        _vm?.Pitch.RecoverMicrophone();
+        Resume(sender, e);
+    }
     private void Resume(object? sender, EventArgs e)
     {
         if (Shared.Motion.DesktopPreference is { } preference) Shared.Motion.Reduced = preference();
@@ -206,7 +214,7 @@ public partial class ShellView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         _topLevel = TopLevel.GetTopLevel(this);
-        if (_topLevel is Window w) { w.Deactivated += Suspend; w.Activated += Resume; }
+        if (_topLevel is Window w) { w.Deactivated += WindowLeft; w.Activated += WindowEntered; }
         Shared.Motion.Paused += Suspend;
         Shared.Motion.Resumed += Resume;
         Resume(null, EventArgs.Empty);
@@ -222,7 +230,7 @@ public partial class ShellView : UserControl
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (_topLevel is Window w) { w.Deactivated -= Suspend; w.Activated -= Resume; }
+        if (_topLevel is Window w) { w.Deactivated -= WindowLeft; w.Activated -= WindowEntered; }
         Shared.Motion.Paused -= Suspend;
         Shared.Motion.Resumed -= Resume;
         Suspend(null, EventArgs.Empty);
