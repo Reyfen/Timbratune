@@ -68,9 +68,9 @@ public sealed class PitchFocusTests
                 Focus(window, false);
                 _microphone.Silent = true;
                 await Task.Delay(1300);
-                _microphone.Silent = false;
-                Focus(window, true);
+                Focus(window, true); // still silent: one block before this and the microphone counts as working
                 Assert.Equal(2, _microphone.Opened);
+                _microphone.Silent = false;
                 await Until(() => vm.Pitch.ShowDot);
 
                 // Leaving the page still closes the microphone.

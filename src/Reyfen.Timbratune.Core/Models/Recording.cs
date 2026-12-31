@@ -120,6 +120,8 @@ public sealed class Formants
     public int? CeilingSwitches { get; set; }
 
     public const string SupportedSize = "vowel-supported-v2";
+    public const string SourceSize = "source-size-v3";
+    public const string SourceSizeMix = "source-size-0.5.0.6";
     public const string VowelAdjustedSize = "vowel-adjusted-v1";
 
     /// <summary>Absent on earlier takes, including the original F3/F4 size measurement.</summary>

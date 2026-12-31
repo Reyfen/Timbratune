@@ -40,15 +40,15 @@ public sealed class WeightModule : IMetricModule
             "unavailable" => "Weight analysis unavailable. Your audio and other measurements are safe.",
             "short" => "Speak for at least 2 seconds to see a reading.",
             "quiet" => "No clear voiced speech in this sample.",
-            "sections" => "Estimated H2/H1 · average across sections",
-            "live" => "Estimated H2/H1 · up to 2 seconds",
-            _ when r.DurationS < 10 => "Estimated H2/H1 · try 10 seconds or more",
-            "windows" => "Estimated H2/H1 · median of voiced readings",
-            _ => "Estimated H2/H1 · whole take"
+            "sections" => "Estimate · average across sections",
+            "live" => "Estimate · up to 2 seconds",
+            _ when r.DurationS < 10 => "Estimate · try 10 seconds or more",
+            "windows" => "Estimate · median of voiced readings",
+            _ => "Estimate · whole take"
         }),
-        Compare = new(_ => null, Gendered: false, "Estimated H2/H1. " + WeightScale.Guide),
-        Trend = new("estimated H2/H1 in dB · higher is heavier", "Chart5"),
-        Live = new("Estimated H2/H1 · recent points can settle", LiveSmoothing.Vowel),
+        Compare = new(_ => null, Gendered: false, "How light or heavy the voice sounds. " + WeightScale.Guide),
+        Trend = new("estimated weight in dB · higher is heavier", "Chart5"),
+        Live = new("Estimate · recent points can settle", LiveSmoothing.Vowel),
         Chip = new("weight dB"),
     };
 

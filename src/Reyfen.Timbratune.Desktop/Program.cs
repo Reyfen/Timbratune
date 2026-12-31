@@ -119,7 +119,7 @@ internal static class Program
                 var entry = await importer.ImportAsync(file, label: label);
                 var weight = Core.Analysis.WeightReading.Take(entry) is { } db
                     ? entry.Weight?.Estimator == Core.Analysis.CommunityWeight.Estimator
-                        ? $"{db:0.00} dB (community estimate)" : $"{db:0.00} dB (estimated H2/H1)"
+                        ? $"{db:0.00} dB (community estimate)" : $"{db:0.00} dB (estimate)"
                     : entry.Weight?.Estimator == null ? $"{entry.Weight?.H1a3cDb} dB (spectral)" : entry.Weight.Status;
                 Console.WriteLine($"{entry.Heading}: pitch ~{entry.Pitch.MeanHz} Hz, F2 {entry.Formants.F2Hz} Hz, " +
                                   $"size {entry.Formants.VtlCm} cm, weight {weight}, {entry.Register?.InRegisterPct}% in register");

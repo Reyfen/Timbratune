@@ -1,5 +1,11 @@
 # Timbratune handoff
 
+## 0.5.0 local development · 31 December 2026
+
+Branch `dev/v0.5.0`, from `main` after 0.4.2. Settings has a Discord link, with the official symbol, under Website, Privacy, Terms and Support. It opens `discord` on the website, and that page (`discord.html` in the site's own repository) forwards to the current invite. Change the invite there; never put it in the app.
+
+Tests (31 December 2026): run the UI-library tests with `-c Release`. The recording test counts live updates in 10 s: Release 101 alone, 85-89 with the suite; Debug 41-43 alone and 13-20 with the suite (limit 18, so it sometimes fails); 0.4.1 Debug is the same (39 / 20). `PitchFocusTests` had a race in the test itself (fake microphone back on before the window regained focus); order fixed, app unchanged.
+
 ## 0.4.2, desktop only · 31 December 2026
 
 Branch `dev/v0.4.2`, from `main` after 0.4.1. Pitch match keeps its microphone open while the desktop window is out of focus (`ShellView.WindowLeft`); before, losing focus closed the session. Leaving the window still ends a held reference tone. Returning restarts the session only if the microphone failed to open or has been silent for a second (`PitchMatchManager.LostMicrophone`). `PitchFocusTests` covers this in a headless window. Android and iOS still stop Pitch match when the app is paused: background capture there needs a foreground service (Android) or the audio background mode (iOS), plus the store declarations.

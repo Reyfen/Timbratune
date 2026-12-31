@@ -34,7 +34,7 @@ public sealed class ResonanceModule : IMetricModule
         Name = "size", Title = "Perceived size", Unit = "cm", Zones = Domain.Zones.Size, Lo = 13, Hi = 21,
         Take = r => r.Formants.VtlCm,
         Columns = MetricColumns.Trend,
-        Card = new(r => r.Formants.SizeMethod is Formants.VowelAdjustedSize or Formants.SupportedSize
+        Card = new(r => r.Formants.SizeMethod is Formants.VowelAdjustedSize or Formants.SupportedSize or Formants.SourceSize or Formants.SourceSizeMix
             ? "Adjusted for vowel shape. Lower values mean a smaller sounding resonance."
             : "Estimated from F3 and F4 on steady vowels. Lower values mean a smaller sounding resonance."),
         Compare = new(v => v.Formants?.VtlCm, Gendered: true,

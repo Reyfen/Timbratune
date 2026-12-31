@@ -39,6 +39,7 @@ SOFTWARE.
 | VCTK Corpus reference voices (CSTR, University of Edinburgh) | `src/Reyfen.Timbratune/Assets/reference/`, test fixtures | CC BY 4.0, see [`ATTRIBUTION.md`](src/Reyfen.Timbratune/Assets/reference/ATTRIBUTION.md) |
 | Noto Color Emoji subset | `src/Reyfen.Timbratune.Android/Assets/Fonts/` | SIL OFL 1.1, see [`TimbratuneEmoji-LICENSE.txt`](src/Reyfen.Timbratune.Android/Assets/Fonts/TimbratuneEmoji-LICENSE.txt) |
 | Inter font (through `Avalonia.Fonts.Inter`) | bundled in the app | SIL OFL 1.1 |
+| Discord symbol, only on the link to the Timbratune server | `src/Reyfen.Timbratune/Shell/SettingsView.axaml` | Trademark of Discord Inc., used under its [brand guidelines](https://discord.com/branding). Timbratune is not affiliated with or endorsed by Discord. |
 
 ## Libraries
 

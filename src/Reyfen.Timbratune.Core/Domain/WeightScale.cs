@@ -3,7 +3,7 @@ using Reyfen.Timbratune.Core.Models;
 namespace Reyfen.Timbratune.Core.Domain;
 
 /// <summary>
-/// Maps the stored listener estimate to an estimated glottal H2/H1 amplitude ratio in dB.
+/// Maps the stored estimate (1 to 7) to the dB scale the app has shown since 0.4.0. From 0.5.0 it is a scale of heaviness, not a measured H2/H1 ratio.
 /// Keep the original estimate in archives. Never apply this to legacy H1*–A3* measurements.
 /// </summary>
 public static class WeightScale

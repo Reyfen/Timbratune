@@ -76,7 +76,8 @@ public sealed class RecordingManagerTests(ITestOutputHelper output) : IDisposabl
         // Never more than one update per 100 ms tick of the whole recording (plus the final one).
         // Fewer when the machine is busy (e.g. the other test assemblies running in parallel): a slow
         // update makes the next one wait for the next tick, by design. Alone it is about 100–103 for
-        // the ~10.2 s recorded.
+        // the ~10.2 s recorded. That is a Release build; a Debug build gives about 40 alone and
+        // 13-20 with the whole suite, which can miss the lower limit: check with -c Release.
         Assert.InRange(snapshots, (int)seconds * 2, (int)(recorded * 10) + 2);
         // Full updates (with the whole take's statistics) at most about once a second, and the final one.
         Assert.InRange(results, 3, (int)seconds + 3);

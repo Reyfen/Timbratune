@@ -125,7 +125,7 @@ public sealed class CommunityWeightTests
             Assert.Equal(DisplayScale.Weight.Include(Metric.Take!(active)), new DisplayScale(modal.Lo, modal.Hi));
             Assert.Contains("same weight method", modal.Blurb);
             Assert.Equal(active == community, modal.Blurb.StartsWith(CommunityWeight.Caption));
-            Assert.Equal(active == official, modal.Blurb.Contains("H2/H1"));
+            Assert.Equal(active == official, modal.Blurb.Contains("How light or heavy the voice sounds"));
         }
     }
 

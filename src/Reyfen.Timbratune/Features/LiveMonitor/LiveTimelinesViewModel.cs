@@ -200,6 +200,9 @@ public sealed partial class LiveTimelinesViewModel : ObservableObject
                     WeightPoints(Smooth(s[snapshot.WeightReading.Source], timeline.Smoothing), snapshot.WeightReading),
                 "perceived_weight" => WeightPoints(RecentWindow.From(s[snapshot.WeightReading.Source], start), snapshot.WeightReading),
                 "pitch_sd" => RecentWindow.From(SpeechStatistics.Movement(pitch), start),
+                // The private 0.5.0 engine sends size every 200 ms, already averaged over 1.5 s. The community
+                // engine sends one raw value per vowel frame.
+                "size" when !snapshot.WeightReading.IsCommunity => RecentWindow.From(s[lines[i].Id], start),
                 "size" => RecentWindow.Smooth(s[lines[i].Id], timeline.Smoothing, start, now,
                     splitAt: RecentWindow.SizeBreaks(pitch, s[lines[i].Id])),
                 _ => Smooth(timeline.Points?.Invoke(inputs) ?? s[lines[i].Id], timeline.Smoothing)
